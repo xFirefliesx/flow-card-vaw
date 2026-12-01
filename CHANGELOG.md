@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.3.0
+
+Engineer layout (schematic)
+
+- New: `layout: engineer` draws the card as a wiring schematic instead of circles. Solar, battery, inverter, grid, house, zones, devices and sub-devices become circuit symbols (PV module, battery, inverter, pylon, house, meter, sub-distribution board, loads) on a drafting sheet with a fine grid and a frame
+- Right-angled wires with bus bars: every parent feeds a vertical bus, each target gets its own branch, junction dots sit on the T-joints. Each wire segment carries the sum of the targets behind it, so the moving dashes show the real flow in the right direction
+- Labels in monospace below each symbol: name, value (one decimal below 100 W, kW from 1 kW) and state (Erzeugung, Laden/Entladen with state of charge, Bezug/Einspeisung, Verbrauch, Aktiv). Idle devices turn light instead of being dimmed
+- New `inverter:` (`name`, `power`) between solar/battery and grid/house; without a sensor its value is solar + discharge - charge. `inverter: false` connects the sources straight to the bus
+- 15-minute peak as a meter next to the grid with a measuring wire, coloured by ok/warning/alert; grid and zone phases as a value line; meter readings above the pylon
+- Loads use `engineer.load_symbol` (`resistor`, `resistor_iec`, `socket`, `plug`, `box`); single devices can pick their own with `symbol:` (also `board`, `car`, `lamp`, `motor`, `heat`, `meter`), otherwise the symbol follows icon or name
+- Optional title block below the plan (`engineer.title_block: true`): title, date, time, house load, self-sufficiency, weather and every value of the info line as cells. Off by default, then header and info line stay as with the circles
+- `engineer.colors` changes single colours, `engineer.grid: false` hides the sheet grid; without an own background the schematic is navy
+- Layout assistant works in the schematic: symbols can be dragged, the wires follow. Positions are stored apart from the circle layouts (`engineer.positions` in YAML)
+- Can be combined per orientation and per view, e.g. `layout: {v: vertical, h: engineer}`
+
+Status
+
+- New: colours of the status circles, chips and badges can be set in the visual editor: `closed_color`, `open_color`, `moving_color` (while opening/closing), `alert_color` and `unknown_color` (unavailable). In YAML each sensor in `entities` can carry its own colours as well
+- An own `closed_color` is drawn at full strength instead of the faded default
+- New: a view can show only the status circles. A `show` list naming only status parts (`status`, `status_circles`, `status_chips`) hides the house and the whole energy flow, the status circles move to the top and the card is only as tall as they need. `hide: [home]` does the same; add `home` to `show` to keep the house
+
+Layout assistant
+
+- The bar with Raster, Rückgängig, Zurücksetzen, YAML and Fertig sits below the card now instead of covering its lower edge, so a status circle dragged down stays visible and the card grows with it on release (also in full screen)
+
 ## 1.2.3
 
 Positions across devices

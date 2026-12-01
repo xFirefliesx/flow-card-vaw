@@ -48,6 +48,7 @@ const VAW_BG = {
   forest: { bg: 'linear-gradient(160deg, #0d1f17 0%, #1d4a33 100%)', fill: '#11291e', text: 'light' },
   grid: { bg: 'linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 24px 24px, #0e1621', fill: '#0e1621', text: 'light' },
   dots: { bg: 'radial-gradient(rgba(255, 255, 255, 0.10) 1.3px, transparent 1.6px) 0 0 / 20px 20px, #101820', fill: '#101820', text: 'light' },
+  navy: { bg: '#14233f', fill: '#14233f', text: 'light' },
 };
 const VAW_TEXT = { light: ['#f1f5f9', '#a9b4c4'], dark: ['#1f2933', '#52606d'] };
 function vawParseColor(str) {
@@ -112,13 +113,15 @@ class FlowCardVAW extends HTMLElement {
   // gesetzt werden: layout: {v: <hochkant>, h: <quer>}. Statt v/h gehen auch
   // portrait/hochkant bzw. landscape/quer. Fehlt eine Seite, gilt der naheliegende
   // Standard: hochkant senkrecht, quer waagrecht.
-  _layout() {
+  // Dritte Art: 'engineer' zeichnet einen Schaltplan mit Symbolen statt Kreisen.
+  _layout(orient) {
     const c = this._c || {};
-    const o = this._orient();
+    const o = orient || this._orient();
     const norm = (x) => {
       const t = String(x === undefined || x === null ? '' : x).trim().toLowerCase();
       if (t === 'vertical' || t === 'senkrecht') return 'vertical';
       if (t === 'horizontal' || t === 'waagrecht') return 'horizontal';
+      if (t === 'engineer' || t === 'engineering' || t === 'schaltplan') return 'engineer';
       return null;
     };
     const auto = () => (o === 'v' ? 'vertical' : 'horizontal');
@@ -142,8 +145,10 @@ class FlowCardVAW extends HTMLElement {
     return String(c0.layout_id || c0.title || 'karte') + '|' + (v && v.name ? v.name : '');
   }
 
+  // Der Schaltplan (engineer) hat eigene Positionen, getrennt von den Kreis-Layouts
   _posKey(orient) {
-    return this._posKeyBase() + '|' + (orient || this._orient());
+    const o = orient || this._orient();
+    return this._posKeyBase() + '|' + o + (this._layout(o) === 'engineer' ? '|eng' : '');
   }
 
   _posStore() {
@@ -298,13 +303,14 @@ class FlowCardVAW extends HTMLElement {
     delete base.views;
     delete base.default_view;
     const v = vs[this._vi] || null;
+    this._stOnly = false;
     if (vs.length && v) {
       Object.keys(v).forEach((k) => {
         if (k === 'name' || k === 'icon' || k === 'show' || k === 'hide') return;
         if (v[k] === null) delete base[k];
         else base[k] = v[k];
       });
-      // show: nur diese Teile zeigen (grid, solar, battery, devices, rest, status, status_circles, status_chips, zones oder Zonen-Namen); hide: diese ausblenden. Das Haus bleibt als Mitte immer sichtbar.
+      // show: nur diese Teile zeigen (grid, solar, battery, devices, rest, status, status_circles, status_chips, zones oder Zonen-Namen, home); hide: diese ausblenden. Das Haus bleibt als Mitte sichtbar, ausser show nennt nur Status-Teile oder hide enthaelt home: dann nur die Status-Anzeige.
       const lst = (x) => (Array.isArray(x) ? x : typeof x === 'string' && x ? [x] : []).map((t) => String(t).trim().toLowerCase());
       const sh = lst(v.show);
       const hi = lst(v.hide);
@@ -338,6 +344,10 @@ class FlowCardVAW extends HTMLElement {
             else delete base.status;
           }
         }
+        // Nur Status: Haus und Energiefluss weg, wenn show nur Status-Teile nennt (ohne home) oder hide home enthaelt
+        const HOME = ['home', 'haus', 'diagram'];
+        const ST_K = ['status', 'status_circles', 'status_chips'];
+        this._stOnly = hi.some((x) => HOME.includes(x)) || (sh.length > 0 && !sh.some((x) => HOME.includes(x)) && sh.every((x) => ST_K.includes(x)));
         if (Array.isArray(base.zones)) {
           const zs = base.zones.filter((z) => z && vis('zones', z.name));
           if (zs.length) base.zones = zs;
@@ -348,7 +358,9 @@ class FlowCardVAW extends HTMLElement {
     const c0 = vawClean(strip(base));
     const T = VAW_THEMES[c0.theme];
     this._c = T ? Object.assign({}, T, c0) : c0;
-    const p = this._c.positions;
+    // Schaltplan: feste Positionen stehen unter engineer.positions (die Kreis-Positionen passen dort nicht)
+    const engL = this._layout() === 'engineer';
+    const p = engL ? this._c.engineer && this._c.engineer.positions : this._c.positions;
     this._pos = {};
     if (p && typeof p === 'object') Object.keys(p).forEach((k) => { if (p[k] && typeof p[k] === 'object') this._pos[k] = vawPosEntry(p[k]); });
     // im Layout-Assistenten verschobene Positionen (pro Benutzer in Home Assistant und im Browser gespeichert) haben Vorrang
@@ -357,7 +369,7 @@ class FlowCardVAW extends HTMLElement {
       // eigene Positionen der aktuellen Ausrichtung, sonst die alten gemeinsamen.
       // null ist ein Loeschvermerk (zurueckgesetzt) und faellt nicht auf die alten zurueck.
       const k0 = this._posKey();
-      const sv = Object.prototype.hasOwnProperty.call(ps, k0) ? ps[k0] : ps[this._posKeyBase()];
+      const sv = Object.prototype.hasOwnProperty.call(ps, k0) ? ps[k0] : engL ? null : ps[this._posKeyBase()];
       if (sv && typeof sv === 'object') Object.keys(sv).forEach((k) => { if (sv[k] && typeof sv[k] === 'object') this._pos[k] = vawPosEntry(sv[k]); });
     }
     this._render();
@@ -415,6 +427,7 @@ class FlowCardVAW extends HTMLElement {
     this._tick = setInterval(() => {
       this._tickN++;
       if (this._stLive) this._update(); // Status z\u00e4hlt Sekunden bzw. wartet auf warn_after
+      else if (this._eng && this._tbOn && this._tickN % (this._c && this._c.time_seconds === true ? 1 : 15) === 0) this._update(); // Uhr im Schriftfeld
       else if (this._tickN % 60 === 0 && this._c && this._c.calm && (this._c.calm.from || this._c.calm.to)) this._update();
     }, 1000);
   }
@@ -496,8 +509,10 @@ class FlowCardVAW extends HTMLElement {
     card.classList.toggle('fs', !!this._fs);
     // Im Vollbild deckend machen: bei durchsichtigem Hintergrund (background: transparent)
     // scheinen sonst das Dashboard und andere Karten mitsamt ihren Leisten durch.
+    // Eigene Hintergruende (dark, navy ...) behalten ihre Farbe, sonst wuerde z. B. ein helles
+    // Design daraus eine weisse Flaeche mit heller Schrift machen.
     if (this._fs) {
-      card.style.setProperty('background-color', 'var(--ha-card-background, var(--card-background-color, #111))');
+      card.style.setProperty('background-color', this._fsFill());
       this._fsBgSet = true;
     } else if (this._fsBgSet) {
       this._fsBgSet = false;
@@ -678,7 +693,8 @@ class FlowCardVAW extends HTMLElement {
     card.classList.remove('bgd');
     const night = this._isNight();
     this._bgNight = night;
-    const kind = night ? String(c.background_night) : String(c.background || 'default');
+    // Schaltplan ohne eigenen Hintergrund: Marineblau wie ein Bauplan
+    const kind = night ? String(c.background_night) : String(c.background || (this._eng ? 'navy' : 'default'));
     const num = (v, d, lo, hi) => (v !== undefined && v !== null && v !== '' && !isNaN(Number(v)) ? Math.max(lo, Math.min(hi, Number(v))) : d);
     let bg = null;
     let fill = null;
@@ -817,10 +833,18 @@ class FlowCardVAW extends HTMLElement {
       if (has('flash')) add('b', 'fl', '');
       card.insertBefore(W, lastLayer ? lastLayer.nextSibling : card.firstChild);
     }
+    // Deckende Farbe fuers Vollbild: die eigene Hintergrundfarbe, nur ohne eigene (Standard,
+    // transparent) die Kartenfarbe des Home-Assistant-Designs
+    this._bgFill = bg && !plain && fill ? fill : null;
+    this.style.setProperty('--vaw-fs-bg', this._fsFill());
     if (this._fs) {
-      card.style.setProperty('background-color', 'var(--ha-card-background, var(--card-background-color, #111))');
+      card.style.setProperty('background-color', this._fsFill());
       this._fsBgSet = true;
     }
+  }
+
+  _fsFill() {
+    return this._bgFill || 'var(--ha-card-background, var(--card-background-color, #111))';
   }
 
   // Kreisstil (flach, Glas, Neon) und kompakter Modus (aus / automatisch bei schmaler Karte / immer)
@@ -903,11 +927,14 @@ class FlowCardVAW extends HTMLElement {
     // Schalter am Kreis (switch: switch.xyz): kleiner Ein/Aus-Knopf oben rechts am Kreis
     this._sw = [];
     let swSvg = '';
+    let swSvgSt = '';
     const swBtn = (key, o, x, y, r, col) => {
       const rr = r >= 40 ? 12.5 : r >= 30 ? 11 : 9;
       this._sw.push({ key, entity: o.switch, confirm: o.switch_confirm === true, name: o.name });
       const k = (rr / 11).toFixed(2);
-      swSvg += `<g class="sw un" id="sw_${key}" data-sw="${key}" transform="translate(${(x + r * 0.74).toFixed(1)} ${(y - r * 0.68).toFixed(1)})" style="--sc:${vawEsc(col)}"><title>${vawEsc(o.name || 'Schalter')} schalten</title><circle r="${rr + 5}" fill="transparent"/><circle class="swb" r="${rr}"/><path class="swi" transform="scale(${k})" d="M-3.6,-3.8 A5.2,5.2 0 1 0 3.6,-3.8 M0,-6.2 V-0.8"/></g>`;
+      const swP = `<g class="sw un" id="sw_${key}" data-sw="${key}" transform="translate(${(x + r * 0.74).toFixed(1)} ${(y - r * 0.68).toFixed(1)})" style="--sc:${vawEsc(col)}"><title>${vawEsc(o.name || 'Schalter')} schalten</title><circle r="${rr + 5}" fill="transparent"/><circle class="swb" r="${rr}"/><path class="swi" transform="scale(${k})" d="M-3.6,-3.8 A5.2,5.2 0 1 0 3.6,-3.8 M0,-6.2 V-0.8"/></g>`;
+      if (String(key).indexOf('st_') === 0) swSvgSt += swP;
+      else swSvg += swP;
     };
     // Farbverl\u00e4ufe f\u00fcr die Kreise (eine Definition pro Farbe)
     const gradDefs = new Map();
@@ -966,6 +993,13 @@ class FlowCardVAW extends HTMLElement {
       groups.push({ z: { name: c.devices_name || 'Sonstige', icon: 'mdi:dots-horizontal-circle-outline' }, devs });
     }
     const vert = this._layout() === 'vertical';
+    // Schaltplan (layout: engineer): Symbole, Sammelschienen und Schriftfeld statt Kreisen
+    const ENG = this._layout() === 'engineer';
+    this._eng = ENG;
+    if (ENG) {
+      OPT.lineW = false;
+      OPT.lgrad = false;
+    }
     // Phasen (L1/L2/L3) als kleine Kreise \u00fcber einer Zone (im senkrechten Layout links daneben): zones[].phases (max. 6)
     const phasesOf = (z) => (Array.isArray(z.phases) ? z.phases.slice(0, 6) : []);
     const PH = 80; // Platz \u00fcber einer Zone mit Phasen (waagrechtes Layout)
@@ -998,7 +1032,12 @@ class FlowCardVAW extends HTMLElement {
     const add = (key, x, y, r, cfg, def) => {
       if (cfg) nodes.push({ key, x, y: y + yoff, r, cfg: { ...def, ...cfg } });
     };
-    if (!vert) {
+    if (ENG) {
+      const nz = Array.isArray(c.zones) ? Math.min(6, c.zones.length) : 0;
+      const dim = this._engPlace({ c, nodes, devs, zones: groups.slice(0, nz), kidListOf, kidsCfg, batKidsCfg: (Array.isArray(bc.children) ? bc.children : []).slice(0, 10).map((x) => (typeof x === 'string' ? { soc: x } : { ...x })), gridPhCfg, peakCfg, gridMeter });
+      VW = dim.VW;
+      VH = dim.VH;
+    } else if (!vert) {
       // Phasen-Kreise stehen als Spalte links vom Netz-Kreis -> alles etwas nach rechts schieben
       const gx0 = peakCfg ? 80 : 70;
       const phNameW = Math.max(14, ...gridPhCfg.map((o) => Math.ceil(6.2 * String(o.name).length)));
@@ -1149,7 +1188,7 @@ class FlowCardVAW extends HTMLElement {
       }
       VH = Math.max(bottom, 400) + yoff;
     }
-    {
+    if (!ENG) {
       const seen = new Set();
       let grow = 0;
       const szOf = (n) => {
@@ -1178,7 +1217,7 @@ class FlowCardVAW extends HTMLElement {
         VH += dyT;
       }
     }
-    nodes.forEach((n) => { n.four = n.key === 'grid' || (n.key === 'battery' && bFour); });
+    nodes.forEach((n) => { n.four = !ENG && (n.key === 'grid' || (n.key === 'battery' && bFour)); });
     this._nodes = nodes;
 
     const gridNode = nodes.find((n) => n.key === 'grid');
@@ -1380,7 +1419,9 @@ class FlowCardVAW extends HTMLElement {
     const L = (id, ka, kb, fn) => {
       if (by[ka] && by[kb]) links.push({ id, a: by[ka], b: by[kb], d: fn(by[ka], by[kb]), ca: lc(by[ka]), cb: lc(by[kb]) });
     };
-    if (!vert) {
+    if (ENG) {
+      this._engWires(nodes, by, links);
+    } else if (!vert) {
       L('grid_home', 'grid', 'home', straight);
       L('solar_home', 'solar', 'home', (a, bb) => vh(a.x + 14, a.y, bb.x, bb.y - 14));
       L('solar_grid', 'solar', 'grid', (a, bb) => vh(a.x - 14, a.y, bb.x, bb.y - 14));
@@ -1407,7 +1448,7 @@ class FlowCardVAW extends HTMLElement {
     this._kidBox = null;
     this._peakKid = null;
     const makeKids = (parent, list, prefix, mode, main, opt = {}) => {
-      if (!parent || !list.length) return;
+      if (ENG || !parent || !list.length) return;
       const k = list.length;
       const rB = Math.round((opt.r || parent.kidR || (main === 'm' ? 33 : k <= 6 ? 26 : 20)) * (parent.kidR ? 1 : SZ));
       const kd = opt.dist !== undefined ? opt.dist : parent.kidDist; // Abstand zum Elternkreis
@@ -1551,6 +1592,8 @@ class FlowCardVAW extends HTMLElement {
       dn.phKids = list.map((o, i) => dn.key + 'c' + i);
       makeKids(dn, list, dn.key + 'c', 'below', 'p');
     });
+    // Schaltplan: Panels, einzelne Batterien, Spitze und Untergeräte als kleine Symbole mit eigenen Leitungen
+    if (ENG) kidSvg = this._engKids(nodes, by, links, dragKey, swBtn);
     // verschobene kleine Kreise nie abschneiden: links/oben alles verschieben (zweiter Durchlauf), rechts/unten erweitern
     {
       const S0 = this._kShift || { x: 0, y: 0 };
@@ -1593,6 +1636,9 @@ class FlowCardVAW extends HTMLElement {
     let stSvg = '';
     let stIcons = '';
     this._stAbsNew = {};
+    const SO = !!this._stOnly && stCirc.length > 0; // Ansicht nur mit Status-Kreisen
+    this._so = SO;
+    if (SO) VH = 0;
     if (stCirc.length) {
       const R2 = 24;
       const GX = 26;
@@ -1711,7 +1757,9 @@ class FlowCardVAW extends HTMLElement {
       }
       const A = l.a && l.a.r !== undefined ? l.a : (this._kAbs && this._kAbs[l.a.key]) || null;
       const B = l.b && l.b.r !== undefined ? l.b : (this._kAbs && this._kAbs[l.b.key]) || null;
-      if (q && q.c1 && q.c2 && A && B) {
+      if (ENG) {
+        // Schaltplan: Leitungen folgen immer den Symbolen, keine eigenen Griffe
+      } else if (q && q.c1 && q.c2 && A && B) {
         l.d = route2(A, B, q.c1, q.c2);
       } else if (q && (q.x || q.y) && pa && pb) {
         // alte Form (ein Griff in der Mitte) bleibt lesbar
@@ -1722,7 +1770,7 @@ class FlowCardVAW extends HTMLElement {
           l.d = `M${pa.x.toFixed(1)},${pa.y.toFixed(1)} Q${cx2.toFixed(1)},${cy2.toFixed(1)} ${pb.x.toFixed(1)},${pb.y.toFixed(1)}`;
         }
       }
-      if (this._la) {
+      if (this._la && !ENG) {
         // Griffe sitzen auf den beiden rechten Winkeln; hat die Bahn keine oder nur eine Ecke,
         // werden zwei Punkte auf der Strecke genommen, damit sich beide ziehen lassen
         const cs = pathCorners(l.d);
@@ -1755,7 +1803,7 @@ class FlowCardVAW extends HTMLElement {
     let frameSvg = '';
     let zfSvg = '';
     this._zfAbs = {};
-    nodes.filter((n) => /^z\d+$/.test(n.key)).forEach((zn) => {
+    nodes.filter((n) => !ENG && /^z\d+$/.test(n.key)).forEach((zn) => {
       const on = zn.cfg && (zn.cfg.frame === true || (c.zone_frames === true && zn.cfg.frame !== false));
       if (!on) return;
       const grp = [zn].concat(nodes.filter((n) => n.key.indexOf(zn.key + 'd') === 0 && /^z\d+d\d+$/.test(n.key)));
@@ -1828,6 +1876,19 @@ class FlowCardVAW extends HTMLElement {
     let dots = '';
     let lgDefs = '';
     for (const l of links) {
+      if (ENG) {
+        // Leitung: schwacher Schein darunter (nur bei Fluss), dar\u00fcber die d\u00fcnne Leitung
+        paths += `<path id="lb_${l.id}" class="ewb" d="${l.d}" fill="none" stroke="${l.ci}" stroke-width="4" opacity="0"/><path id="l_${l.id}" class="ew${l.sum ? '' : ' es0'}" d="${l.d}" fill="none" stroke="${l.ci}" stroke-width="1.5" opacity="0.55"/>`;
+        if (!l.sum) continue;
+        let mks = '';
+        for (let i = 0; i < OPT.ndot; i++) {
+          const sf = i ? '_' + i : '';
+          mks += `<circle id="dot_${l.id}${sf}" r="2.8" fill="${l.ca}" visibility="hidden"><animateMotion id="am_${l.id}${sf}" dur="3s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#p_${l.id}"/></animateMotion></circle>`;
+        }
+        l._mk = 'dot';
+        dots += `<path id="p_${l.id}" d="${l.d}" fill="none" stroke="none"/>${mks}`;
+        continue;
+      }
       paths += `<path id="l_${l.id}" d="${l.d}" fill="none" stroke="${l.ca}" stroke-width="2" opacity="0.3"/>`;
       // Partikel nach Quelle: Funken bei Solar/Batterie, Tropfen sonst
       const mkk = OPT.mk === 'particles' ? (['solar', 'battery'].includes(l.a.key) || ['solar', 'battery'].includes(l.b.key) ? 'spark' : 'drop') : OPT.mk;
@@ -1848,7 +1909,8 @@ class FlowCardVAW extends HTMLElement {
     // ---- Kreise ----
     let circles = '';
     let icons = '';
-    for (const n of nodes) {
+    if (ENG) circles = this._engJunctionSvg() + nodes.map((n) => this._engSymSvg(n, false, swBtn)).join('');
+    for (const n of ENG ? [] : nodes) {
       const col = n.cfg.color;
       const s = n.dev ? (n.r <= 34 ? 0.7 : 0.85) : 1;
       const lbl = '';
@@ -1995,15 +2057,35 @@ class FlowCardVAW extends HTMLElement {
     const esc = vawEsc;
     const stHdr = stCfg.some((o) => o.show.includes('header'));
     const stInfo = stCfg.some((o) => o.show.includes('info'));
-    const hdr = c.title || c.date || c.time || stHdr
+    // Schaltplan: auf Wunsch (engineer.title_block: true) stehen Titel, Datum, Uhrzeit, Werte und
+    // Infozeile im Schriftfeld unter dem Plan; sonst Kopf- und Infozeile wie bei den Kreisen
+    const engC = ENG && c.engineer && typeof c.engineer === 'object' ? c.engineer : {};
+    const TB = ENG && engC.title_block === true;
+    this._tbOn = TB;
+    const hdr = TB
+      ? (stHdr ? '<div class="hdr"><div class="hs"></div></div>' : '')
+      : c.title || c.date || c.time || stHdr
       ? `<div class="hdr">${c.title || c.date || c.time ? `<div class="hl">${c.title ? `<div class="t">${esc(c.title)}</div>` : ''}${c.date || c.time ? '<div class="dt"><span class="hd"></span>' + (c.date && c.time ? ' \u00b7 ' : '') + '<span class="ht"></span></div>' : ''}</div>` : ''}${stHdr ? '<div class="hs"></div>' : ''}</div>`
       : '';
     const defsSvg = gradDefs.size || lgDefs
       ? '<defs>' + [...gradDefs].map(([gc, gi]) => `<radialGradient id="${gi}" cx="35%" cy="28%" r="80%"><stop offset="0" style="stop-color:${gc};stop-opacity:0.22"/><stop offset="1" style="stop-color:${gc};stop-opacity:0.03"/></radialGradient>`).join('') + lgDefs + '</defs>'
       : '';
     const I0 = c.info && typeof c.info === 'object' ? c.info : {};
-    const infoOn = !!(stInfo || I0.autarky || I0.self_consumption || I0.battery_time || I0.co2_entity || I0.co2 || (Array.isArray(I0.items) && I0.items.length) || (c.grid && c.grid.price));
+    const infoOn = TB || !!(stInfo || I0.autarky || I0.self_consumption || I0.battery_time || I0.co2_entity || I0.co2 || (Array.isArray(I0.items) && I0.items.length) || (c.grid && c.grid.price));
     this._infoOn = infoOn;
+    // Schriftfeld: erste Zeile fest (Titel, Datum, Uhrzeit, in Betrieb, autark), danach Wetter und Infozeile
+    let tbHtml = '';
+    let tbRows = 0;
+    if (TB) {
+      const nX = (this._engWx() || !this._realHass ? 1 : 0) + (I0.self_consumption ? 1 : 0) + (I0.battery_time ? 1 : 0) + (I0.co2_entity || I0.co2 ? 1 : 0) + (c.grid && c.grid.price ? 1 : 0) + (Array.isArray(I0.items) ? Math.min(8, I0.items.length) : 0) + stCfg.filter((o) => o.show.includes('info')).length;
+      tbRows = 1 + Math.ceil(nX / 6);
+      const cell = (lbl, id, cls) => `<div class="tbc${cls ? ' ' + cls : ''}"><div class="tbl">${esc(lbl)}</div><div class="tbv"${id ? ` id="${id}"` : ''}>${id ? '\u2013' : ''}</div></div>`;
+      const ttl = c.title === undefined || c.title === null || c.title === '' ? 'Energiefluss' : String(c.title);
+      tbHtml = `<div class="tbw"><div class="tb">`
+        + `<div class="tbc tt"><div class="tbl">Titel</div><div class="tbv">${esc(ttl)}</div></div>`
+        + cell('Datum', 'tb_date') + cell('Uhrzeit', 'tb_time') + cell('In Betrieb', 'tb_load') + cell('Autark', 'tb_aut')
+        + '<div class="tbx info"></div></div></div>';
+    }
     const viewsL = this._views || [];
     const tabsHtml = viewsL.length > 1
       ? `<div class="tabs">${viewsL.map((v, i) => `<button class="tab${i === this._vi ? ' on' : ''}" data-vi="${i}">${v.icon ? `<ha-icon icon="${esc(v.icon)}"></ha-icon>` : ''}<span>${esc(v.name || 'Ansicht ' + (i + 1))}</span></button>`).join('')}</div>`
@@ -2012,19 +2094,22 @@ class FlowCardVAW extends HTMLElement {
       const P = this._pos || {};
       const ks = Object.keys(P).filter((k) => vawPosUsed(P[k]));
       const vn = viewsL.length > 1 && viewsL[this._vi] ? '# in Ansicht "' + (viewsL[this._vi].name || this._vi + 1) + '" (unter views) einfuegen\n' : '';
+      const ind = ENG ? '    ' : '  ';
       const one = (k) => {
         const q = P[k];
-        if (Array.isArray(q.c1) && Array.isArray(q.c2)) return `  ${k}: {c1: [${q.c1[0]}, ${q.c1[1]}], c2: [${q.c2[0]}, ${q.c2[1]}]}`;
+        if (Array.isArray(q.c1) && Array.isArray(q.c2)) return `${ind}${k}: {c1: [${q.c1[0]}, ${q.c1[1]}], c2: [${q.c2[0]}, ${q.c2[1]}]}`;
         const wh = q.w || q.h ? `, w: ${q.w || 0}, h: ${q.h || 0}` : '';
-        return `  ${k}: {x: ${q.x || 0}, y: ${q.y || 0}${wh}}`;
+        return `${ind}${k}: {x: ${q.x || 0}, y: ${q.y || 0}${wh}}`;
       };
+      // Schaltplan: eigene Positionen unter engineer.positions
+      if (ENG) return vn + 'engineer:\n' + (ks.length ? '  positions:\n' + ks.map(one).join('\n') : '  positions: {}');
       return vn + (ks.length ? 'positions:\n' + ks.map(one).join('\n') : 'positions: {}');
     };
     this._laYamlText = laYaml;
     // Positionen gelten je Fenster-Ausrichtung: Knopf, der sie in die andere uebernimmt
     const laOth = this._orient() === 'v' ? 'quer' : 'hochkant';
     const laHtml = (c.layout_assistant === true ? `<div class="labtn${this._la ? ' on' : ''}" data-act="la" title="Layout bearbeiten"><ha-icon icon="mdi:cursor-move"></ha-icon></div>` : '')
-      + (this._la ? `${this._laTxt ? `<textarea class="lat" readonly>${esc(laYaml())}</textarea>` : ''}<div class="labar"><span>Kreise ziehen</span><button data-act="lagrid">Raster ${this._laGrid === false ? 'aus' : 'an'}</button><button data-act="laflip" title="Diese Anordnung auch f\u00fcr ${laOth} \u00fcbernehmen">${this._laFlip ? '\u00dcbernommen' : 'f\u00fcr ' + laOth + ' \u00fcbernehmen'}</button><button data-act="laundo"${this._laU && this._laU.length ? '' : ' disabled'} title="Letzten Schritt zur\u00fccknehmen">R\u00fcckg\u00e4ngig</button><button data-act="lareset" title="Alle Positionen dieser Ansicht und Ausrichtung verwerfen">Zur\u00fccksetzen</button><button data-act="lacopy">YAML</button><button data-act="ladone">Fertig</button></div>` : '');
+      + (this._la ? `${this._laTxt ? `<textarea class="lat" readonly>${esc(laYaml())}</textarea>` : ''}<div class="labar"><span>${ENG ? 'Symbole ziehen' : 'Kreise ziehen'}</span><button data-act="lagrid">Raster ${this._laGrid === false ? 'aus' : 'an'}</button><button data-act="laflip" title="Diese Anordnung auch f\u00fcr ${laOth} \u00fcbernehmen">${this._laFlip ? '\u00dcbernommen' : 'f\u00fcr ' + laOth + ' \u00fcbernehmen'}</button><button data-act="laundo"${this._laU && this._laU.length ? '' : ' disabled'} title="Letzten Schritt zur\u00fccknehmen">R\u00fcckg\u00e4ngig</button><button data-act="lareset" title="Alle Positionen dieser Ansicht und Ausrichtung verwerfen">Zur\u00fccksetzen</button><button data-act="lacopy">YAML</button><button data-act="ladone">Fertig</button></div>` : '');
     const ttHrs = this._ttHours();
     const ttHtml = c.time_travel === true
       ? (this._ttOn
@@ -2041,7 +2126,7 @@ class FlowCardVAW extends HTMLElement {
       this._vwFin = VW;
       this._vhFin = VH;
     }
-    const extraH = (hdr ? 64 : 0) + (infoOn ? 46 : 0) + (tabsHtml ? 40 : 0);
+    const extraH = (hdr ? (TB ? 48 : 64) : 0) + (TB ? 40 + tbRows * 84 : infoOn ? 46 : 0) + (tabsHtml ? 40 : 0);
     // Im Vollbild haengt die Breite der Zeichenflaeche am Seitenverhaeltnis und der Inhalt ist
     // mittig gesetzt: aendert es sich beim Ziehen, wandert alles senkrecht. Also festhalten.
     const arNow = VW / VH;
@@ -2050,7 +2135,7 @@ class FlowCardVAW extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         :host { display: block; }
-        :host(:fullscreen), :host(:-webkit-full-screen) { background: var(--card-background-color, #111); overflow: auto; }
+        :host(:fullscreen), :host(:-webkit-full-screen) { background: var(--vaw-fs-bg, var(--card-background-color, #111)); overflow: auto; }
         ha-card { display: block; padding: 8px; position: relative; }
         ha-card.hasfs, ha-card.haszm { padding-bottom: 42px; }
         ha-card.hasfs.fs, ha-card.haszm.fs { padding-bottom: 0; }
@@ -2216,11 +2301,13 @@ class FlowCardVAW extends HTMLElement {
         .ci.tint { background: currentColor; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
         .labtn { position: absolute; top: 8px; right: 8px; z-index: 6; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(127, 127, 127, 0.22); color: var(--primary-text-color); cursor: pointer; --mdc-icon-size: 18px; }
         .labtn.on { background: var(--primary-color, #03a9f4); color: #fff; }
-        .labar { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 6; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 10px; border-radius: 12px; background: var(--card-background-color, #1c1c1c); border: 1px solid rgba(127, 127, 127, 0.45); font-size: 13px; color: var(--primary-text-color); }
+        .labar { position: relative; z-index: 6; margin-top: 8px; box-sizing: border-box; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 10px; border-radius: 12px; background: var(--card-background-color, #1c1c1c); border: 1px solid rgba(127, 127, 127, 0.45); font-size: 13px; color: var(--primary-text-color); }
         .labar span { flex: 1; opacity: 0.8; }
+        ha-card.fs.la { flex-direction: column; }
+        ha-card.fs.la .labar, ha-card.fs.la .lat { align-self: stretch; margin: 8px; width: auto; }
         .labar button { border: 0; border-radius: 14px; padding: 6px 12px; background: var(--primary-color, #03a9f4); color: #fff; cursor: pointer; font: inherit; }
         .labar button[disabled] { opacity: 0.35; cursor: default; }
-        .lat { position: absolute; left: 8px; right: 8px; bottom: 62px; z-index: 6; height: 96px; font: 12px monospace; padding: 6px; border-radius: 8px; border: 1px solid rgba(127, 127, 127, 0.5); background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color); resize: none; }
+        .lat { position: relative; display: block; width: 100%; box-sizing: border-box; margin-top: 8px; z-index: 6; height: 96px; font: 12px monospace; padding: 6px; border-radius: 8px; border: 1px solid rgba(127, 127, 127, 0.5); background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color); resize: none; }
         ha-card.la g.node, ha-card.la g.stc, ha-card.la g.kid, ha-card.la rect.zf { cursor: move; }
         ha-card.la rect.zf { stroke-opacity: 0.8; }
         circle.lnh { fill: var(--primary-color, #03a9f4); fill-opacity: 0.9; stroke: var(--card-background-color, #1c1c1c); stroke-width: 1.5; cursor: move; }
@@ -2241,18 +2328,61 @@ class FlowCardVAW extends HTMLElement {
         ha-card.compact .info { padding: 4px 40px 0 4px; gap: 4px; }
         ha-card.compact .chip { font-size: 11.5px; padding: 2px 8px; }
         ha-card.compact .sp { font-size: 12px; padding: 3px 9px 3px 6px; }
+        ha-card.eng { --vaw-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Roboto Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace; }
+        ha-card.eng svg text { font-family: var(--vaw-mono); }
+        ha-card.eng .en { font-size: 8.6px; letter-spacing: 1.3px; fill: var(--secondary-text-color, #aab6ca); }
+        ha-card.eng .ev { font-size: 11.5px; font-weight: 700; fill: var(--primary-text-color, #eef3fb); }
+        ha-card.eng .es { font-size: 8.2px; fill: var(--secondary-text-color, #8d9ab0); }
+        ha-card.eng .ea { font-size: 7.6px; fill: var(--secondary-text-color, #8d9ab0); }
+        ha-card.eng g.kid .en { font-size: 7.6px; letter-spacing: 1px; }
+        ha-card.eng g.kid .ev { font-size: 10px; }
+        ha-card.eng g.kid .es { font-size: 7.4px; }
+        ha-card.eng .sym { transition: color 0.4s; }
+        ha-card.eng .sym.alert { animation: vaw-pulse 1s ease-in-out infinite; }
+        ha-card.eng .lv { transition: opacity 0.6s; }
+        ha-card.eng .lv.chg { animation: vaw-pulse 1.6s ease-in-out infinite; }
+        ha-card.eng.calm .lv.chg { animation: none; }
+        ha-card.eng [id^="mt_"] { font-size: 8px; fill: var(--secondary-text-color, #8d9ab0); stroke: none; }
+        ha-card.eng path.ew { transition: stroke 0.4s, opacity 0.4s; }
+        ha-card.eng path.ew.on { stroke-dasharray: 5 3; animation: vaw-edash 0.9s linear infinite; }
+        ha-card.eng path.ew.on.rev { animation-direction: reverse; }
+        @keyframes vaw-edash { to { stroke-dashoffset: -16; } }
+        ha-card.eng.calm path.ew.on { animation: none; }
+        @media (prefers-reduced-motion: reduce) { ha-card.eng path.ew.on { animation: none; } }
+        ha-card.eng circle.ej { transition: fill 0.4s; }
+        ha-card.eng.la g.node .hit, ha-card.eng.la g.kid .hit { stroke: var(--primary-color, #03a9f4); stroke-dasharray: 4 3; stroke-opacity: 0.7; }
+        .tbw { container-type: inline-size; padding: 10px 0 2px; position: relative; z-index: 2; }
+        ha-card.hasfs .tbw, ha-card.haszm .tbw { padding-right: 0; }
+        ha-card.fs .tbw { align-self: stretch; padding: 10px 2.6vw 2.4vh; }
+        .tb { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 2px solid color-mix(in srgb, var(--primary-text-color, #dee7f4) 85%, transparent); overflow: hidden; font-family: var(--vaw-mono, monospace); }
+        .tb .tbx { display: contents; padding: 0; }
+        .tbc { min-width: 0; padding: clamp(5px, 1.2cqw, 22px) clamp(7px, 1.1cqw, 20px); box-shadow: 1px 0 0 color-mix(in srgb, var(--primary-text-color, #dee7f4) 50%, transparent), 0 1px 0 color-mix(in srgb, var(--primary-text-color, #dee7f4) 50%, transparent); }
+        .tbc.tt { grid-column: span 2; }
+        .tbc[data-e] { cursor: pointer; }
+        .tbl { font-size: clamp(8px, 1.05cqw, 14px); letter-spacing: 0.24em; text-transform: uppercase; color: var(--secondary-text-color, #aab6ca); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tbv { margin-top: clamp(2px, 0.5cqw, 8px); font-size: clamp(12px, 1.75cqw, 30px); font-weight: 700; color: var(--primary-text-color, #eef3fb); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+        .tbc.tt .tbv { font-size: clamp(14px, 2.15cqw, 38px); }
+        .tbv .wx { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; margin-right: 0.35em; font-weight: 400; }
+        .tbv .dot { display: inline-block; width: 0.5em; height: 0.5em; border-radius: 50%; margin-right: 0.35em; vertical-align: middle; }
+        @container (max-width: 560px) {
+          .tb { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+          .tbc.tt { grid-column: span 3; }
+          .tbl { font-size: 8.5px; }
+          .tbv { font-size: 13.5px; }
+          .tbc.tt .tbv { font-size: 16px; }
+        }
       </style>
-      <ha-card class="${c.fullscreen_button === false ? '' : 'hasfs'}${OPT.zoom ? ' haszm' : ''}${hdr || infoOn ? ' hasx' : ''}${this._la ? ' la' : ''}${c.layout_assistant === true ? ' hasla' : ''}${c.time_travel === true ? ' hastb' : ''}${c.time_travel === true && this._ttOn ? ' hastt' : ''}${this._ttOn ? ' tton' : ''}${OPT.grad ? ' grad' : ''}${OPT.glow ? ' glow' : ''}${OPT.tap ? ' tap' : ''}" style="--ar:${arUse.toFixed(4)};--extra:${extraH}px;--ns:${OPT.ns};--vaw-lim:${this._lim.color};--calm-dim:${c.calm && c.calm.dim !== undefined && !isNaN(Number(c.calm.dim)) ? Math.max(0.2, Math.min(1, Number(c.calm.dim))) : 0.75}">
+      <ha-card class="${c.fullscreen_button === false ? '' : 'hasfs'}${OPT.zoom ? ' haszm' : ''}${hdr || infoOn ? ' hasx' : ''}${this._la ? ' la' : ''}${c.layout_assistant === true ? ' hasla' : ''}${c.time_travel === true ? ' hastb' : ''}${c.time_travel === true && this._ttOn ? ' hastt' : ''}${this._ttOn ? ' tton' : ''}${OPT.grad && !ENG ? ' grad' : ''}${OPT.glow && !ENG ? ' glow' : ''}${OPT.tap ? ' tap' : ''}${ENG ? ' eng' : ''}" style="--ar:${arUse.toFixed(4)};--extra:${extraH}px;--ns:${OPT.ns};--vaw-lim:${this._lim.color};--calm-dim:${c.calm && c.calm.dim !== undefined && !isNaN(Number(c.calm.dim)) ? Math.max(0.2, Math.min(1, Number(c.calm.dim))) : 0.75}">
         ${hdr}
         ${tabsHtml}
         <div class="wrap${OPT.zoom ? ' zm' : ''}">
           <div class="zi">
-            <svg viewBox="0 0 ${VW} ${VH}">${defsSvg}${gridSvg}${frameSvg}${paths}${dots}${circles}${kidSvg}${llSvg}${stSvg}${swSvg}${stbSvg}${zfSvg}${lnhSvg}${guideSvg}</svg>
-            ${icons}${stIcons}${stbIcons}
+            <svg viewBox="0 0 ${VW} ${VH}">${defsSvg}${ENG && !SO ? this._engSheetSvg(VW, VH) : ''}${gridSvg}${SO ? '<g style="display:none">' : ''}${frameSvg}${paths}${dots}${circles}${kidSvg}${llSvg}${SO ? '' : stSvg}${swSvg}${stbSvg}${zfSvg}${lnhSvg}${SO ? '</g>' + stSvg : ''}${swSvgSt}${guideSvg}</svg>
+            ${SO ? '<div style="display:none">' + icons + stbIcons + '</div>' + stIcons : icons + stIcons + stbIcons}
           </div>
         </div>
         ${OPT.zoom ? `<div class="zbtns${c.fullscreen_button === false ? ' nofs' : ''}"><div class="zb zr" data-z="r" title="Zoom zur\u00fccksetzen"><ha-icon icon="mdi:fit-to-screen-outline"></ha-icon></div><div class="zb" data-z="-" title="Verkleinern"><ha-icon icon="mdi:magnify-minus-outline"></ha-icon></div><div class="zb" data-z="+" title="Vergr\u00f6\u00dfern"><ha-icon icon="mdi:magnify-plus-outline"></ha-icon></div></div>` : ''}
-        ${infoOn ? '<div class="info"></div>' : ''}
+        ${TB ? tbHtml : infoOn ? '<div class="info"></div>' : ''}
         ${c.fullscreen_button === false ? '' : '<div class="fsbtn" title="Vollbild"><ha-icon icon="mdi:fullscreen"></ha-icon></div>'}
         ${laHtml}
         ${ttHtml}
@@ -2356,7 +2486,7 @@ class FlowCardVAW extends HTMLElement {
             ax = Math.round(ax / 10) * 10;
             ay = Math.round(ay / 10) * 10;
           }
-          const others = Object.keys(this._abs || {}).filter((k) => k !== d.key && k.indexOf('ln_') !== 0).map((k) => this._abs[k]);
+          const others = Object.keys(this._abs || {}).filter((k) => k !== d.key && k.indexOf('ln_') !== 0 && (!this._so || k.indexOf('st_') === 0)).map((k) => this._abs[k]);
           let gx = null;
           let gy = null;
           others.forEach((o) => {
@@ -2582,6 +2712,580 @@ class FlowCardVAW extends HTMLElement {
     this._setupZoom(OPT);
     this._applyFs();
     if (this._hass) this._update();
+  }
+
+  // ================= Schaltplan (layout: engineer) =================
+  // Farben der Symbole und Leitungen; engineer.colors ueberschreibt einzelne davon
+  _engColors() {
+    const d = {
+      solar: '#7bdc7e',
+      battery: '#f0646e',
+      grid: '#5b9cf5',
+      inverter: 'var(--primary-text-color, #e6edf7)',
+      home: '#f2b544',
+      meter: '#a78bfa',
+      load: '#f2b544',
+      idle: 'var(--primary-text-color, #dfe6f1)',
+      wire: 'var(--secondary-text-color, #c3cee0)',
+      ok: '#7bdc7e',
+      warn: '#f2b544',
+      alert: '#ff5c5c',
+    };
+    const u = this._c && this._c.engineer && this._c.engineer.colors;
+    if (u && typeof u === 'object') Object.keys(d).forEach((k) => { if (vawSafeCss(u[k])) d[k] = u[k]; });
+    return d;
+  }
+
+  // halbe Breite eines Symbols: dort setzt die Leitung an
+  // side 1 = rechte Seite: der Netzstecker hat rechts keine Leitung, dort setzt sie an den Stiften an
+  _engHw(sym, small, side) {
+    const w = (side === 1 && sym === 'plug' ? 11 : null) || { pv: 26, battery: 30, inverter: 28, pylon: 21, house: 25, meter: 28, board: 28, car: 27, resistor: 26, resistor_iec: 26, socket: 26, plug: 26, box: 26, lamp: 24, motor: 24, heat: 26 }[sym] || 26;
+    return small ? Math.round(w * 0.72) : w;
+  }
+
+  // Grundsymbol fuer Verbraucher: engineer.load_symbol (resistor, resistor_iec, socket, plug, box)
+  _engLoadSym() {
+    const s = String((this._c && this._c.engineer && this._c.engineer.load_symbol) || '').toLowerCase();
+    return VAW_ENG_LOADS.indexOf(s) >= 0 ? s : 'resistor';
+  }
+
+  // Symbol eines Verbrauchers: symbol (resistor, resistor_iec, socket, plug, box, car, lamp, motor, heat, meter, board),
+  // sonst nach Icon/Name (Auto, Lampe, Motor), sonst das Grundsymbol
+  _engSymOf(d, def) {
+    const s = String((d && d.symbol) || '').toLowerCase();
+    if (VAW_ENG_SYM[s] && s !== 'pv' && s !== 'battery' && s !== 'pylon' && s !== 'house' && s !== 'inverter') return s;
+    const ic = String((d && d.icon) || '').toLowerCase();
+    const nm = String((d && d.name) || '').toLowerCase();
+    if (/car|ev-station|ev-plug|charging-station/.test(ic) || /wallbox|e-auto|ladestation|\bauto\b|\bev\b/.test(nm)) return 'car';
+    if (/lightbulb|lamp|ceiling-light|floor-lamp|led-strip/.test(ic)) return 'lamp';
+    if (/fan|pump|motor|engine/.test(ic)) return 'motor';
+    return def || this._engLoadSym();
+  }
+
+  // Anordnung: Quellen links, Wechselrichter, dann Netz ueber Haus, rechts davon Spalten fuer
+  // Zonen, Geraete und Untergeraete. Jede Spalte wird von oben nach unten ohne Ueberlappung gefuellt.
+  _engPlace(x) {
+    const { c, nodes, devs, zones, kidListOf, kidsCfg, batKidsCfg, gridPhCfg, peakCfg, gridMeter } = x;
+    const E = (this._ecol = this._engColors());
+    const COL = 172;
+    const ROW = 110;
+    const KROW = 88;
+    const hasS = !!c.solar;
+    const hasB = !!c.battery;
+    const hasG = !!c.grid;
+    const src = hasS || hasB;
+    const invOn = src && c.inverter !== false;
+    const obj = (o) => (o && typeof o === 'object' ? o : {});
+    const mk = (key, cfg, def, sym) => ({ key, x: 0, y: 0, r: 22, szf: 1, cfg: { ...def, ...obj(cfg) }, eng: { sym, kids: [], ann: [] } });
+    const grid = hasG ? mk('grid', c.grid, { name: 'Netz', icon: 'mdi:transmission-tower', color: E.grid }, 'pylon') : null;
+    const solar = hasS ? mk('solar', c.solar, { name: 'Solar', icon: 'mdi:solar-power', color: E.solar }, 'pv') : null;
+    const bat = hasB ? mk('battery', c.battery, { name: 'Batterie', icon: 'mdi:battery', color: E.battery }, 'battery') : null;
+    const inv = invOn ? mk('inverter', c.inverter, { name: 'Wechselrichter', icon: 'mdi:sine-wave', color: E.inverter }, 'inverter') : null;
+    const home = mk('home', c.home, { name: 'Haus', icon: 'mdi:home', color: E.home }, 'house');
+    // Spalten und Zeilen (yH = Haus, darueber das Netz)
+    const xS = 0;
+    // ohne Wechselrichter-Symbol liegen zwei Schienen zwischen den Spalten: etwas mehr Platz
+    const xGH = invOn ? xS + 2 * COL : xS + Math.round(1.5 * COL);
+    const yH = 0;
+    const yT = -ROW;
+    const yIn = hasG ? -ROW / 2 : yH;
+    home.x = xGH;
+    home.y = yH;
+    if (grid) {
+      grid.x = src ? xGH : xS;
+      grid.y = src ? yT : yH;
+    }
+    if (solar && bat) {
+      solar.y = yT;
+      bat.y = yH;
+    } else if (solar) solar.y = yIn;
+    else if (bat) bat.y = yIn;
+    if (solar) solar.x = xS;
+    if (bat) bat.x = xS;
+    if (inv) {
+      inv.x = xS + COL;
+      inv.y = solar && bat ? -ROW / 2 : yIn;
+    }
+    [grid, solar, bat, inv, home].forEach((n) => { if (n) nodes.push(n); });
+    this._home = home;
+    // Panels und einzelne Batterien: kleine Symbole links neben ihrer Quelle
+    let lastY = -1e9;
+    [[solar, kidsCfg, 'solar_c', 'pv', 'power'], [bat, batKidsCfg, 'bat_c', 'battery', 'soc']].forEach(([p, list, pre, sym, key]) => {
+      if (!p || !list.length) return;
+      const n = list.length;
+      let y0 = p.y - ((n - 1) * KROW) / 2;
+      if (y0 < lastY + KROW) y0 = lastY + KROW;
+      p.eng.kids = list.map((raw, i) => ({ id: pre + i, o: typeof raw === 'string' ? { [key]: raw } : { ...raw }, dx: -0.8 * COL, dy: y0 + i * KROW - p.y, sym, small: true }));
+      lastY = y0 + (n - 1) * KROW;
+    });
+    // Netz: 15-Minuten-Spitze als Zaehler-Symbol daneben, Phasen als Textzeile darunter
+    if (grid && peakCfg) grid.eng.kids = [{ id: 'peak_c0', o: { ...peakCfg, name: peakCfg.name || 'Spitze 15 min' }, dx: src ? COL : -COL, dy: 0, sym: 'meter', peak: true }];
+    if (grid) grid.eng.ann = gridPhCfg.map((o, i) => ({ id: 'gph_' + i, o }));
+    // Belegung je Spalte (Spalte 1 = rechts neben dem Haus)
+    const occ = {};
+    const hit = (items, y) => items.some(([ci, dy]) => (occ[ci] || []).some((q) => Math.abs(q - (y + dy)) < ROW - 1));
+    const take = (items, y) => items.forEach(([ci, dy]) => (occ[ci] = occ[ci] || []).push(y + dy));
+    if (grid && peakCfg && src) take([[1, 0]], grid.y);
+    const kidDy = (k, i) => (i - (k - 1) / 2) * ROW;
+    const devItems = (d, ci) => [[ci, 0]].concat(kidListOf(d).map((o, i, a) => [ci + 1, kidDy(a.length, i)]));
+    const zoneLay = (g) => {
+      const loc = {};
+      const out = [];
+      g.devs.forEach((d, j) => {
+        const it = devItems(d, 2);
+        let y = j ? out[j - 1].y + ROW : 0;
+        let guard = 0;
+        while (it.some(([ci, dy]) => (loc[ci] || []).some((q) => Math.abs(q - (y + dy)) < ROW - 1)) && guard++ < 500) y += 10;
+        it.forEach(([ci, dy]) => (loc[ci] = loc[ci] || []).push(y + dy));
+        out.push({ d, j, y, it });
+      });
+      const mid = out.length ? (out[0].y + out[out.length - 1].y) / 2 : 0;
+      out.forEach((q) => { q.y -= mid; });
+      const items = [[1, 0]];
+      out.forEach((q) => q.it.forEach(([ci, dy]) => items.push([ci, q.y + dy])));
+      return { items, out };
+    };
+    const kidsH = [];
+    devs.forEach((d, i) => kidsH.push({ t: 'd', d, i, items: devItems(d, 1) }));
+    zones.forEach((g, gi) => {
+      const zl = zoneLay(g);
+      kidsH.push({ t: 'z', g, gi, items: zl.items, zl });
+    });
+    let yp = null;
+    kidsH.forEach((k) => {
+      let y = yp === null ? home.y : yp + ROW;
+      let guard = 0;
+      while (hit(k.items, y) && guard++ < 1000) y += 10;
+      take(k.items, y);
+      k.y = y;
+      yp = y;
+    });
+    const devKids = (n) => n.devKids.map((o, j) => ({ id: n.key + 'c' + j, o: { ...o }, dx: COL, dy: kidDy(n.devKids.length, j), sym: this._engSymOf(o) }));
+    const phasesOf = (z) => (Array.isArray(z.phases) ? z.phases.slice(0, 6) : []).map((raw, i) => {
+      const o = typeof raw === 'string' ? { power: raw } : { ...raw };
+      if (o.name === undefined) o.name = 'L' + (i + 1);
+      return o;
+    });
+    kidsH.forEach((k) => {
+      if (k.t === 'd') {
+        const d = k.d;
+        const n = { key: 'd' + k.i, x: home.x + COL, y: k.y, r: 22, szf: 1, dev: true, devKids: kidListOf(d), cfg: { name: 'Gerät', icon: 'mdi:flash', ...d, color: E.load }, eng: { sym: this._engSymOf(d), ann: [] } };
+        n.eng.kids = devKids(n);
+        nodes.push(n);
+        return;
+      }
+      const g = k.g;
+      const zcfg = { ...g.z };
+      delete zcfg.devices;
+      delete zcfg.phases;
+      const zn = { key: 'z' + k.gi, x: home.x + COL, y: k.y, r: 22, szf: 1, dev: true, devNodes: [], phases: phasesOf(g.z), cfg: { name: 'Zone', icon: 'mdi:floor-plan', ...zcfg, color: E.meter }, eng: { sym: VAW_ENG_SYM[zcfg.symbol] ? this._engSymOf(zcfg, 'board') : 'board', kids: [] } };
+      zn.eng.ann = zn.phases.map((o, i) => ({ id: zn.key + 'p' + i, o: { ...o, invert: o.invert === undefined ? true : o.invert } }));
+      nodes.push(zn);
+      k.zl.out.forEach((q) => {
+        const dn = { key: zn.key + 'd' + q.j, x: home.x + 2 * COL, y: k.y + q.y, r: 22, szf: 1, dev: true, parent: zn, devKids: kidListOf(q.d), cfg: { name: 'Gerät', icon: 'mdi:flash', ...q.d, color: E.load }, eng: { sym: this._engSymOf(q.d), ann: [] } };
+        dn.eng.kids = devKids(dn);
+        nodes.push(dn);
+        zn.devNodes.push(dn);
+      });
+    });
+    // Rand: Namen, Werte und Zusatzzeilen muessen hineinpassen
+    let x0 = 1e9;
+    let x1 = -1e9;
+    let y0 = 1e9;
+    let y1 = -1e9;
+    const box = (cx, cy, nm, small, top, bot) => {
+      const tw = Math.min(COL - 12, String(nm || '').length * (small ? 5.6 : 6.46));
+      const hw = Math.max(small ? 26 : 36, tw / 2 + 4);
+      x0 = Math.min(x0, cx - hw);
+      x1 = Math.max(x1, cx + hw);
+      y0 = Math.min(y0, cy - (small ? 30 : 38) - (top || 0));
+      y1 = Math.max(y1, cy + (small ? 56 : 68) + (bot || 0));
+    };
+    nodes.forEach((n) => {
+      // Netz: Zaehlerstaende und Phasen stehen ueber dem Mast, dort laeuft keine Leitung
+      const isG = n.key === 'grid';
+      const ann = (!isG && n.eng.ann && n.eng.ann.length ? 12 : 0) + (n.cfg.secondary ? 12 : 0);
+      box(n.x, n.y, n.cfg.name, false, isG ? (gridMeter ? 24 : 0) + (gridPhCfg.length ? 12 : 0) : 0, ann);
+      (n.eng.kids || []).forEach((k) => box(n.x + k.dx, n.y + k.dy, k.o.name, k.small));
+    });
+    const sx = 18 - x0;
+    const sy = 16 - y0;
+    nodes.forEach((n) => {
+      n.x = Math.round(n.x + sx);
+      n.y = Math.round(n.y + sy);
+    });
+    return { VW: Math.max(360, Math.ceil(x1 + sx + 18)), VH: Math.max(220, Math.ceil(y1 + sy + 10)) };
+  }
+
+  // Sammelschiene: Stamm vom Knoten bis zur Schiene, senkrechte Abschnitte, Abzweige zu den Zielen.
+  // dir 1 = Ziele rechts (Fluss vom Knoten weg positiv), -1 = Ziele links (Fluss zum Knoten positiv).
+  // Jeder Abschnitt fuehrt die Summe der Ziele, die hinter ihm liegen.
+  _engBus(links, P, kids, id, dir, tcol) {
+    if (!P || !kids.length) return;
+    const E = this._ecol;
+    const hw = (n, side) => (n && n.eng ? this._engHw(n.eng.sym, n.eng.small, side) : 0);
+    const px = P.x + dir * hw(P, dir);
+    const ends = kids.map((k) => k.n.x - dir * hw(k.n, -dir));
+    const near = dir > 0 ? Math.min(...ends) : Math.max(...ends);
+    const bx = Math.round((px + near) / 2);
+    const r1 = (v) => Math.round(v * 10) / 10;
+    const path = (pts) => 'M' + pts.map((p) => r1(p[0]) + ',' + r1(p[1])).join(' L');
+    const mkL = (lid, a, b, pts, sum, col) => links.push({ id: lid, a, b, d: path(pts), ca: col, cb: col, ci: E.wire, sum });
+    const pt = (key, x, y, col) => ({ key, x, y, cfg: { color: col } });
+    const J = pt('j_' + id, bx, P.y, tcol);
+    if (Math.abs(bx - px) >= 1) {
+      const all = kids.map((k) => k.n.key);
+      if (dir > 0) mkL('t_' + id, P, J, [[px, P.y], [bx, P.y]], all, tcol);
+      else mkL('t_' + id, J, P, [[bx, P.y], [px, P.y]], all, tcol);
+    }
+    const branch = (k) => {
+      const ex = k.n.x - dir * hw(k.n, -dir);
+      const y = k.n.y;
+      const T = pt('jt_' + k.n.key, bx, y, k.col);
+      if (dir > 0) mkL('b_' + k.n.key, T, k.n, [[bx, y], [ex, y]], [k.n.key], k.col);
+      else mkL('b_' + k.n.key, k.n, T, [[ex, y], [bx, y]], [k.n.key], k.col);
+    };
+    const up = kids.filter((k) => k.n.y < P.y - 0.5).sort((a, b) => b.n.y - a.n.y);
+    const dn = kids.filter((k) => k.n.y > P.y + 0.5).sort((a, b) => a.n.y - b.n.y);
+    const mid = kids.filter((k) => Math.abs(k.n.y - P.y) <= 0.5);
+    mid.forEach(branch);
+    [up, dn].forEach((side, si) => {
+      let ya = P.y;
+      side.forEach((k, i) => {
+        const rest = side.slice(i);
+        const sid = 's_' + id + (si ? 'd' : 'u') + i;
+        const col = rest.every((q) => q.col === k.col) ? k.col : tcol;
+        const A = pt('js_' + sid, bx, ya, col);
+        const B = pt('js_' + sid + 'e', bx, k.n.y, col);
+        if (dir > 0) mkL(sid, A, B, [[bx, ya], [bx, k.n.y]], rest.map((q) => q.n.key), col);
+        else mkL(sid, B, A, [[bx, k.n.y], [bx, ya]], rest.map((q) => q.n.key), col);
+        if (i < side.length - 1) this._engJ.push({ x: bx, y: k.n.y, l: sid });
+        branch(k);
+        ya = k.n.y;
+      });
+    });
+    if ((up.length ? 1 : 0) + (dn.length ? 1 : 0) + (mid.length ? 1 : 0) >= 2) this._engJ.push({ x: bx, y: P.y, l: 't_' + id });
+  }
+
+  // Leitungen zwischen den Hauptsymbolen
+  _engWires(nodes, by, links) {
+    const E = this._ecol;
+    this._engJ = [];
+    const L = [by.solar, by.battery].filter(Boolean);
+    const R = [by.grid, by.home].filter(Boolean);
+    const cOf = { solar: E.solar, battery: E.battery, grid: E.grid, home: E.home };
+    if (L.length) {
+      let P = by.inverter || null;
+      if (!P) {
+        // ohne Wechselrichter-Symbol: unsichtbarer Knoten zwischen Quellen und Netz/Haus
+        const lx = Math.max(...L.map((n) => n.x));
+        const rx = Math.min(...R.map((n) => n.x));
+        P = { key: 'inv_', x: (lx + rx) / 2, y: L.length === 2 ? (L[0].y + L[1].y) / 2 : L[0].y, cfg: { color: E.inverter } };
+      }
+      this._engBus(links, P, L.map((n) => ({ n, col: cOf[n.key] })), 'dc', -1, E.inverter);
+      this._engBus(links, P, R.map((n) => ({ n, col: cOf[n.key] })), 'ac', 1, E.inverter);
+    } else if (by.grid) {
+      this._engBus(links, by.grid, [{ n: by.home, col: E.home }], 'ac', 1, E.grid);
+    }
+    const kidsOf = (par) => nodes.filter((n) => n.dev && (n.parent || by.home) === par && !(n.cfg.no_link === true || n.cfg.connected === false)).map((n) => ({ n, col: E.load }));
+    this._engBus(links, by.home, kidsOf(by.home), 'home', 1, E.load);
+    nodes.filter((n) => /^z\d+$/.test(n.key)).forEach((zn) => this._engBus(links, zn, kidsOf(zn), zn.key, 1, E.load));
+  }
+
+  // kleine Symbole (Panels, Batterien, Spitze, Untergeraete) samt Leitungen; Phasen nur als Werte
+  _engKids(nodes, by, links, dragKey, swBtn) {
+    const E = this._ecol;
+    let svg = '';
+    nodes.forEach((n) => {
+      (n.eng.ann || []).forEach((a) => this._kids.push({ o: a.o, id: a.id, col: E.wire, socRing: false, KC: 0, ann: true }));
+      const ks = n.eng.kids || [];
+      if (!ks.length) return;
+      const col = n.key === 'solar' ? E.solar : n.key === 'battery' ? E.battery : n.key === 'grid' ? E.meter : E.load;
+      const made = [];
+      ks.forEach((k) => {
+        const pk = this._pos && this._pos[k.id];
+        const kx = n.x + k.dx + (pk ? Number(pk.x) || 0 : 0);
+        const ky = n.y + k.dy + (pk ? Number(pk.y) || 0 : 0);
+        const ko = { key: k.id, x: kx, y: ky, r: k.small ? 16 : 22, cfg: { ...k.o }, eng: { sym: k.sym, small: !!k.small, peak: !!k.peak } };
+        this._kAbs[k.id] = { x: kx, y: ky, r: ko.r };
+        if (pk && (pk.x || pk.y) && k.id !== dragKey) {
+          const kb = this._kidBox || (this._kidBox = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 });
+          kb.x0 = Math.min(kb.x0, kx - 70);
+          kb.x1 = Math.max(kb.x1, kx + 70);
+          kb.y0 = Math.min(kb.y0, ky - 34);
+          kb.y1 = Math.max(kb.y1, ky + 66);
+        }
+        this._kids.push({ o: k.o, id: k.id, col, socRing: false, KC: 0 });
+        if (k.o.switch && /^(z\d+)?d\d+c\d+$/.test(k.id)) swBtn(k.id, k.o, kx, ky, 22, E.load);
+        svg += this._engSymSvg(ko, true);
+        made.push(ko);
+      });
+      if (n.key === 'grid') {
+        // Messleitung zur Spitze: ohne Fluss, mit Messpunkt in der Mitte
+        const pk0 = made[0];
+        const dir = pk0.x >= n.x ? 1 : -1;
+        const a = n.x + dir * this._engHw('pylon');
+        const b = pk0.x - dir * this._engHw('meter');
+        const m = (a + b) / 2;
+        const r1 = (q) => Math.round(q * 10) / 10;
+        const d = Math.abs(pk0.y - n.y) > 0.5
+          ? `M${r1(a)},${r1(n.y)} L${r1(m)},${r1(n.y)} L${r1(m)},${r1(pk0.y)} L${r1(b)},${r1(pk0.y)}`
+          : `M${r1(a)},${r1(n.y)} L${r1(b)},${r1(n.y)}`;
+        links.push({ id: 'peak_c0', a: n, b: pk0, d, ca: E.grid, cb: E.grid, ci: E.wire });
+        this._engJ.push({ x: m, y: n.y, c: E.grid });
+        return;
+      }
+      const dir = ks[0].dx < 0 ? -1 : 1;
+      this._engBus(links, n, made.map((q) => ({ n: q, col })), n.key + 'k', dir, col);
+    });
+    return svg;
+  }
+
+  // Ein Symbol mit Name, Wert und Zustand darunter
+  _engSymSvg(n, kid, swBtn) {
+    const E = this._ecol;
+    const e = n.eng || {};
+    const sm = !!e.small;
+    const s = sm ? 0.72 : 1;
+    const key = n.key;
+    const nm = String(n.cfg.name === undefined || n.cfg.name === null ? '' : n.cfg.name).toLocaleUpperCase('de-DE');
+    const maxW = 160;
+    const sq = nm.length * (sm ? 5.6 : 6.46) > maxW ? ` textLength="${maxW}" lengthAdjust="spacingAndGlyphs"` : '';
+    const yN = n.y + (sm ? 27 : 36);
+    const yV = yN + (sm ? 12 : 14);
+    const yS = yV + (sm ? 11 : 13);
+    const col = key === 'grid' ? E.grid : key === 'solar' || /^solar_c/.test(key) ? E.solar : key === 'battery' || /^bat_c/.test(key) ? E.battery : key === 'inverter' ? E.inverter : key === 'home' ? E.home : /^z\d+$/.test(key) || e.peak ? E.meter : E.idle;
+    const sym = VAW_ENG_SYM[e.sym] || VAW_ENG_SYM.resistor;
+    const hb = Math.max(this._engHw(e.sym, sm) + 8, sm ? 28 : 40);
+    const top = n.y - (sm ? 26 : 34);
+    let extra = '';
+    if (key === 'grid' && this._gridMeter) extra += `<text id="mt_0" x="${n.x}" y="${n.y - 50}"></text><text id="mt_1" x="${n.x}" y="${n.y - 39}"></text>`;
+    let yx = yS;
+    if (e.ann && e.ann.length) {
+      if (key === 'grid') extra += `<text id="ea_${key}" class="ea" x="${n.x}" y="${n.y - 39 - (this._gridMeter ? 23 : 0)}"></text>`;
+      else {
+        yx += 11;
+        extra += `<text id="ea_${key}" class="ea" x="${n.x}" y="${yx}"></text>`;
+      }
+    }
+    if (!kid && n.cfg.secondary) {
+      yx += 11;
+      extra += `<text id="sec_${key}" class="ea" x="${n.x}" y="${yx}"></text>`;
+    }
+    if (!kid && n.dev && n.cfg.switch && swBtn) swBtn(key, n.cfg, n.x, n.y, 22, E.load);
+    const g = kid ? `g class="kid" id="kg_${key}"` : `g class="node" id="g_${key}"`;
+    return `<${g}><rect class="hit" x="${n.x - hb}" y="${top}" width="${2 * hb}" height="${yS + 4 - top}" rx="6" fill="transparent"/>`
+      + `<g class="sym" id="sy_${key}" style="color:${col}" transform="translate(${n.x} ${n.y})${s !== 1 ? ` scale(${s})` : ''}" fill="none" stroke="currentColor" stroke-width="${(1.8 / s).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${sym}</g>`
+      + `<text id="en_${key}" class="en" x="${n.x}" y="${yN}"${sq}>${vawEsc(nm)}</text>`
+      + `<text id="ev_${key}" class="ev" x="${n.x}" y="${yV}">–</text>`
+      + `<text id="es_${key}" class="es" x="${n.x}" y="${yS}"></text>${extra}</g>`;
+  }
+
+  _engJunctionSvg() {
+    const E = this._ecol;
+    return (this._engJ || []).map((j, i) => `<circle class="ej" id="ej_${i}" cx="${Math.round(j.x * 10) / 10}" cy="${Math.round(j.y * 10) / 10}" r="2.7" fill="${j.c || E.wire}"${j.c ? '' : ' opacity="0.7"'}/>`).join('');
+  }
+
+  // Zeichenblatt: feines Raster, kraeftigeres alle 50, duenner Rahmen
+  _engSheetSvg(VW, VH) {
+    const g = !(this._c.engineer && this._c.engineer.grid === false);
+    const w = VW - 8;
+    const h = VH - 8;
+    return `<defs><pattern id="vaweg1" x="4" y="4" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10,0 H0 V10" fill="none" stroke="var(--primary-text-color, #fff)" stroke-opacity="0.055" stroke-width="0.6"/></pattern><pattern id="vaweg5" x="4" y="4" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50,0 H0 V50" fill="none" stroke="var(--primary-text-color, #fff)" stroke-opacity="0.09" stroke-width="0.8"/></pattern></defs>`
+      + `<g pointer-events="none">${g ? `<rect x="4" y="4" width="${w}" height="${h}" fill="url(#vaweg1)"/><rect x="4" y="4" width="${w}" height="${h}" fill="url(#vaweg5)"/>` : ''}<rect x="4" y="4" width="${w}" height="${h}" fill="none" stroke="var(--primary-text-color, #fff)" stroke-opacity="0.28" stroke-width="1"/></g>`;
+  }
+
+  // Wetter fuer das Schriftfeld: engineer.weather, sonst background_weather, sonst die erste weather-Entitaet
+  _engWx() {
+    const c = this._c || {};
+    const w = c.engineer && c.engineer.weather;
+    if (w === false) return null;
+    if (typeof w === 'string' && w) return w;
+    if (typeof c.background_weather === 'string' && c.background_weather) return c.background_weather;
+    const h = this._realHass || this._hass;
+    if (!h || !h.states) return null;
+    const ks = Object.keys(h.states).filter((k) => k.indexOf('weather.') === 0).sort();
+    return ks.indexOf('weather.forecast_home') >= 0 ? 'weather.forecast_home' : ks.indexOf('weather.home') >= 0 ? 'weather.home' : ks[0] || null;
+  }
+
+  // Felder der zweiten Schriftfeld-Zeile: Wetter, dann die Werte der Infozeile
+  _engCells(chips) {
+    const esc = vawEsc;
+    const cells = [];
+    const wx = this._engWx();
+    const ws = wx && this._hass ? this._hass.states[wx] : null;
+    if (wx) {
+      const ICO = { sunny: '☀️', 'clear-night': '\u{1F319}', partlycloudy: '⛅', cloudy: '☁️', rainy: '\u{1F327}️', pouring: '\u{1F327}️', snowy: '\u{1F328}️', 'snowy-rainy': '\u{1F328}️', hail: '\u{1F328}️', fog: '\u{1F32B}️', lightning: '\u{1F329}️', 'lightning-rainy': '⛈️', windy: '\u{1F4A8}', 'windy-variant': '\u{1F4A8}', exceptional: '⚠️' };
+      let v = '–';
+      const a = ws && ws.attributes ? ws.attributes : {};
+      const t = parseFloat(a.temperature);
+      if (!isNaN(t)) v = t.toFixed(1) + String(a.temperature_unit || '°C');
+      cells.push({ l: 'Wetter', w: ws ? ICO[ws.state] || '\u{1F321}️' : '', v, e: ws ? wx : null });
+    }
+    chips.forEach((q) => {
+      // Status: der Name steht schon als Beschriftung, im Wert nur der Zustand
+      let v = q.v !== undefined ? q.v : String(q.t);
+      if (q.v === undefined && q.l && v.toLowerCase().indexOf(String(q.l).toLowerCase() + ' ') === 0) v = v.slice(String(q.l).length + 1);
+      v = v.replace(/(\d) %/g, '$1%');
+      cells.push({ l: q.l || '', v, e: q.e, st: q.st, dot: q.dot, sw: q.sw });
+    });
+    return cells
+      .map((q) => `<div class="tbc"${q.e ? ` data-e="${esc(q.e)}"` : ''}${q.st ? ` data-st="${q.st}" data-e="x"` : ''}><div class="tbl">${esc(q.l)}</div><div class="tbv">${q.w ? `<span class="wx">${q.w}</span>` : ''}${q.dot ? `<span class="dot" style="background:${esc(q.dot)}"></span>` : ''}${esc(q.v)}${q.sw !== null && q.sw !== undefined ? `<span class="spw" data-stsw="${q.sw}" title="Schalten"><ha-icon icon="mdi:power"></ha-icon></span>` : ''}</div></div>`)
+      .join('');
+  }
+
+  // Leistung im Schaltplan: unter 100 W eine Nachkommastelle, ab 1 kW in kW
+  _fmtE(w) {
+    if (w === null || w === undefined || isNaN(w)) return '–';
+    const a = Math.abs(w);
+    const sg = w < 0 && a >= 0.05 ? '-' : '';
+    if (a >= 1000) return sg + (a / 1000).toFixed(2) + ' kW';
+    if (a >= 100) return sg + Math.round(a) + ' W';
+    return sg + a.toFixed(1) + ' W';
+  }
+
+  // Werte, Zustaende und Farben im Schaltplan setzen (nach den allgemeinen Berechnungen in _update)
+  _engUpd(v) {
+    const sr = this.shadowRoot;
+    const E = this._ecol || this._engColors();
+    const c = this._c || {};
+    const thr = c.idle_below !== undefined && !isNaN(Number(c.idle_below)) ? Number(c.idle_below) : 1;
+    const on = (p) => p !== null && p !== undefined && !isNaN(p) && Math.abs(p) >= thr;
+    const muted = 'var(--secondary-text-color)';
+    const F = (w) => this._fmtE(w);
+    const set = (key, val, st, sc, col) => {
+      const ev = sr.getElementById('ev_' + key);
+      if (ev) this._setTxt(ev, val);
+      const es = sr.getElementById('es_' + key);
+      if (es) {
+        if (es.textContent !== st) es.textContent = st;
+        es.style.fill = sc || '';
+      }
+      const sy = sr.getElementById('sy_' + key);
+      if (sy && col) sy.style.color = col;
+    };
+    const kv = {};
+    (v.kidVals || []).forEach((x) => { kv[x.k.id] = x; });
+    // Balken im Akku-Symbol: je 25 % einer; ohne Ladestand alle blass. Beim Laden blinkt der naechste.
+    const lvl = (key, soc, chg) => {
+      const bars = sr.querySelectorAll('#sy_' + key + ' .lv');
+      if (!bars.length) return;
+      const lit = soc === null || soc === undefined || isNaN(soc) ? -1 : soc <= 0 ? 0 : Math.min(4, Math.ceil(soc / 25));
+      bars.forEach((b, i) => {
+        b.setAttribute('opacity', lit < 0 ? '0.3' : i < lit ? '1' : '0.22');
+        b.classList.toggle('chg', !!chg && i === lit && lit < 4);
+      });
+    };
+    for (const n of this._nodes) {
+      const k = n.key;
+      if (k === 'solar') set(k, F(v.S), on(v.S) ? 'Erzeugung' : 'Keine Erzeugung', on(v.S) ? E.ok : muted, E.solar);
+      else if (k === 'battery') {
+        let st = on(v.Bi) && v.Bi > v.Bo ? 'Laden' : on(v.Bo) ? 'Entladen' : 'Bereit';
+        const sc = st === 'Laden' ? E.ok : st === 'Entladen' ? E.warn : muted;
+        if (v.socAll !== null && v.socAll !== undefined) st += ' · ' + Math.round(v.socAll) + ' %';
+        set(k, n._in === null && n._out === null ? '–' : F(Math.abs(v.Bo - v.Bi)), st, sc, E.battery);
+        lvl(k, v.socAll, sc === E.ok && on(v.Bi));
+      } else if (k === 'inverter') {
+        // eigener Sensor (inverter.power), sonst Quellen minus Laden
+        const p = n._p !== null && n._p !== undefined ? n._p : Math.max(0, v.S + v.Bo - v.Bi);
+        set(k, F(p), '', '', E.inverter);
+      } else if (k === 'grid') {
+        if (on(v.Gi) && v.Gi >= v.Go) set(k, F(v.Gi), 'Bezug', E.warn, E.grid);
+        else if (on(v.Go)) set(k, F(v.Go), 'Einspeisung', E.ok, E.grid);
+        else set(k, n._in === null && n._out === null ? '–' : F(0), '', '', E.grid);
+      } else if (k === 'home') set(k, F(v.H), 'Verbrauch', muted, E.home);
+      else if (/^z\d+$/.test(k)) set(k, F(n._p), on(n._p) ? 'Aktiv' : '', muted, n.eng && (n.eng.sym === 'board' || n.eng.sym === 'meter') ? E.meter : on(n._p) ? E.load : E.idle);
+      else if (n.dev) {
+        const a = on(n._p);
+        set(k, F(n._p), a ? (n.eng && n.eng.sym === 'car' ? 'Laden' : 'Verbrauch') : '', muted, a ? E.load : E.idle);
+      }
+      if (n.eng && n.eng.ann && n.eng.ann.length) {
+        const ea = sr.getElementById('ea_' + k);
+        if (ea) {
+          const t = n.eng.ann.map((a) => {
+            const x = kv[a.id];
+            const val = x && x.p !== null ? this._fmtK(x.p) : x && x.i !== null ? x.i.toFixed(1) + ' A' : x && x.v !== null ? Math.round(x.v) + ' V' : '–';
+            return String(a.o.name) + ' ' + val;
+          }).join('  ');
+          if (ea.textContent !== t) ea.textContent = t;
+        }
+      }
+      const sec = sr.getElementById('sec_' + k);
+      if (sec) {
+        const t = n.cfg.secondary ? this._secText(n.cfg.secondary) : '';
+        if (sec.textContent !== t) sec.textContent = t;
+      }
+    }
+    // kleine Symbole
+    (this._kids || []).forEach((kd) => {
+      const id = kd.id;
+      if (kd.ann || id === 'peak_c0') return;
+      const x = kv[id];
+      if (!x) return;
+      if (id.indexOf('solar_c') === 0) set(id, F(x.p), on(x.p) ? 'Erzeugung' : '', E.ok, E.solar);
+      else if (id.indexOf('bat_c') === 0) {
+        const soc = x.s === null ? '' : Math.round(x.s) + ' %';
+        lvl(id, x.s, kd.o.power && x.p !== null && x.p <= -thr);
+        if (kd.o.power) {
+          const st = x.p !== null && x.p <= -thr ? 'Laden' : x.p !== null && x.p >= thr ? 'Entladen' : '';
+          set(id, x.p === null ? '–' : F(Math.abs(x.p)), st + (st && soc ? ' · ' : '') + soc, st === 'Laden' ? E.ok : st ? E.warn : muted, E.battery);
+        } else set(id, soc || '–', '', '', E.battery);
+      } else {
+        const a = on(x.p);
+        set(id, F(x.p), a ? 'Verbrauch' : '', muted, a ? E.load : E.idle);
+      }
+    });
+    // 15-Minuten-Spitze: Monatsmaximum als Wert, die laufende Viertelstunde als Zustand
+    if (this._peakCfg && sr.getElementById('ev_peak_c0')) {
+      const pc = this._peakCfg;
+      const mx = this._num(pc.max, 'p');
+      const lv = this._num(pc.live, 'p');
+      const fr = mx === null || lv === null ? 0 : mx > 0 ? lv / mx : lv > 0 ? 1 : 0;
+      const warnAt = (pc.warn_at !== undefined ? Number(pc.warn_at) : 90) / 100;
+      const st = fr >= 1 ? 'alert' : fr >= warnAt ? 'warn' : 'ok';
+      const col = st === 'ok' ? (vawSafeCss(pc.ok_color) ? pc.ok_color : E.meter) : st === 'warn' ? (vawSafeCss(pc.warn_color) ? pc.warn_color : E.warn) : vawSafeCss(pc.alert_color) ? pc.alert_color : E.alert;
+      set('peak_c0', this._kw(mx, true), lv === null ? '' : 'jetzt ' + this._kw(lv, true), st === 'ok' ? muted : col, col);
+      const sy = sr.getElementById('sy_peak_c0');
+      if (sy) sy.classList.toggle('alert', st === 'alert');
+    }
+    // Schein unter aktiven Leitungen und Knotenpunkte in der Farbe ihrer Leitung
+    (this._links || []).forEach((l) => {
+      if (!l.sum) return;
+      const p = sr.getElementById('l_' + l.id);
+      const b = sr.getElementById('lb_' + l.id);
+      if (!p || !b) return;
+      if (p.classList.contains('on')) {
+        b.setAttribute('stroke', p.getAttribute('stroke'));
+        b.setAttribute('opacity', '0.2');
+      } else b.setAttribute('opacity', '0');
+    });
+    (this._engJ || []).forEach((j, i) => {
+      if (!j.l) return;
+      const el = sr.getElementById('ej_' + i);
+      const p = sr.getElementById('l_' + j.l);
+      if (!el || !p) return;
+      const act = p.classList.contains('on');
+      el.setAttribute('fill', act ? p.getAttribute('stroke') : E.wire);
+      el.setAttribute('opacity', act ? '1' : '0.7');
+    });
+    // Schriftfeld
+    if (this._tbOn) {
+      const back = this._ttOn && this._ttMin > 0 ? this._ttMin : 0;
+      const d = new Date(Date.now() - back * 60000);
+      const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+      const MO = ['Jän.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
+      const p2 = (q) => String(q).padStart(2, '0');
+      const txt = {
+        tb_date: `${WD[d.getDay()]}. ${d.getDate()}. ${MO[d.getMonth()]}`,
+        tb_time: p2(d.getHours()) + ':' + p2(d.getMinutes()) + (c.time_seconds === true ? ':' + p2(d.getSeconds()) : ''),
+        tb_load: F(v.H),
+        tb_aut: v.H > 0 ? Math.round(Math.max(0, Math.min(100, 100 * (1 - v.Gi / v.H)))) + '%' : '–',
+      };
+      Object.keys(txt).forEach((id) => {
+        const el = sr.getElementById(id);
+        if (el && el.textContent !== txt[id]) el.textContent = txt[id];
+      });
+    }
   }
 
   // Zoomen und Verschieben (Mausrad mit Strg, Pinch, Ziehen, Kn\u00f6pfe)
@@ -2868,21 +3572,38 @@ class FlowCardVAW extends HTMLElement {
   }
 
   // Farben einer Status-Gruppe: [ok/normal, aktiv/offen/Warnung, Alarm]
-  _stCols(o) {
+  // Eigene Farben je Gruppe (status[]) oder je Sensor (entities[]): closed_color, open_color/warn_color, moving_color, alert_color, unknown_color
+  _stCols(o, ent) {
     const M = ST_META[this._stKind(o)] || {};
-    return { alert: o.alert_color || '#e53935', open: o.open_color || o.warn_color || (M.act ? '#fbc02d' : '#fb8c00'), closed: o.closed_color || (M.num ? '#29b6f6' : M.act ? '#9e9e9e' : '#43a047') };
+    const pick = (...ks) => {
+      for (const src of [ent, o]) {
+        if (!src) continue;
+        for (const k of ks) if (vawSafeCss(src[k]) && String(src[k]).trim()) return String(src[k]).trim();
+      }
+      return null;
+    };
+    const closed = pick('closed_color');
+    const open = pick('open_color', 'warn_color') || (M.act ? '#fbc02d' : '#fb8c00');
+    return {
+      alert: pick('alert_color') || '#e53935',
+      open,
+      moving: pick('moving_color') || open,
+      closed: closed || (M.num ? '#29b6f6' : M.act ? '#9e9e9e' : '#43a047'),
+      closedCustom: !!closed,
+      unknown: pick('unknown_color') || '#888',
+    };
   }
 
   _stEnt(o, ent) {
     const st = this._hass && this._hass.states[ent.entity];
     const dom = ent.entity.split('.')[0];
     const nm0 = ent.name || (st && st.attributes.friendly_name) || ent.entity;
-    if (!st || st.state === 'unavailable' || st.state === 'unknown') return { known: false, open: false, alert: false, label: '\u2013', cls: 'unknown', col: '#888', name: nm0 };
+    const C = this._stCols(o, ent);
+    if (!st || st.state === 'unavailable' || st.state === 'unknown') return { known: false, open: false, alert: false, label: '\u2013', cls: 'unknown', col: C.unknown, name: nm0 };
     const v = String(st.state);
     const kind = this._stKind(o);
     const M = ST_META[kind] || null;
     const ic = ST_ICONS[kind] || ST_ICONS.door;
-    const C = this._stCols(o);
     // Zustandstexte erkennen (englisch und deutsch, z. B. Template-/ESPHome-Sensoren: "Ge\u00f6ffnet", "\u00d6ffnet", "Schlie\u00dft", "Geschlossen")
     const vl = v.trim().toLowerCase();
     const lst = (a) => (Array.isArray(a) ? a : a ? [a] : []).map((x) => String(x).trim().toLowerCase());
@@ -2909,7 +3630,7 @@ class FlowCardVAW extends HTMLElement {
       const cls = level === 2 ? 'alert' : level === 1 ? 'open' : 'closed';
       const col = level === 2 ? C.alert : level === 1 ? C.open : C.closed;
       const icon = ent.icon || o.icon || (kind === 'sensor' && at.icon) || ic[0];
-      return { known: true, open: level > 0, alert: level === 2, num: true, label, short, cls, col, name: nm0, icon };
+      return { known: true, open: level > 0, alert: level === 2, num: true, label, short, cls, col, dim: level === 0 && !C.closedCustom, name: nm0, icon };
     }
     const W_OPEN = ['on', 'open', 'opened', 'true', 'unlocked', 'tilted', 'offen', 'ge\u00f6ffnet', 'geoeffnet', 'aufgesperrt', 'entriegelt', 'gekippt', 'auf', 'detected', 'alarm', 'wet', 'nass', 'rauch', 'problem', 'triggered', 'ausgel\u00f6st', 'motion', 'bewegung', 'occupied', 'belegt', 'anwesend', 'home', 'an', 'ein'];
     const W_CLOSED = ['off', 'closed', 'false', 'locked', 'zu', 'geschlossen', 'zugesperrt', 'zugesperrt', 'abgesperrt', 'verriegelt', 'clear', 'ok', 'dry', 'trocken', 'normal', 'idle', 'not_home', 'away', 'abwesend', 'frei', 'ruhig', 'aus', 'kein alarm'];
@@ -2936,9 +3657,9 @@ class FlowCardVAW extends HTMLElement {
     const mins = secs / 60;
     const alert = open && (o.warn_after !== undefined ? secs >= Number(o.warn_after) : !!(M && M.alarm));
     const cls = alert ? 'alert' : open ? 'open' : 'closed';
-    const col = alert ? C.alert : open ? C.open : C.closed;
+    const col = alert ? C.alert : moving ? C.moving : open ? C.open : C.closed;
     const icon = ent.icon || (open ? o.icon_open || o.icon || ic[1] : o.icon || ic[0]);
-    return { known: true, open, alert, label, mins, secs, cls, col, name: nm0, icon };
+    return { known: true, open, alert, label, mins, secs, cls, col, dim: !open && !C.closedCustom, name: nm0, icon };
   }
 
   _stEval(o) {
@@ -2952,7 +3673,10 @@ class FlowCardVAW extends HTMLElement {
     const ic = ST_ICONS[kind] || ST_ICONS.door;
     const C = this._stCols(o);
     const cls = !known ? 'unknown' : alert ? 'alert' : open ? 'open' : 'closed';
-    const col = cls === 'unknown' ? '#888' : alert ? C.alert : open ? C.open : C.closed;
+    // Gruppe mit einem Sensor: dessen eigene Farbe; sonst die Gruppenfarben (bewegt = alle offenen Sensoren fahren gerade)
+    const one = n === 1 ? ents[0] : null;
+    const moving = open > 0 && ents.filter((x) => x.open).every((x) => x.label === '\u00f6ffnet' || x.label === 'schlie\u00dft');
+    const col = one && one.col ? one.col : cls === 'unknown' ? C.unknown : alert ? C.alert : moving ? C.moving : open ? C.open : C.closed;
     const icon = n === 1 && ents[0].icon ? ents[0].icon : M && M.num ? o.icon || ic[0] : open ? o.icon_open || o.icon || ic[1] : o.icon || ic[0];
     const nm = o.name || (n === 1 ? ents[0].name : '');
     let text;
@@ -3226,6 +3950,7 @@ class FlowCardVAW extends HTMLElement {
   _update() {
     if (!this._nodes || !this.shadowRoot.querySelector('svg')) return;
     const sr = this.shadowRoot;
+    const ENG = !!this._eng;
     if (this._isNight() !== this._bgNight || this._wxKey() !== this._wxShown || (this._rbOn && Date.now() > this._rbUntil)) this._applyBg();
     this._sparkMaybe();
     if (this._spDirty) {
@@ -3273,7 +3998,7 @@ class FlowCardVAW extends HTMLElement {
       if (!g || !x) return;
       g.classList.toggle('alert', x.cls === 'alert');
       k.setAttribute('stroke', x.col);
-      k.setAttribute('stroke-opacity', x.cls === 'closed' ? '0.6' : '1');
+      k.setAttribute('stroke-opacity', x.cls === 'closed' && x.dim !== false ? '0.6' : '1');
       t.textContent = x.short || x.label;
       const tl = String(x.short || x.label).length;
       t.style.fontSize = (tl > 8 ? 7.5 : tl > 6 ? 8.5 : x.short ? 10 : 9) + 'px';
@@ -3460,8 +4185,8 @@ class FlowCardVAW extends HTMLElement {
     // ---- Texte ----
     for (const n of this._nodes) {
       const t = texts(n);
-      // Ger\u00e4te und Zonen ausgrauen, wenn sie (fast) nichts ziehen
-      if (n.dev && this._c.dim_idle !== false) {
+      // Ger\u00e4te und Zonen ausgrauen, wenn sie (fast) nichts ziehen (im Schaltplan werden sie stattdessen hell)
+      if (n.dev && this._c.dim_idle !== false && !ENG) {
         const thr = this._c.idle_below !== undefined ? Number(this._c.idle_below) : 1;
         const idle = n._p !== null && n._p !== undefined && Math.abs(n._p) < thr;
         const op = idle ? String(this._c.idle_opacity !== undefined ? this._c.idle_opacity : 0.4) : '1';
@@ -3568,7 +4293,7 @@ class FlowCardVAW extends HTMLElement {
 
     kidVals.forEach((x) => {
       // Unterger\u00e4te ausgrauen, wenn sie (fast) nichts ziehen
-      if (/^(z\d+)?d\d+c\d+$/.test(x.k.id) && this._c.dim_idle !== false) {
+      if (/^(z\d+)?d\d+c\d+$/.test(x.k.id) && this._c.dim_idle !== false && !ENG) {
         const thr = this._c.idle_below !== undefined ? Number(this._c.idle_below) : 1;
         const idle = x.p !== null && Math.abs(x.p) < thr;
         const kg = sr.getElementById('kg_' + x.k.id);
@@ -3678,6 +4403,22 @@ class FlowCardVAW extends HTMLElement {
       put('z', 'zuletzt ' + this._kw(ls));
     }
 
+    // Schaltplan: jede Leitung f\u00fchrt die Summe der Ziele hinter ihr (positiv = in Pfeilrichtung der Leitung)
+    if (ENG) {
+      const FE = { solar: S, battery: Bo - Bi, grid: Go - Gi, home: H };
+      this._nodes.forEach((n) => { if (n.dev) FE[n.key] = n._p === null || n._p === undefined ? null : n._p; });
+      kidVals.forEach((x) => { FE[x.k.id] = x.p; });
+      this._links.forEach((l) => {
+        if (!l.sum) return;
+        let sm = null;
+        l.sum.forEach((k) => {
+          const q = FE[k];
+          if (q !== null && q !== undefined && !isNaN(q)) sm = (sm || 0) + q;
+        });
+        flow[l.id] = sm;
+      });
+    }
+
     // ---- Punkte auf den Linien ----
     for (const l of this._links) {
       const f = flow[l.id];
@@ -3703,9 +4444,9 @@ class FlowCardVAW extends HTMLElement {
         D.forEach((x) => x.d.setAttribute('visibility', 'hidden'));
         if (path) {
           path.classList.remove('on', 'rev');
-          path.setAttribute('stroke', l.ca);
-          path.setAttribute('opacity', '0.3');
-          path.setAttribute('stroke-width', '2');
+          path.setAttribute('stroke', l.ci || l.ca);
+          path.setAttribute('opacity', l.ci ? '0.55' : '0.3');
+          path.setAttribute('stroke-width', l.ci ? '1.5' : '2');
         }
         continue;
       }
@@ -3758,15 +4499,20 @@ class FlowCardVAW extends HTMLElement {
       }
     }
 
-    // ---- Infozeile unter der Karte ----
+    if (ENG) this._engUpd({ S, Gi, Go, Bo, Bi, H, socAll, kidVals });
+
+    // ---- Infozeile unter der Karte (im Schaltplan: Felder im Schriftfeld) ----
     const infoEl = sr.querySelector('.info');
     if (infoEl) {
       const I = this._c.info && typeof this._c.info === 'object' ? this._c.info : {};
       const esc = vawEsc;
       const pct = (x) => Math.round(Math.max(0, Math.min(100, x))) + ' %';
       const chips = [];
-      if (I.autarky) chips.push({ ic: 'mdi:home-lightning-bolt', t: 'Autarkie ' + (H > 0 ? pct(100 * (1 - Gi / H)) : '\u2013') });
-      if (I.self_consumption) chips.push({ ic: 'mdi:solar-power', t: 'Eigenverbrauch ' + (S > 1 ? pct(100 * (1 - Go / S)) : '\u2013') });
+      if (I.autarky && !this._tbOn) chips.push({ ic: 'mdi:home-lightning-bolt', t: 'Autarkie ' + (H > 0 ? pct(100 * (1 - Gi / H)) : '\u2013') });
+      if (I.self_consumption) {
+        const v0 = S > 1 ? pct(100 * (1 - Go / S)) : '\u2013';
+        chips.push({ ic: 'mdi:solar-power', l: 'Eigenverbrauch', v: v0, t: 'Eigenverbrauch ' + v0 });
+      }
       if (I.battery_time) {
         const bcfg = this._c.battery || {};
         let cap = bcfg.capacity;
@@ -3783,7 +4529,7 @@ class FlowCardVAW extends HTMLElement {
         } else if (!(cap > 0)) {
           t = 'Akku: Kapazit\u00e4t fehlt';
         }
-        chips.push({ ic: 'mdi:battery-clock', t });
+        chips.push({ ic: 'mdi:battery-clock', l: 'Akku', v: t.replace(/^Akku:? ?/, '') || '\u2013', t });
       }
       const co2e = I.co2_entity || (typeof I.co2 === 'string' ? I.co2 : I.co2 && I.co2.entity);
       if (co2e) {
@@ -3797,21 +4543,26 @@ class FlowCardVAW extends HTMLElement {
           const lang = (this._hass.locale && this._hass.locale.language) || undefined;
           tx = kg >= 1000 ? (kg / 1000).toLocaleString(lang, { maximumFractionDigits: 2 }) + ' t' : kg.toLocaleString(lang, { maximumFractionDigits: kg < 10 ? 1 : 0 }) + ' kg';
         }
-        chips.push({ ic: 'mdi:leaf', e: co2e, t: (I.co2_name || 'CO\u2082 gespart') + ' ' + tx });
+        chips.push({ ic: 'mdi:leaf', e: co2e, l: I.co2_name || 'CO\u2082 gespart', v: tx, t: (I.co2_name || 'CO\u2082 gespart') + ' ' + tx });
       }
       (this._st || []).forEach((o, i) => {
-        if (o.show.includes('info')) chips.push({ dot: stEv[i].col, st: i + ':-1', t: stEv[i].text, sw: this._stSwEnt(o, -1) ? i : null });
+        if (o.show.includes('info')) chips.push({ dot: stEv[i].col, st: i + ':-1', l: o.name || 'Status', t: stEv[i].text, sw: this._stSwEnt(o, -1) ? i : null });
       });
       if (gcfg.price) {
         const pst = this._hass && this._hass.states[gcfg.price];
         const u = pst && pst.attributes.unit_of_measurement ? ' ' + pst.attributes.unit_of_measurement : '';
-        chips.push({ dot: priceCol, e: gcfg.price, t: 'Preis ' + (price === null ? '\u2013' : price.toFixed(Math.abs(price) < 1 ? 3 : 2)) + u });
+        const pv = (price === null ? '\u2013' : price.toFixed(Math.abs(price) < 1 ? 3 : 2)) + u;
+        chips.push({ dot: priceCol, e: gcfg.price, l: 'Preis', v: pv, t: 'Preis ' + pv });
       }
       (Array.isArray(I.items) ? I.items : []).slice(0, 8).forEach((it) => {
         const o = typeof it === 'string' ? { entity: it } : it;
-        chips.push({ ic: o.icon, e: o.entity, t: this._extra(o) });
+        const ist = o.entity && this._hass && this._hass.states[o.entity];
+        chips.push({ ic: o.icon, e: o.entity, l: o.name || (ist && ist.attributes && ist.attributes.friendly_name) || o.entity || '', v: this._extra({ ...o, name: undefined }), t: this._extra(o) });
       });
-      const html = chips
+      // Schaltplan: dieselben Werte als Felder im Schriftfeld, davor das Wetter
+      const html = this._tbOn
+        ? this._engCells(chips)
+        : chips
         .map((q) => `<span class="chip"${q.e ? ` data-e="${esc(q.e)}"` : ''}${q.st ? ` data-st="${q.st}" data-e="x"` : ''}>${q.dot ? `<span class="dot" style="background:${vawEsc(q.dot)}"></span>` : q.ic ? `<ha-icon icon="${esc(q.ic)}"></ha-icon>` : ''}${esc(q.t)}${q.sw !== null && q.sw !== undefined ? `<span class="spw" data-stsw="${q.sw}" title="Schalten"><ha-icon icon="mdi:power"></ha-icon></span>` : ''}</span>`)
         .join('');
       if (html !== this._infoHtml) {
@@ -3843,8 +4594,11 @@ const vLook = () => [
   vB('line_label', 'Wert an der Linie zu diesem Kreis anzeigen'),
   vG(vT('color', 'Farbe', 'Farbcode, z. B. #ff9800'), vT('line_color', 'Linienfarbe'), vT('icon_color', 'Icon-Farbe'), vT('text_color', 'Zahlenfarbe')),
 ];
+const VAW_LOAD_OPTS = [['resistor', 'Widerstand (Zickzack)'], ['resistor_iec', 'Widerstand nach IEC (Rechteck)'], ['socket', 'Steckdose'], ['plug', 'Netzstecker'], ['box', 'Ger\u00e4te-Kasten mit Blitz']];
+const VAW_SYM_OPTS = { select: { mode: 'dropdown', options: VAW_LOAD_OPTS.map(([value, label]) => ({ value, label })).concat([{ value: 'board', label: 'Unterverteiler' }, { value: 'car', label: 'Auto / Wallbox' }, { value: 'lamp', label: 'Lampe' }, { value: 'motor', label: 'Motor (Pumpe, L\u00fcfter)' }, { value: 'heat', label: 'Heizung' }, { value: 'meter', label: 'Z\u00e4hler' }]) } };
 // Felder f\u00fcr Listeneintr\u00e4ge (Ger\u00e4te, Zonen, Phasen, Panels, Batterien)
 const vChildFields = {
+  symbol: vF('Symbol im Schaltplan (leer = nach Icon/Name)', VAW_SYM_OPTS),
   size: vF('Durchmesser (Schieber, 0.5 bis 1.6, Standard 1)', { number: { mode: 'slider', min: 0.5, max: 1.6, step: 0.05 } }),
   font_size: vF('Schriftgr\u00f6\u00dfe (Schieber, 0.5 bis 2.5, Standard 1 = automatisch)', { number: { mode: 'slider', min: 0.5, max: 2.5, step: 0.05 } }),
   switch: vF('Schalter (Entit\u00e4t zum Ein-/Ausschalten, z. B. switch.herd)', vEnt),
@@ -3858,6 +4612,7 @@ const vChildFields = {
   color: vF('Farbe (z. B. #ff9800, Standard: Farbe des Ger\u00e4ts)', vText),
 };
 const vDevFields = {
+  symbol: vF('Symbol im Schaltplan (leer = nach Icon/Name)', VAW_SYM_OPTS),
   switch: vF('Schalter (Entit\u00e4t zum Ein-/Ausschalten, z. B. switch.herd)', vEnt),
   switch_confirm: vF('Vor dem Schalten nachfragen', { boolean: {} }),
   current_max: vF('Strom-Grenze (A)', { number: { mode: 'box', min: 0 } }),
@@ -3931,6 +4686,11 @@ const vStatusFields = {
   warn_states: vF('Text-Zust\u00e4nde mit Warnung (orange), mehrere m\u00f6glich', { text: { multiple: true } }),
   alert_states: vF('Text-Zust\u00e4nde mit Alarm (rot), mehrere m\u00f6glich', { text: { multiple: true } }),
   warn_after: vF('Rot und blinkend nach (Sekunden offen; bei Rauchmelder usw. sofort)', { number: { mode: 'box', min: 1 } }),
+  closed_color: vF('Farbe zu / normal (z. B. #43a047, leer = Standard)', vText),
+  open_color: vF('Farbe offen / aktiv / Warnung (z. B. #fb8c00)', vText),
+  moving_color: vF('Farbe w\u00e4hrend \u00f6ffnet / schlie\u00dft (leer = wie offen)', vText),
+  alert_color: vF('Farbe Alarm (z. B. #e53935)', vText),
+  unknown_color: vF('Farbe nicht verf\u00fcgbar (z. B. #888888)', vText),
   hide_closed: vF('Abzeichen nur zeigen, wenn offen', { boolean: {} }),
   invert: vF('Sensor \u201ean\u201c bedeutet zu', { boolean: {} }),
   switch: vF('Schalter-Knopf (Entit\u00e4t, z. B. cover.garagentor; bei einem Sensor derselbe)', vEnt),
@@ -3963,6 +4723,7 @@ const VAW_BG_OPTS = [
   ['forest', 'Wald (Verlauf)'],
   ['grid', 'Raster'],
   ['dots', 'Punkte'],
+  ['navy', 'Marineblau (Bauplan, Standard beim Schaltplan)'],
   ['color', 'Eigene Farbe'],
   ['gradient', 'Eigener Verlauf'],
   ['image', 'Eigenes Bild'],
@@ -4108,15 +4869,40 @@ function vawRingEl(shape, cx, cy, r, off, attrs) {
   }
   return `<circle cx="${cx}" cy="${cy}" r="${r + off}" ${attrs}${/stroke-dasharray/.test(attrs) ? ` transform="rotate(-90 ${cx} ${cy})"` : ''}/>`;
 }
-const VAW_LAY_OPTS = [{ value: 'horizontal', label: 'Waagrecht' }, { value: 'vertical', label: 'Senkrecht' }];
+// Schaltplan-Symbole (Mitte 0,0; Strich in currentColor). Angelehnt an die Schaltzeichen nach IEC 60617.
+const VAW_ENG_SYM = {
+  // PV-Modul schraeg in Draufsicht, daneben die Sonne
+  pv: '<path d="M-26,0 H-21 M21,0 H26"/><path d="M-21,12 L-13,-10 H21 L13,12 Z"/><path d="M-17,1 H17 M-1.7,-10 L-9.7,12 M9.7,-10 L1.7,12"/><circle cx="-24" cy="-24" r="4.5"/><path d="M-24,-33 V-31 M-24,-17 V-15 M-33,-24 H-31 M-17,-24 H-15 M-30.4,-30.4 L-29,-29 M-19,-19 L-17.6,-17.6 M-30.4,-17.6 L-29,-19 M-19,-29 L-17.6,-30.4"/>',
+  // Akku-Block: die vier Balken zeigen den Ladestand (class lv, beim Laden blinkt der naechste)
+  battery: '<path d="M-30,0 H-22 M23,0 H30"/><rect x="-22" y="-12" width="41" height="24" rx="3"/><rect x="19" y="-5" width="4" height="10" rx="1"/><g stroke="none" fill="currentColor"><rect class="lv" x="-18.5" y="-8.5" width="7" height="17" rx="1" opacity="0.3"/><rect class="lv" x="-9.5" y="-8.5" width="7" height="17" rx="1" opacity="0.3"/><rect class="lv" x="-0.5" y="-8.5" width="7" height="17" rx="1" opacity="0.3"/><rect class="lv" x="8.5" y="-8.5" width="7" height="17" rx="1" opacity="0.3"/></g>',
+  inverter: '<rect x="-24" y="-24" width="48" height="48"/><path d="M-24,24 L24,-24 M-17,-15 H-6 M-17,-10 H-6 M5,13 Q8,8 11,13 T17,13"/>',
+  pylon: '<path d="M0,-27 L-10,24 M0,-27 L10,24 M-15,-17 H15 M-11,-8 H11 M-15,-17 V-13 M15,-17 V-13 M-11,-8 V-4 M11,-8 V-4 M-4.1,-6 L7.3,10 M4.1,-6 L-7.3,10 M-7.3,10 L10,24 M7.3,10 L-10,24"/>',
+  house: '<path d="M-22,-1 L0,-21 L22,-1 M-17,-5 V21 H17 V-5 M-5,21 V9 H5 V21"/>',
+  // Stromzaehler: Anzeige, Zaehlerscheibe, Klemmen
+  meter: '<path d="M-28,0 H-18 M18,0 H28"/><rect x="-18" y="-21" width="36" height="42" rx="3"/><rect x="-12" y="-15" width="24" height="10" rx="1"/><path d="M-9,-10 H-6 M-3,-10 H0 M3,-10 H6"/><circle cx="0" cy="6" r="5"/><path d="M0,6 L3.5,2.5 M-10,16 V18 M-4,16 V18 M4,16 V18 M10,16 V18"/>',
+  // Unterverteiler (Sicherungskasten) fuer Zonen
+  board: '<path d="M-28,0 H-20 M20,0 H28"/><rect x="-20" y="-20" width="40" height="40" rx="2"/><rect x="-14" y="-14" width="5" height="11" rx="0.8"/><rect x="-6.5" y="-14" width="5" height="11" rx="0.8"/><rect x="1" y="-14" width="5" height="11" rx="0.8"/><rect x="8.5" y="-14" width="5" height="11" rx="0.8"/><rect x="-14" y="3" width="5" height="11" rx="0.8"/><rect x="-6.5" y="3" width="5" height="11" rx="0.8"/><rect x="1" y="3" width="5" height="11" rx="0.8"/><path d="M-11.5,-10 V-7 M-4,-10 V-7 M3.5,-10 V-7 M11,-10 V-7 M-11.5,7 V10 M-4,7 V10 M3.5,7 V10"/>',
+  car: '<path d="M-22,8 V1 L-15,-1 L-9,-8 H8 L14,-1 L21,1 V8 M16,8 H21 M7,8 H-7 M-17,8 H-22"/><circle cx="-12" cy="8" r="4.5"/><circle cx="11.5" cy="8" r="4.5"/><path d="M3,-27 L-2,-19 H3 L-1,-12"/>',
+  resistor: '<path d="M-26,0 H-15 L-12.5,-6 L-7.5,6 L-2.5,-6 L2.5,6 L7.5,-6 L12.5,6 L15,0 H26"/>',
+  resistor_iec: '<path d="M-26,0 H-14 M14,0 H26"/><rect x="-14" y="-6" width="28" height="12" rx="0.5"/>',
+  socket: '<path d="M-26,0 H-11"/><path d="M1,-11 A11,11 0 0 0 1,11"/><path d="M5,-13 V13 M5,0 H26"/>',
+  plug: '<path d="M-26,0 H-15"/><path d="M-15,-6 Q-15,-11 -10,-11 H2 V11 H-10 Q-15,11 -15,6 Z"/><path d="M2,-5 H10 M2,5 H10"/>',
+  box: '<path d="M-26,0 H-15 M15,0 H26"/><rect x="-15" y="-11" width="30" height="22" rx="2"/><path d="M2,-8 L-4,1 H1 L-2,8 L5,-2 H0 Z"/>',
+  lamp: '<circle r="10"/><path d="M-7,-7 L7,7 M7,-7 L-7,7 M-24,0 H-10 M10,0 H24"/>',
+  motor: '<circle r="11"/><path d="M-24,0 H-11 M11,0 H24 M-5,4 V-4 L0,1.5 L5,-4 V4"/>',
+  heat: '<rect x="-15" y="-7" width="30" height="14"/><path d="M-26,0 H-15 M15,0 H26 M-9,-7 V7 M-3,-7 V7 M3,-7 V7 M9,-7 V7"/>',
+};
+// Grundsymbole fuer Verbraucher (engineer.load_symbol)
+const VAW_ENG_LOADS = ['resistor', 'resistor_iec', 'socket', 'plug', 'box'];
+const VAW_LAY_OPTS = [{ value: 'horizontal', label: 'Waagrecht' }, { value: 'vertical', label: 'Senkrecht' }, { value: 'engineer', label: 'Engineer (Schaltplan)' }];
 const VAW_LAY_VIEW_OPTS = VAW_LAY_OPTS.concat([{ value: 'orientation', label: 'Je nach Ausrichtung des Fensters' }]);
 const VAW_SCHEMA = [
   vX('', 'Karte: Titel, Layout, Bedienung', [
     vT('title', 'Titel', 'Erscheint links oben in der Karte'),
     vG(vE('date', 'Datum-Sensor', 'z. B. sensor.date'), vE('time', 'Uhrzeit-Sensor', 'z. B. sensor.time')),
     vB('time_seconds', 'Uhrzeit mit Sekunden anzeigen'),
-  vSel('layout', 'Layout', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht (baut sich nach unten auf)'], ['orientation', 'Je nach Ausrichtung des Fensters']]),
-    vG(vSel('layout_v', 'Fenster hochkant', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht']]), vSel('layout_h', 'Fenster quer', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht']])),
+  vSel('layout', 'Layout', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht (baut sich nach unten auf)'], ['engineer', 'Engineer (Schaltplan mit Symbolen und Schriftfeld)'], ['orientation', 'Je nach Ausrichtung des Fensters']]),
+    vG(vSel('layout_v', 'Fenster hochkant', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht'], ['engineer', 'Engineer (Schaltplan)']]), vSel('layout_h', 'Fenster quer', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht'], ['engineer', 'Engineer (Schaltplan)']])),
     vSel('compact', 'Kompakter Modus', [['off', 'Aus'], ['auto', 'Automatisch bei schmaler Karte'], ['on', 'Immer']]),
     vB('fullscreen_button', 'Vollbild-Knopf anzeigen'),
     vB('zoom', 'Zoomen und Verschieben (Strg + Mausrad, Pinch, Kn\u00f6pfe + / \u2212)'),
@@ -4128,7 +4914,7 @@ const VAW_SCHEMA = [
       layout: vF('Layout dieser Ansicht (leer = wie die Karte)', { select: { mode: 'dropdown', options: VAW_LAY_VIEW_OPTS } }),
       layout_v: vF('… dabei Fenster hochkant', { select: { mode: 'dropdown', options: VAW_LAY_OPTS } }),
       layout_h: vF('… dabei Fenster quer', { select: { mode: 'dropdown', options: VAW_LAY_OPTS } }),
-      show: vF('Nur zeigen (leer = alles): grid, solar, battery, devices, rest, status, status_circles, status_chips, zones oder ein Zonen-Name', { select: { multiple: true, custom_value: true, options: [{ value: 'grid', label: 'Netz' }, { value: 'solar', label: 'Solar' }, { value: 'battery', label: 'Batterie' }, { value: 'zones', label: 'Alle Zonen' }, { value: 'devices', label: 'Ger\u00e4te' }, { value: 'rest', label: 'Sammelkreis Rest' }, { value: 'status', label: 'Status: Kreise und Chips' }, { value: 'status_circles', label: 'Status: nur die Kreise unten' }, { value: 'status_chips', label: 'Status: nur die Chips oben' }] } }),
+      show: vF('Nur zeigen (leer = alles): grid, solar, battery, devices, rest, status, status_circles, status_chips, zones, home oder ein Zonen-Name. Nur Status gew\u00e4hlt = ohne Haus und Energiefluss', { select: { multiple: true, custom_value: true, options: [{ value: 'grid', label: 'Netz' }, { value: 'solar', label: 'Solar' }, { value: 'battery', label: 'Batterie' }, { value: 'zones', label: 'Alle Zonen' }, { value: 'devices', label: 'Ger\u00e4te' }, { value: 'rest', label: 'Sammelkreis Rest' }, { value: 'status', label: 'Status: Kreise und Chips' }, { value: 'status_circles', label: 'Status: nur die Kreise unten' }, { value: 'status_chips', label: 'Status: nur die Chips oben' }, { value: 'home', label: 'Haus (bei nur Status: Haus trotzdem zeigen)' }] } }),
     }, 'name'),
     vT('default_view', 'Startansicht (Name; leer = erste)'),
   ]),
@@ -4189,6 +4975,17 @@ const VAW_SCHEMA = [
     ...vMeasure(),
     ...vLook(),
     vB('ring', 'Au\u00dfenring mit den Anteilen der Zonen/Ger\u00e4te'),
+  ]),
+  vX('inverter', 'Wechselrichter (nur Schaltplan)', [
+    vE('power', 'AC-Leistung (W)', 'Leer lassen: Solar + Entladen \u2212 Laden'),
+    vT('name', 'Name', 'Standard: Wechselrichter'),
+    vB('hide', 'Kein Wechselrichter-Symbol (Quellen direkt an der Schiene)'),
+  ]),
+  vX('engineer', 'Schaltplan (Layout Engineer)', [
+    vB('title_block', 'Schriftfeld unter dem Plan (Titel, Datum, Uhrzeit, in Betrieb, autark, Wetter, Infozeile)'),
+    vSel('load_symbol', 'Symbol der Verbraucher (einzeln \u00e4nderbar beim Ger\u00e4t)', VAW_LOAD_OPTS),
+    vE('weather', 'Wetter im Schriftfeld', 'Leer = Wetter-Hintergrund bzw. erste weather-Entit\u00e4t'),
+    vB('grid', 'Raster auf dem Zeichenblatt'),
   ]),
   vX('', 'Zonen, Ger\u00e4te und Rest', [
   vList('zones', 'Zonen (z. B. Stockwerke, bis 6)', vZoneFields, 'name'),
@@ -4295,6 +5092,7 @@ function vawLayPick(a) {
     const t = String(a[i] === undefined || a[i] === null ? '' : a[i]).trim().toLowerCase();
     if (t === 'vertical' || t === 'senkrecht' || t === 'v') return 'vertical';
     if (t === 'horizontal' || t === 'waagrecht' || t === 'h') return 'horizontal';
+    if (t === 'engineer' || t === 'engineering' || t === 'schaltplan') return 'engineer';
   }
   return null;
 }
@@ -4315,8 +5113,8 @@ function vawLayFromForm(o) {
   if (!o || typeof o !== 'object') return;
   if (o.layout === 'orientation') {
     o.layout = {
-      v: o.layout_v === 'horizontal' ? 'horizontal' : 'vertical',
-      h: o.layout_h === 'vertical' ? 'vertical' : 'horizontal',
+      v: o.layout_v === 'horizontal' || o.layout_v === 'engineer' ? o.layout_v : 'vertical',
+      h: o.layout_h === 'vertical' || o.layout_h === 'engineer' ? o.layout_h : 'horizontal',
     };
   }
   delete o.layout_v;
@@ -4396,6 +5194,12 @@ function vawToForm(cfg) {
   if (d.grid.price_circle === undefined) d.grid.price_circle = true;
   d.home = { ...(d.home || {}) };
   if (d.home.ring === undefined) d.home.ring = true;
+  d.inverter = d.inverter === false ? { hide: true } : { ...(d.inverter && typeof d.inverter === 'object' ? d.inverter : {}) };
+  d.engineer = { ...(d.engineer && typeof d.engineer === 'object' ? d.engineer : {}) };
+  if (d.engineer.title_block === undefined) d.engineer.title_block = false;
+  if (d.engineer.grid === undefined) d.engineer.grid = true;
+  if (d.engineer.load_symbol === undefined) d.engineer.load_symbol = 'resistor';
+  if (d.engineer.weather === false) delete d.engineer.weather;
   // Durchmesser-Schieber zeigen den Standardwert 1 (wird beim Speichern wieder entfernt)
   ['grid', 'solar', 'battery', 'home'].forEach((k) => { if (d[k] && typeof d[k] === 'object') { if (d[k].size === undefined) d[k].size = 1; if (d[k].font_size === undefined) d[k].font_size = 1; } });
   const sz1 = (a) => {
@@ -4491,6 +5295,13 @@ function vawFromForm(data, prev) {
   ['autarky', 'self_consumption', 'battery_time'].forEach((k) => { if (d.info && d.info[k] === false) delete d.info[k]; });
   if (d.time_seconds === false) delete d.time_seconds;
   if (d.home && d.home.ring === true) delete d.home.ring;
+  if (d.inverter && d.inverter.hide === true) d.inverter = false;
+  else if (d.inverter) delete d.inverter.hide;
+  if (d.engineer) {
+    if (d.engineer.title_block === false) delete d.engineer.title_block;
+    if (d.engineer.grid === true) delete d.engineer.grid;
+    if (d.engineer.load_symbol === 'resistor') delete d.engineer.load_symbol;
+  }
   const clean = (o) => {
     if (Array.isArray(o)) {
       const a = o.map(clean).filter((x) => x !== undefined);
@@ -4532,7 +5343,7 @@ class FlowCardVAWEditor extends HTMLElement {
     if (this._form) return;
     const note = document.createElement('div');
     note.style.cssText = 'font-size:12px;opacity:.7;margin:0 0 12px';
-    note.textContent = 'Flow Card Version 1.2.3 \u00b7 Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.';
+    note.textContent = 'Flow Card Version 1.3.0 \u00b7 Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.';
     const form = document.createElement('ha-form');
     form.schema = VAW_SCHEMA;
     form.hass = this._hass;
@@ -4551,13 +5362,13 @@ class FlowCardVAWEditor extends HTMLElement {
 }
 customElements.define('flow-card-vaw-editor', FlowCardVAWEditor);
 
-console.info('%c FLOW-CARD-VAW %c Version 1.2.3 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
+console.info('%c FLOW-CARD-VAW %c Version 1.3.0 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
 customElements.define('flow-card-vaw', FlowCardVAW);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: 'flow-card-vaw',
   name: 'Flow Card (W / A / V)',
-  description: 'Energiefluss mit Leistung, Strom und Spannung (Version 1.2.3)',
+  description: 'Energiefluss mit Leistung, Strom und Spannung (Version 1.3.0)',
   preview: true,
   documentationURL: 'https://github.com/xFirefliesx/flow-card-vaw',
 });

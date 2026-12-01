@@ -182,8 +182,13 @@ Status von Garagentor, Fenstern, Türen, Schlössern (cover, binary_sensor, lock
       at: Wohnung                        # Abzeichen mit Zähler an der Zone "Wohnung"
       hide_closed: true                  # Abzeichen nur, wenn etwas offen ist
   Weitere Optionen je Eintrag: kind (garage|window|door|lock), invert (Sensor "on" = zu), icon, icon_open,
-  open_text, closed_text, open_color, closed_color, alert_color. Ohne show: nur Kopfzeile.
+  open_text, closed_text, open_color, closed_color, moving_color, alert_color, unknown_color. Ohne show: nur Kopfzeile.
   Offen = orange, nach warn_after rot und blinkend, zu = grün. Antippen öffnet den Verlauf des Sensors.
+  Farben je Sensor: unter entities darf jeder Sensor eigene Farben haben, z. B.
+    entities:
+      - entity: binary_sensor.fenster_bad
+        open_color: "#ff00ff"
+  moving_color = Farbe während "öffnet"/"schließt" (leer = wie offen), unknown_color = nicht verfügbar (Standard grau).
 
 Ruhemodus (z. B. nachts oder für ein Wandtablet):
   calm:
@@ -360,6 +365,8 @@ Ansichten (Tabs, ab 2 Einträgen sichtbar):
     - name: Solar
       icon: mdi:solar-power
       show: [solar]       # nur diese Teile zeigen: grid, solar, battery, devices, rest, status, zones oder ein Zonen-Name (das Haus bleibt)
+                          # nennt show nur Status-Teile (z. B. show: [status_circles]), fallen Haus und Energiefluss weg:
+                          # nur die Status-Kreise, oben beginnend. Gleiches mit hide: [home]; home in show behält das Haus
                           # der Sammelkreis „Rest“ folgt den Geräten; mit rest in show/hide steuerst du ihn einzeln
                           # status meint die Statuskreise und -chips (status:) – ohne Eintrag in show sind sie weg
                           # getrennt: status_circles = nur die Kreise unten, status_chips = nur die Chips in Kopf- und Infozeile
@@ -435,6 +442,31 @@ Layout-Assistent (zusätzlich):
     zf_z0: {x: 0, y: 40, w: 120, h: 0}  # Rahmen der Zone 1: verschieben (x/y) und groesser/kleiner (w/h)
   # Den Rahmen im Assistenten einfach ziehen; an den vier Ecken sitzen Griffe zum Aufziehen.
   # Die Kreise darin bleiben dabei stehen.
+
+Neu in 1.3.0:
+
+Schaltplan (Layout Engineer):
+  layout: engineer       # oder je Ausrichtung: layout: {v: vertical, h: engineer}
+  inverter:              # optional: Wechselrichter zwischen Solar/Batterie und Netz/Haus
+    name: Wechselrichter
+    power: sensor.wechselrichter_ac_leistung   # leer = Solar + Entladen - Laden
+  # inverter: false     # kein Wechselrichter-Symbol, Quellen direkt an der Schiene
+  engineer:
+    title_block: false   # true = Schriftfeld unter dem Plan (Titel, Datum, Uhrzeit, in Betrieb, autark, Wetter, Infozeile)
+    weather: weather.forecast_home   # Wetter im Schriftfeld; leer = Wetter-Hintergrund bzw. erste weather-Entität
+    grid: true           # Raster auf dem Zeichenblatt
+    load_symbol: resistor  # Grundsymbol der Verbraucher: resistor, resistor_iec, socket, plug, box
+    colors:              # optional, einzelne Farben ändern
+      solar: '#7bdc7e'
+      battery: '#f0646e'
+      grid: '#5b9cf5'
+      home: '#f2b544'
+      meter: '#a78bfa'   # Zonen und 15-Minuten-Spitze
+      load: '#f2b544'    # Verbraucher mit Leistung (ohne Leistung: hell)
+    positions: {}        # eigene Positionen für den Schaltplan (getrennt von den Kreis-Layouts)
+  # Geräte und Untergeräte: symbol: resistor | resistor_iec | socket | plug | box | board | car | lamp | motor | heat | meter
+  # ohne symbol nach Icon oder Name (Auto/Wallbox, Lampe, Pumpe/Lüfter = Motor), sonst load_symbol
+  # Ohne eigenen Hintergrund ist der Schaltplan marineblau (background: navy).
 
 Sicherheit: Farben dürfen nur Namen, #hex, rgb()/hsl()/var() und Verläufe enthalten, andere Werte werden ignoriert.
 ```
