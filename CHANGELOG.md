@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.3.1
+
+Meter readings
+
+- New: a device whose sensor reports energy (kWh, Wh, MWh or `device_class: energy`) is shown as a meter reading, e.g. `2472 kWh`, instead of being misread as power. `meter: true` forces it for sensors without a matching unit, `decimals` sets the decimal places
+- A meter reading is not counted as consumption: it stays out of zone sums, the `rest` circle and the house ring
+- The dots on its line run only while the zone in front of it draws power, and the circle glows together with that zone. In the engineer layout it is labelled `Zählerstand` and its wire follows the zone the same way
+
+Zones and house ring
+
+- Zones and devices with `no_link: true` no longer show up in the outer ring of the house, since they are not connected to it
+- Zone frames (`frame: true` / `zone_frames: true`) are drawn for zones without devices too, around the zone circle and its name, and can be moved and resized in the layout assistant like the others
+
+Limits
+
+- Up to 40 status entries instead of 12 (each still with up to 16 entities)
+- Up to 40 devices per zone instead of 8
+
+Engineer layout
+
+- Grid wires show the current grid colour (import/export), the wires at the inverter stay white. The battery wire takes the discharge colour while discharging and stays red otherwise
+
 ## 1.3.0
 
 Engineer layout (schematic)

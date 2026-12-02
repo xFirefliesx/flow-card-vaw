@@ -961,7 +961,7 @@ class FlowCardVAW extends HTMLElement {
     batKidsCfg.splice(10);
     // Status (Tore, Fenster, Rauchmelder, Sensoren ...): status [{name, entity|entities, show, at, kind, warn_after, ...}]
     const stCfg = (Array.isArray(c.status) ? c.status : [])
-      .slice(0, 12)
+      .slice(0, 40)
       .map((e) => {
         const o = typeof e === 'string' ? { entity: e } : { ...e };
         const ents = [];
@@ -987,7 +987,7 @@ class FlowCardVAW extends HTMLElement {
     // Zonen (z. B. Stockwerke) mit eigenen Ger\u00e4ten
     const groups = (Array.isArray(c.zones) ? c.zones.slice(0, 6) : []).map((z) => ({
       z,
-      devs: (Array.isArray(z.devices) ? z.devices.slice(0, 8) : []).map((d) => (typeof d === 'string' ? { power: d } : d)),
+      devs: (Array.isArray(z.devices) ? z.devices.slice(0, 40) : []).map((d) => (typeof d === 'string' ? { power: d } : d)),
     }));
     if (groups.length && devs.length) {
       groups.push({ z: { name: c.devices_name || 'Sonstige', icon: 'mdi:dots-horizontal-circle-outline' }, devs });
@@ -1238,7 +1238,8 @@ class FlowCardVAW extends HTMLElement {
     // Haus: \u00e4u\u00dferer Ring, aufgeteilt nach den Untergruppen (Zonen bzw. Ger\u00e4te direkt am Haus)
     const homeNode = nodes.find((n) => n.key === 'home');
     if (homeNode && !(c.home && c.home.ring === false)) {
-      const grp = nodes.filter((n) => n.dev && !n.parent);
+      // Kreise ohne Verbindungslinie (no_link / connected: false) h\u00e4ngen nicht am Haus und z\u00e4hlen im Ring nicht mit
+      const grp = nodes.filter((n) => n.dev && !n.parent && !(n.cfg && (n.cfg.no_link === true || n.cfg.connected === false)));
       if (grp.length) {
         homeNode.groups = grp;
         homeNode.pad = 12;
@@ -1807,7 +1808,7 @@ class FlowCardVAW extends HTMLElement {
       const on = zn.cfg && (zn.cfg.frame === true || (c.zone_frames === true && zn.cfg.frame !== false));
       if (!on) return;
       const grp = [zn].concat(nodes.filter((n) => n.key.indexOf(zn.key + 'd') === 0 && /^z\d+d\d+$/.test(n.key)));
-      if (grp.length < 2) return;
+      const lone = grp.length < 2; // Zone ohne Ger\u00e4te: Rahmen nur um den Zonen-Kreis samt Namen
       let x0 = 1e9;
       let y0 = 1e9;
       let x1 = -1e9;
@@ -1825,6 +1826,22 @@ class FlowCardVAW extends HTMLElement {
           y1 = Math.max(y1, n._kb.y1);
         }
       });
+      if (lone) {
+        // Name (und zweite Zeile) des Zonen-Kreises mit in den Rahmen nehmen
+        const rr = zn.r || 40;
+        const pd = zn.pad || 0;
+        const fm = fmOf(zn.cfg, zn.szf);
+        const lw = 7.6 * fm * String(zn.cfg.name === undefined || zn.cfg.name === null ? '' : zn.cfg.name).length;
+        const lp = zn.cfg.label_pos;
+        if (lp === 'right') x1 = Math.max(x1, zn.x + rr + 10 + pd + lw);
+        else if (lp === 'left') x0 = Math.min(x0, zn.x - rr - 10 - pd - lw);
+        else {
+          x0 = Math.min(x0, zn.x - lw / 2);
+          x1 = Math.max(x1, zn.x + lw / 2);
+          if (lp === 'top') y0 = Math.min(y0, zn.y - rr - 36 * fm - pd);
+          else y1 = Math.max(y1, zn.y + rr + 22 * fm + pd + (zn.cfg.secondary ? 15 * fm : 0));
+        }
+      }
       const col = zn.cfg.color || '#888';
       const P = 8;
       // eigener Rahmen: im Layout-Assistenten verschiebbar (zf_<Zone>.x/y) und an den Ecken
@@ -3195,7 +3212,11 @@ class FlowCardVAW extends HTMLElement {
         else set(k, n._in === null && n._out === null ? '–' : F(0), '', '', E.grid);
       } else if (k === 'home') set(k, F(v.H), 'Verbrauch', muted, E.home);
       else if (/^z\d+$/.test(k)) set(k, F(n._p), on(n._p) ? 'Aktiv' : '', muted, n.eng && (n.eng.sym === 'board' || n.eng.sym === 'meter') ? E.meter : on(n._p) ? E.load : E.idle);
-      else if (n.dev) {
+      else if (n.dev && n._isM) {
+        // Z\u00e4hlerstand: kWh zeigen, aktiv solange die Zone davor Leistung zieht
+        const a = !!n.parent && on(n.parent._p);
+        set(k, this._fmtKwh(n._mtr, n.cfg.decimals), 'Z\u00e4hlerstand', muted, a ? E.load : E.idle);
+      } else if (n.dev) {
         const a = on(n._p);
         set(k, F(n._p), a ? (n.eng && n.eng.sym === 'car' ? 'Laden' : 'Verbrauch') : '', muted, a ? E.load : E.idle);
       }
@@ -3415,6 +3436,31 @@ class FlowCardVAW extends HTMLElement {
     if (kind === 'p' && u === 'kW') v *= 1000;
     if (kind === 'i' && u === 'mA') v /= 1000;
     return v;
+  }
+
+  // Z\u00e4hlerstand statt Leistung? (meter: true erzwingt, sonst nach Einheit Wh/kWh/MWh bzw. device_class energy)
+  _isEnergy(entity, force) {
+    if (force === true) return true;
+    if (!entity || !this._hass) return false;
+    const st = this._hass.states[entity];
+    if (!st || !st.attributes) return false;
+    const u = st.attributes.unit_of_measurement;
+    return ['Wh', 'kWh', 'MWh', 'GWh'].includes(u) || st.attributes.device_class === 'energy';
+  }
+
+  // Energie in kWh (Wh, MWh und GWh werden umgerechnet)
+  _kwh(entity) {
+    const st = entity && this._hass ? this._hass.states[entity] : null;
+    const v = st ? parseFloat(st.state) : NaN;
+    if (isNaN(v)) return null;
+    const u = st.attributes && st.attributes.unit_of_measurement;
+    return u === 'Wh' ? v / 1000 : u === 'MWh' ? v * 1000 : u === 'GWh' ? v * 1e6 : v;
+  }
+
+  _fmtKwh(kwh, decimals) {
+    if (kwh === null || kwh === undefined) return '\u2013 kWh';
+    const d = decimals !== undefined && !isNaN(Number(decimals)) ? Number(decimals) : Math.abs(kwh) >= 100 ? 0 : 1;
+    return kwh.toFixed(d) + ' kWh';
   }
 
   _fmtP(w) {
@@ -4104,6 +4150,12 @@ class FlowCardVAW extends HTMLElement {
         if (vals.length) p = vals.reduce((acc, x) => acc + x.p, 0); // Summe der Panels
       }
       n._p = p;
+      // Z\u00e4hlerstand (kWh): Wert anzeigen, aber nicht als Verbrauch rechnen (keine Summen, kein Rest, kein Haus-Ring)
+      n._isM = !!(n.dev && cfg.power && this._isEnergy(cfg.power, cfg.meter));
+      if (n._isM) {
+        n._mtr = this._kwh(cfg.power);
+        n._p = null;
+      }
       n._i = this._num(cfg.current, 'i');
       n._v = this._num(cfg.voltage, 'v');
     }
@@ -4181,6 +4233,9 @@ class FlowCardVAW extends HTMLElement {
       battery_grid: b2g - g2b,
     };
     for (const n of this._nodes) if (n.dev) flow[n.key] = n._p === null ? null : n._p;
+    // Z\u00e4hlerstand an einer Zone: Punkte auf seiner Linie nur, solange die Zone davor Leistung zieht
+    const mFlow = (n) => (n.parent && n.parent._p !== null && n.parent._p !== undefined ? n.parent._p : null);
+    for (const n of this._nodes) if (n.dev && n._isM) flow[n.key] = mFlow(n);
 
     // ---- Texte ----
     for (const n of this._nodes) {
@@ -4216,7 +4271,8 @@ class FlowCardVAW extends HTMLElement {
       }
       const gEl = sr.getElementById('g_' + n.key);
       if (gEl) {
-        const act = n.four ? (n._in || 0) >= 1 || (n._out || 0) >= 1 : n._p !== null && n._p !== undefined && Math.abs(n._p) >= 1;
+        const pA = n._isM ? mFlow(n) : n._p; // Z\u00e4hlerstand leuchtet mit seiner Zone
+        const act = n.four ? (n._in || 0) >= 1 || (n._out || 0) >= 1 : pA !== null && pA !== undefined && Math.abs(pA) >= 1;
         gEl.classList.toggle('on', !!act);
         gEl.classList.toggle('pulse', !!(n.dev && OPT.pulse && OPT.pulseW > 0 && n._p !== null && n._p !== undefined && Math.abs(n._p) >= OPT.pulseW));
       }
@@ -4228,7 +4284,7 @@ class FlowCardVAW extends HTMLElement {
         this._setTxt(e,
           k === 'in' ? '\u2192 ' + this._fmtP(n._in)
           : k === 'out' ? '\u2190 ' + this._fmtP(n._out)
-          : k === 'p' ? this._fmtP(n._p)
+          : k === 'p' ? (n._isM ? this._fmtKwh(n._mtr, n.cfg.decimals) : this._fmtP(n._p))
           : k === 'a' ? aTxt
           : k === 'v' ? vTxt
           : k === 't' ? this._temp(n.cfg.temperature)
@@ -4415,6 +4471,9 @@ class FlowCardVAW extends HTMLElement {
           const q = FE[k];
           if (q !== null && q !== undefined && !isNaN(q)) sm = (sm || 0) + q;
         });
+        // Leitung nur zu Zählerständen: führt die Leistung der Zone davor
+        const mN = l.sum.map((k) => by[k]);
+        if (mN.length && mN.every((n) => n && n._isM)) sm = mFlow(mN[0]);
         flow[l.id] = sm;
       });
     }
@@ -4458,11 +4517,19 @@ class FlowCardVAW extends HTMLElement {
       const dst = f >= 0 ? l.b : l.a;
       const cs = src._dc || (f >= 0 ? l.ca : l.cb);
       const cd = dst._dc || (f >= 0 ? l.cb : l.ca);
-      const gs = src._dc || src.cfg.line_color || src.cfg.color || cs;
-      const gd = dst._dc || dst.cfg.line_color || dst.cfg.color || cd;
-      let col = cs;
-      // Flie\u00dft etwas ins Netz (Einspeisung), hat die Linie die Netzfarbe
-      if (dst.key === 'grid' && src.key !== 'grid') col = dst._dc || (f >= 0 ? l.cb : l.ca);
+      // Netz-Leitungen zeigen die aktuelle Netzfarbe (Bezug/Einspeisung); die Leitungen am Wechselrichter bleiben weiß.
+      // Die Batterie-Leitung rechts vom Akku nimmt die Entladefarbe, solange entladen wird, sonst bleibt sie rot.
+      const trunk = String(l.id).startsWith('t_');
+      const bat = this._nodes.find((n) => n.key === 'battery') || null;
+      const batDis = bat && (bat._in || 0) > 0 && bat._dc ? bat._dc : null;
+      const dkG = (l.sum || []).filter((k) => k === 'grid');
+      const soleG = dkG.length === 1 ? this._nodes.find((n) => n.key === 'grid' && n._dc) || null : null;
+      const gridN = trunk ? null : soleG || [src, dst].find((n) => n.key === 'grid' && n._dc) || null;
+      const battB = !trunk && !gridN && (src.key === 'battery' || dst.key === 'battery' || ((l.sum || []).length === 1 && l.sum[0] === 'battery'));
+      const flat = trunk || battB;
+      const col = gridN ? gridN._dc : battB ? batDis || (f >= 0 ? l.ca : l.cb) : trunk ? (f >= 0 ? l.ca : l.cb) : cs;
+      const gs = gridN || flat ? col : src._dc || src.cfg.line_color || src.cfg.color || cs;
+      const gd = gridN || flat ? col : dst._dc || dst.cfg.line_color || dst.cfg.color || cd;
       const dur = (this._dur(af) * (calmDots === 'slow' ? 3 : 1)).toFixed(1) + 's';
       D.forEach((x, i) => {
         const show = i < cnt && calmDots !== 'off';
@@ -4622,7 +4689,8 @@ const vDevFields = {
   font_size: vF('Schriftgr\u00f6\u00dfe (Schieber, 0.5 bis 2.5, Standard 1 = automatisch)', { number: { mode: 'slider', min: 0.5, max: 2.5, step: 0.05 } }),
   line_label: vF('Wert an der Linie anzeigen', { boolean: {} }),
   no_link: vF('Ohne Verbindungslinie (steht allein, keine Linie zum Haus bzw. zur Zone)', { boolean: {} }),
-  power: vF('Leistung (W)', vEnt),
+  power: vF('Leistung (W) \u2013 oder Z\u00e4hlerstand (kWh): wird dann in kWh gezeigt, Punkte nur wenn die Zone aktiv ist', vEnt),
+  meter: vF('Als Z\u00e4hlerstand behandeln (sonst automatisch an der Einheit kWh/Wh erkannt)', { boolean: {} }),
   current: vF('Strom (A)', vEnt),
   voltage: vF('Spannung (V)', vEnt),
   temperature: vF('Temperatur (\u00b0C)', vEnt),
@@ -5343,7 +5411,7 @@ class FlowCardVAWEditor extends HTMLElement {
     if (this._form) return;
     const note = document.createElement('div');
     note.style.cssText = 'font-size:12px;opacity:.7;margin:0 0 12px';
-    note.textContent = 'Flow Card Version 1.3.0 \u00b7 Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.';
+    note.textContent = 'Flow Card Version 1.3.1 \u00b7 Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.';
     const form = document.createElement('ha-form');
     form.schema = VAW_SCHEMA;
     form.hass = this._hass;
@@ -5362,13 +5430,13 @@ class FlowCardVAWEditor extends HTMLElement {
 }
 customElements.define('flow-card-vaw-editor', FlowCardVAWEditor);
 
-console.info('%c FLOW-CARD-VAW %c Version 1.3.0 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
+console.info('%c FLOW-CARD-VAW %c Version 1.3.1 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
 customElements.define('flow-card-vaw', FlowCardVAW);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: 'flow-card-vaw',
   name: 'Flow Card (W / A / V)',
-  description: 'Energiefluss mit Leistung, Strom und Spannung (Version 1.3.0)',
+  description: 'Energiefluss mit Leistung, Strom und Spannung (Version 1.3.1)',
   preview: true,
   documentationURL: 'https://github.com/xFirefliesx/flow-card-vaw',
 });
