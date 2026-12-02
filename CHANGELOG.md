@@ -22,6 +22,10 @@ Engineer layout
 
 - Grid wires show the current grid colour (import/export), the wires at the inverter stay white. The battery wire takes the discharge colour while discharging and stays red otherwise
 
+Releases
+
+- `flow-card-vaw.js` is attached to every published release by a GitHub Action, so HACS downloads it from there and GitHub counts the downloads. The README shows them as badges
+
 ## 1.3.0
 
 Engineer layout (schematic)

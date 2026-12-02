@@ -1,5 +1,7 @@
 # Flow Card (W / A / V)
 
+[![Downloads](https://img.shields.io/github/downloads/xFirefliesx/flow-card-vaw/total?label=Downloads)](https://github.com/xFirefliesx/flow-card-vaw/releases) [![Downloads latest release](https://img.shields.io/github/downloads/xFirefliesx/flow-card-vaw/latest/total?label=Downloads%20latest)](https://github.com/xFirefliesx/flow-card-vaw/releases/latest)
+
 A Home Assistant dashboard card in the style of the Energy distribution card, but with **power (W), current (A) and voltage (V)** on every circle.
 
 ![Flow Card](screenshot.png)
