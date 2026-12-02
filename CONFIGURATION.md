@@ -73,7 +73,7 @@ Layout:
                         # layout lässt sich auch je Ansicht (Tab) setzen, siehe
                         # „Ansichten (Tabs)“ weiter unten.
 
-Zonen (z. B. Stockwerke) vom Haus, mit eigenen Geräten (bis 6 Zonen, je bis 8 Geräte):
+Zonen (z. B. Stockwerke) vom Haus, mit eigenen Geräten (bis 6 Zonen, je bis 40 Geräte):
   zones:
     - name: 1. Stock
       icon: mdi:home-floor-1
@@ -139,7 +139,22 @@ Anzeige im Kreis (bei JEDEM Kreis, auch Panels, Zonen, Geräte):
 
 Haus-Ring: Um das Haus liegt ein Ring, dessen Abschnitte (in der Farbe der Zonen bzw. Geräte
 direkt am Haus) zeigen, wie viel Prozent des Hausverbrauchs jede Gruppe verbraucht.
+Zonen und Geräte mit no_link: true hängen nicht am Haus und zählen im Ring nicht mit.
 Standardmäßig an; ausschalten mit  home: {ring: false}
+
+Zählerstand als Gerät (z. B. Gesamtenergie einer Wallbox neben ihrer Ladeleistung):
+  zones:
+    - name: LinzAG Wallbox
+      power: sensor.wallbox_ladeleistung       # W/kW: Leistung der Zone
+      no_link: true
+      devices:
+        - name: Zählerstand
+          power: sensor.wallbox_energie_gesamt # kWh (Wh, MWh werden umgerechnet)
+          decimals: 1                          # optional; Standard: ab 100 kWh ohne, darunter 1 Nachkommastelle
+          meter: true                          # optional; sonst automatisch an der Einheit kWh/Wh bzw. device_class energy erkannt
+  Ein Zählerstand zeigt den Wert in kWh und zählt nicht als Verbrauch (keine Summen, kein Rest,
+  kein Haus-Ring). Die Punkte auf seiner Linie laufen nur, solange die Zone davor Leistung zieht,
+  und der Kreis leuchtet mit ihr.
 
 Zählerstände unter dem Netz-Kreis (zwei kleine Zeilen):
   grid:
@@ -163,7 +178,8 @@ Zählerstände unter dem Netz-Kreis (zwei kleine Zeilen):
       alert_color: "#e53935"               # optional (Standard rot, blinkt bei neuem Maximum)
   Der Ring füllt sich mit live / max. Ab warn_at wird er gelb, ab 100 % (neues Maximum) rot und blinkt.
 
-Status von Garagentor, Fenstern, Türen, Schlössern (cover, binary_sensor, lock):
+Status von Garagentor, Fenstern, Türen, Schlössern (cover, binary_sensor, lock), bis 40 Einträge
+(je Eintrag bis 16 Entitäten):
   status:
     - name: Garagentor
       entity: cover.garagentor           # oder binary_sensor mit device_class garage_door/door/window
@@ -394,6 +410,7 @@ Zeitreise:
 
 Zonen und Kreise:
   zone_frames: true       # Rahmen um jede Zone samt Geräten; pro Zone mit frame: false abschaltbar
+                          # (auch bei Zonen ohne Geräte: dann um den Zonen-Kreis samt Namen)
   zones:
     - name: Wallbox
       no_link: true       # keine Verbindungslinie, steht allein
