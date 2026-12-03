@@ -1926,6 +1926,16 @@ class FlowCardVAW extends HTMLElement {
     // ---- Kreise ----
     let circles = '';
     let icons = '';
+    // Linien als Punktfolgen: Namen neben den Kreisen sollen keine Linie ber\u00fchren
+    const lnPts = ENG ? [] : links.map((l) => vawPathPts(l.d)).filter((pp) => pp.length).map((pp) => {
+      let x0 = 1e9;
+      let y0 = 1e9;
+      let x1 = -1e9;
+      let y1 = -1e9;
+      pp.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
+      return { pp, x0, y0, x1, y1 };
+    });
+    const lnHit = (x0, y0, x1, y1) => lnPts.some((L) => !(L.x1 < x0 || L.x0 > x1 || L.y1 < y0 || L.y0 > y1) && L.pp.some(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1));
     if (ENG) circles = this._engJunctionSvg() + nodes.map((n) => this._engSymSvg(n, false, swBtn)).join('');
     for (const n of ENG ? [] : nodes) {
       const col = n.cfg.color;
@@ -1960,10 +1970,40 @@ class FlowCardVAW extends HTMLElement {
       const besideLine = n.key === 'grid' && !side && !top && (vert || !!peakCfg);
       // Zone mit Ger\u00e4ten (senkrecht): unter der Zone laufen die Linien zu den Ger\u00e4ten -> Name rechts daneben
       const zoneRight = vert && !!(n.devNodes && n.devNodes.length) && !side && !top;
-      const lx = side ? n.x + side * (n.r + 10 + pad) : besideLine ? n.x - 8 : zoneRight ? n.x + 34 : n.x;
+      let lx = side ? n.x + side * (n.r + 10 + pad) : besideLine ? n.x - 8 : zoneRight ? n.x + 34 : n.x;
       const lan = side > 0 ? 'start' : side < 0 ? 'end' : besideLine ? 'end' : zoneRight ? 'start' : 'middle';
-      const ny = side ? n.y + 2 : top ? n.y - n.r - 8 - pad : n.y + n.r + 17 + pad;
-      const sy2 = side ? n.y + 17 : top ? n.y - n.r - 22 - pad : n.y + n.r + 32 + pad;
+      let ny = side ? n.y + 2 : top ? n.y - n.r - 8 - pad : n.y + n.r + 17 + pad;
+      let sy2 = side ? n.y + 17 : top ? n.y - n.r - 22 - pad : n.y + n.r + 32 + pad;
+      // Ber\u00fchrt der Name (samt zweiter Zeile) eine Linie, rutscht er ein St\u00fcck weiter:
+      // neben dem Kreis nach oben/unten, \u00fcber/unter dem Kreis zur Seite
+      if (lnPts.length && !(n.cfg.name === undefined || n.cfg.name === null || n.cfg.name === '')) {
+        const FMl = fmOf(n.cfg, n.szf);
+        const fsB = 15 * FMl;
+        const ww = Math.max(String(n.cfg.name).length * 0.62 * fsB, n.cfg.secondary ? 12 * 0.6 * 11 * FMl : 0);
+        const box = (ddx, ddy) => {
+          const ax = lx + ddx;
+          const x0 = lan === 'start' ? ax : lan === 'end' ? ax - ww : ax - ww / 2;
+          const yTop = (n.cfg.secondary ? Math.min(ny, sy2) : ny) + ddy;
+          const yBot = (n.cfg.secondary ? Math.max(ny, sy2) : ny) + ddy;
+          return [x0 - 4, yTop - 0.8 * fsB - 5, x0 + ww + 4, yBot + 0.25 * fsB + 5];
+        };
+        if (lnHit(...box(0, 0))) {
+          const lim = n.r + 12;
+          let got = null;
+          for (let k = 1; k * 3 <= lim && !got; k++) {
+            for (const sg of [-1, 1]) {
+              const d = sg * k * 3;
+              const dd = side ? [0, d] : [d, 0];
+              if (!lnHit(...box(dd[0], dd[1]))) { got = dd; break; }
+            }
+          }
+          if (got) {
+            lx += got[0];
+            ny += got[1];
+            sy2 += got[1];
+          }
+        }
+      }
       // Z\u00e4hlerstand-Zeilen so platzieren, dass sie nicht \u00fcber Linien laufen:
       // waagrecht -> \u00fcber dem Netz-Kreis; senkrecht -> links/rechts neben der Linie
       let meterSvg = '';
@@ -2004,9 +2044,9 @@ class FlowCardVAW extends HTMLElement {
       let iconY = n.y - n.r * (n.r <= 34 ? 0.62 : 0.65);
       let socY = null;
       if (hasSoc) {
-        socY = n.y - n.r + 24; // Ladestand ganz oben im Kreis
-        iconY = socY + 16; // Icon darunter
-        first = Math.max(first, socY + 40); // Werte unter dem Icon
+        // wie bei den anderen Kreisen: Icon oben, darunter der Ladestand, dann die Werte
+        socY = iconY + 10 + 15 * FM;
+        first = Math.max(first, socY + 6 + 16 * sc * FM);
         if (N > 1) step = Math.min(step, (n.y + n.r - 14 - first) / (N - 1));
       } else if (N >= 5) {
         // viele Zeilen: unter dem Icon beginnen und enger setzen, Kreis bleibt gleich gro\u00df
@@ -4920,6 +4960,73 @@ function vawRingLen(shape, r, off) {
   if (shape === 'hexagon') return 6 * (r * 1.04 + off / 0.866);
   return 2 * Math.PI * (r + off);
 }
+// SVG-Pfad (absolute Befehle M, L, H, V, Q, C, Z) als dichte Punktfolge, etwa alle 3 px ein Punkt
+function vawPathPts(d) {
+  const pts = [];
+  const t = String(d || '').match(/[A-Za-z]|-?\d*\.?\d+(?:e-?\d+)?/g) || [];
+  let i = 0;
+  let cmd = '';
+  let cx = 0;
+  let cy = 0;
+  let sx = 0;
+  let sy = 0;
+  const num = () => Number(t[i++]);
+  const seg = (fx, n) => {
+    for (let k = 1; k <= n; k++) pts.push(fx(k / n));
+  };
+  const lineTo = (x, y) => {
+    const x0 = cx;
+    const y0 = cy;
+    seg((u) => [x0 + (x - x0) * u, y0 + (y - y0) * u], Math.max(1, Math.ceil(Math.hypot(x - x0, y - y0) / 3)));
+    cx = x;
+    cy = y;
+  };
+  let guard = 0;
+  while (i < t.length && guard++ < 100000) {
+    if (/[A-Za-z]/.test(t[i])) cmd = t[i++];
+    if (cmd === 'M') {
+      cx = num();
+      cy = num();
+      sx = cx;
+      sy = cy;
+      pts.push([cx, cy]);
+      cmd = 'L';
+    } else if (cmd === 'L') lineTo(num(), num());
+    else if (cmd === 'H') lineTo(num(), cy);
+    else if (cmd === 'V') lineTo(cx, num());
+    else if (cmd === 'Q') {
+      const x0 = cx;
+      const y0 = cy;
+      const qx = num();
+      const qy = num();
+      const x = num();
+      const y = num();
+      const n = Math.max(6, Math.ceil((Math.hypot(qx - x0, qy - y0) + Math.hypot(x - qx, y - qy)) / 3));
+      seg((u) => [(1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * qx + u * u * x, (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * qy + u * u * y], n);
+      cx = x;
+      cy = y;
+    } else if (cmd === 'C') {
+      const x0 = cx;
+      const y0 = cy;
+      const ax = num();
+      const ay = num();
+      const bx = num();
+      const by = num();
+      const x = num();
+      const y = num();
+      const n = Math.max(6, Math.ceil((Math.hypot(ax - x0, ay - y0) + Math.hypot(bx - ax, by - ay) + Math.hypot(x - bx, y - by)) / 3));
+      const b3 = (p0, p1, p2, p3, u) => (1 - u) ** 3 * p0 + 3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u * u * p2 + u ** 3 * p3;
+      seg((u) => [b3(x0, ax, bx, x, u), b3(y0, ay, by, y, u)], n);
+      cx = x;
+      cy = y;
+    } else if (cmd === 'Z' || cmd === 'z') {
+      lineTo(sx, sy);
+      cmd = '';
+    } else i++; // unbekannter Befehl: \u00fcberspringen
+  }
+  return pts.filter((q) => isFinite(q[0]) && isFinite(q[1]));
+}
+
 function vawRingEl(shape, cx, cy, r, off, attrs) {
   if (shape === 'square') {
     const h = r * 0.92 + off;
@@ -5411,7 +5518,7 @@ class FlowCardVAWEditor extends HTMLElement {
     if (this._form) return;
     const note = document.createElement('div');
     note.style.cssText = 'font-size:12px;opacity:.7;margin:0 0 12px';
-    note.textContent = 'Flow Card Version 1.3.1 \u00b7 Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.';
+    note.textContent = 'Flow Card Version 1.3.2 \u00b7 Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.';
     const form = document.createElement('ha-form');
     form.schema = VAW_SCHEMA;
     form.hass = this._hass;
@@ -5430,13 +5537,13 @@ class FlowCardVAWEditor extends HTMLElement {
 }
 customElements.define('flow-card-vaw-editor', FlowCardVAWEditor);
 
-console.info('%c FLOW-CARD-VAW %c Version 1.3.1 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
+console.info('%c FLOW-CARD-VAW %c Version 1.3.2 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
 customElements.define('flow-card-vaw', FlowCardVAW);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: 'flow-card-vaw',
   name: 'Flow Card (W / A / V)',
-  description: 'Energiefluss mit Leistung, Strom und Spannung (Version 1.3.1)',
+  description: 'Energiefluss mit Leistung, Strom und Spannung (Version 1.3.2)',
   preview: true,
   documentationURL: 'https://github.com/xFirefliesx/flow-card-vaw',
 });

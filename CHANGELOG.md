@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2
+
+- Battery with `soc_in_circle`: the icon is now on top, the state of charge below it and the values after that, as in the other circles
+- Circle names no longer touch a line: if a name (with its second line) sits on a line, it moves a little, up or down beside the circle, sideways above or below it
+- `flow-card-vaw.js` is attached to every published release by a GitHub Action, so HACS downloads it from there and GitHub counts the downloads. The README shows them as badges
+
 ## 1.3.1
 
 Meter readings
