@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.3.3
+
+Fixes
+
+- Positions: if reading the stored positions from Home Assistant failed (connection briefly gone), the card still saved and overwrote the stored positions of every other card, view and device with only its own entry. It now skips the save and retries at most every 30 seconds
+- Status circles: `font_size` was ignored for the value text, the update set a fixed size again
+- Time travel: after switching dashboard views, releasing the slider was no longer noticed, which blocked picking up positions from other devices until the page was reloaded
+- Self-consumption counted battery export as solar export and showed too little
+- Time travel label shows days from 100 h on (`vor 5 d 0 h` instead of `vor > 99 h`)
+- Status without `kind`: `light.*`, `switch.*`, `input_boolean.*` and `fan.*` show on/off with a matching icon instead of open/closed with a door, numeric sensors show their value instead of a permanent `offen`
+- Switches and locks pressed during time travel use the current state instead of the historic one (a lock got `unlock` instead of `lock`)
+
+Performance
+
+- The card redraws only when an entity it shows changes, not on every state change in Home Assistant
+- `warn_after` no longer redraws the whole card every second while waiting; the status refreshes exactly when the time is reached, and `open for … min` every 30 seconds
+- The card style is parsed once and shared by all cards instead of on every rebuild, which makes dragging in the layout assistant smoother. Older browsers get it inline as before
+
+New
+
+- `battery.min_soc` and `battery.max_soc` (number or entity, e.g. the discharge and charge limit of the storage): `info.battery_time` counts down to the discharge limit and up to the charge limit instead of 0 % and 100 %
+- `layout_id` is in the visual editor. Setting it for the first time keeps the positions stored so far, and the layout assistant warns when two visible cards share the same storage slot
+- Line labels show W below 1 kW (`300 W` instead of `0.30 kW`)
+
 ## 1.3.2
 
 - Battery with `soc_in_circle`: the icon is now on top, the state of charge below it and the values after that, as in the other circles

@@ -247,6 +247,9 @@ Optik (alles einzeln abschaltbar, Standard: an):
     soc_icon: true        # Batterie-Icon passt sich dem Ladestand an (nicht, wenn du ein icon einträgst)
     soc_ring: true        # Ring um die Batterie (und die kleinen Akku-Kreise) mit dem Ladestand
     capacity: 10          # Kapazität in kWh (Zahl oder Sensor), für info.battery_time
+    min_soc: 10           # Entladegrenze in % (Zahl oder Entität, z. B. number.hub_2000_min_soc), Standard 0
+    max_soc: 100          # Ladegrenze in % (Zahl oder Entität, z. B. number.hub_2000_soc_set), Standard 100
+                          # "reicht noch" rechnet bis min_soc, "voll in" bis max_soc
   solar:
     max_power: 6000       # installierte Leistung in W -> Ring zeigt die Auslastung
   grid:
@@ -307,7 +310,8 @@ secondary (bei JEDEM Kreis möglich) – kleine Zusatzzeile unter dem Namen:
     - {entity: sensor.y, name: Tag, unit: kWh}
 Status: Rauchmelder, Temperaturen, beliebige Entitäten (zusätzlich zu Garage/Fenster/Tür/Schloss):
   kind: smoke | gas | co | water | problem | motion | presence | light | switch | temperature | humidity | sensor
-        (leer = automatisch aus der device_class; "sensor" = beliebiger Messwert oder Text)
+        (leer = automatisch aus der device_class, sonst aus der Domain: light.* = light,
+         switch.* / input_boolean.* / fan.* = switch, Zahlen-Sensoren = sensor; "sensor" = beliebiger Messwert oder Text)
   Alarm-Arten (Rauch, Gas, CO, Wasser, Störung): "an" = Alarm (rot, blinkend), sonst grün.
   Messwerte (Temperatur, Luftfeuchte, beliebige Zahlen):
     warn_above: 25      # orange über diesem Wert
@@ -400,7 +404,9 @@ Ansichten (Tabs, ab 2 Einträgen sichtbar):
 
 Layout-Assistent:
   layout_assistant: true  # Knopf oben rechts; Kreise ziehen, Positionen bleiben pro Benutzer und Ansicht gespeichert
-  layout_id: wohnhaus     # optional, wenn mehrere Karten den gleichen Titel haben
+  layout_id: wohnhaus     # optional, wenn mehrere Karten den gleichen (oder keinen) Titel haben; beim ersten
+                          # Setzen übernimmt die Karte die bisher gespeicherten Positionen. Teilen sich zwei
+                          # sichtbare Karten einen Speicherplatz, warnt die Leiste des Assistenten
   positions:              # dauerhaft für alle (Assistent danach ausschalten); Verschiebung in Pixeln
     solar: {x: -120, y: 40}
 
@@ -417,7 +423,7 @@ Zonen und Kreise:
       line_label: true    # Wert an den Linien dieses Kreises
 
 Linien:
-  line_labels: true       # Wert-Labels an allen Linien, oder eine Liste von Linien-Namen
+  line_labels: true       # Wert-Labels an allen Linien, oder eine Liste von Linien-Namen (unter 1 kW in W)
   flow_dots: auto         # 1 | 2 | 3 | auto (mehr Punkte bei mehr Leistung)
   flow_marker: particles  # dot | arrow | diamond | spark (Funken) | drop (Tropfen) | particles (Funken bei Solar/Batterie, sonst Tropfen)
   line_gradient: true     # Farbverlauf von der Quelle zum Ziel

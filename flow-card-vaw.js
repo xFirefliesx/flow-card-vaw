@@ -64,6 +64,266 @@ function vawParseColor(str) {
 
 const vl0 = (x) => String(x).trim().toLowerCase();
 
+// Stil der Karte: einmal angelegt und per adoptedStyleSheets geteilt. Vorher wurde er bei jedem
+// Neuaufbau neu eingelesen - beim Ziehen im Layout-Assistenten also in jedem Bild.
+const VAW_CSS = `
+        :host { display: block; }
+        :host(:fullscreen), :host(:-webkit-full-screen) { background: var(--vaw-fs-bg, var(--card-background-color, #111)); overflow: auto; }
+        ha-card { display: block; padding: 8px; position: relative; }
+        ha-card.hasfs, ha-card.haszm { padding-bottom: 42px; }
+        ha-card.hasfs.fs, ha-card.haszm.fs { padding-bottom: 0; }
+        .wrap.zm { overflow: hidden; touch-action: pan-y; }
+        .wrap.zm.zoomed { touch-action: none; cursor: grab; }
+        .wrap.zm.zoomed.drag { cursor: grabbing; }
+        .zi { position: relative; transform-origin: 0 0; }
+        .zbtns { position: absolute; right: 46px; bottom: 5px; z-index: 3; display: flex; gap: 4px; }
+        .zbtns.nofs { right: 8px; }
+        .zb { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: rgba(127, 127, 127, 0.15); opacity: 0.6; user-select: none; }
+        .zb:hover { opacity: 1; background: rgba(127, 127, 127, 0.3); }
+        .zb ha-icon { position: static; transform: none; --mdc-icon-size: 22px; pointer-events: none; }
+        .zb.zr { display: none; }
+        .zbtns.zoomed .zb.zr { display: flex; }
+        .wrap { position: relative; container-type: inline-size; margin: 0 auto; }
+        .hdr { padding: 2px 8px 8px; line-height: 1.25; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 16px; flex-wrap: wrap; }
+        .hs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+        .sp { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px; border-radius: 20px; font-size: 13px; color: var(--primary-text-color); background: rgba(127, 127, 127, 0.15); border: 1px solid transparent; cursor: pointer; white-space: nowrap; }
+        .sp ha-icon { position: static; transform: none; --mdc-icon-size: 20px; color: var(--sc); pointer-events: none; }
+        .sp.open, .sp.alert { background: color-mix(in srgb, var(--sc) 16%, transparent); border-color: var(--sc); }
+        .sp.alert { animation: vaw-pulse 1s ease-in-out infinite; }
+        .sp.unknown { opacity: 0.6; }
+        g.stc, g.stb { cursor: pointer; }
+        .spw { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-left: 2px; border-radius: 50%; background: rgba(127, 127, 127, 0.28); cursor: pointer; }
+        .spw:hover { background: var(--sc, rgba(127, 127, 127, 0.5)); }
+        .spw ha-icon { --mdc-icon-size: 15px; color: var(--primary-text-color); position: static; transform: none; pointer-events: none; }
+        g.stc.alert, g.stb.alert { animation: vaw-pulse 1s ease-in-out infinite; }
+        g.stc [id^="stk_"] { transition: stroke 0.4s; }
+        .hdr .t { font-size: 18px; font-weight: 600; color: var(--primary-text-color); }
+        .hdr .dt { font-size: 13px; color: var(--secondary-text-color); }
+        ha-card.fs.hasx { flex-direction: column; }
+        ha-card.fs.hasx .hdr { align-self: stretch; padding: 10px 16px 4px; }
+        ha-card.fs.hasx .wrap { width: min(100vw, calc((100vh - var(--extra)) * var(--ar))); }
+        .info { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 44px 0 8px; }
+        ha-card.fs .info { align-self: flex-start; padding: 6px 16px 10px; }
+        .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 14px; font-size: 12.5px; background: rgba(127, 127, 127, 0.15); color: var(--primary-text-color); white-space: nowrap; }
+        .chip[data-e] { cursor: pointer; }
+        .chip ha-icon { position: static; transform: none; --mdc-icon-size: 16px; pointer-events: none; color: var(--secondary-text-color); }
+        .chip .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+        ha-card.grad g.node > [id^="c_"] { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3)); }
+        ha-card.glow g.node.on > [id^="c_"] { filter: drop-shadow(0 0 6px var(--gc)); }
+        g.node.pulse > [id^="c_"] { animation: vaw-glow 2.6s ease-in-out infinite; }
+        @keyframes vaw-glow { 0%, 100% { filter: drop-shadow(0 0 2px var(--gc)); } 50% { filter: drop-shadow(0 0 11px var(--gc)); } }
+        text.lim { fill: var(--vaw-lim, #e53935) !important; }
+        .wrap { transition: opacity 0.8s; }
+        ha-card.calm .wrap { opacity: var(--calm-dim, 0.75); }
+        ha-card.calm g.node > [id^="c_"], ha-card.calm g.node.on > [id^="c_"], ha-card.calm g.node.pulse > [id^="c_"] { filter: none; animation: none; }
+        g.sw { cursor: pointer; }
+        g.sw .swb { fill: var(--card-background-color, #1c1c1c); stroke: var(--secondary-text-color); stroke-width: 2; transition: fill 0.25s, stroke 0.25s; }
+        g.sw .swi { fill: none; stroke: var(--secondary-text-color); stroke-width: 2; stroke-linecap: round; transition: stroke 0.25s; }
+        g.sw.on .swb { fill: var(--sc); stroke: var(--sc); }
+        g.sw.on .swi { stroke: var(--card-background-color, #1c1c1c); }
+        g.sw:hover .swb { stroke: var(--sc); }
+        g.sw.un { opacity: 0.35; cursor: default; }
+        ha-card.tap g.node, ha-card.tap g.kid { cursor: pointer; }
+        [id^="cg_"], [id^="kr_"] { transition: stroke-dasharray 0.8s linear, stroke 0.4s; }
+        ha-card.nsc g.node .p { transform: scale(var(--ns)); }
+        .fsbtn { position: absolute; right: 8px; bottom: 5px; z-index: 3; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: rgba(127, 127, 127, 0.18); color: var(--secondary-text-color); opacity: 0.7; transition: opacity 0.2s, background 0.2s; -webkit-tap-highlight-color: transparent; }
+        .fsbtn:hover { opacity: 1; background: rgba(127, 127, 127, 0.3); }
+        .fsbtn ha-icon { position: static; transform: none; --mdc-icon-size: 22px; pointer-events: none; }
+        ha-card.fs { position: fixed; inset: 0; z-index: 9999; width: 100vw; height: 100vh; border-radius: 0; padding: 0; display: flex; align-items: center; justify-content: center; overflow: auto; background: var(--card-background-color, #111); }
+        ha-card.fs .wrap { width: min(100vw, calc(100vh * var(--ar))); }
+        ha-card.fs.haszm { overflow: hidden; }
+        ha-card.fs .wrap.zm { overflow: visible; }
+        ha-card.fs .hdr, ha-card.fs .info { position: relative; z-index: 2; }
+        svg { width: 100%; height: auto; display: block; }
+        ha-icon { position: absolute; transform: translate(-50%, -50%); --mdc-icon-size: 20px; pointer-events: none; }
+        text { text-anchor: middle; fill: var(--primary-text-color); font-family: var(--paper-font-body1_-_font-family, sans-serif); }
+        .p { font-weight: 600; }
+        .s { fill: var(--secondary-text-color); }
+        .n { font-size: 13px; fill: var(--secondary-text-color); }
+        .n, .sec { paint-order: stroke; stroke: var(--card-background-color, #1c1c1c); stroke-width: 4px; stroke-linejoin: round; }
+        .sec { font-size: 11px; fill: var(--secondary-text-color); opacity: 0.85; }
+        g.node, ha-icon { transition: opacity 0.4s; }
+        [id^="hs_"] { transition: stroke-dasharray 0.8s linear, stroke-dashoffset 0.8s linear; }
+        [id^="rg_"] { transition: stroke-dasharray 0.8s linear, stroke 0.4s; }
+        @keyframes vaw-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .alert { animation: vaw-pulse 1s ease-in-out infinite; }
+        ha-card.bgd { isolation: isolate; }
+        .bgl { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
+        .bgl i, .bgl b { position: absolute; inset: 0; }
+        .bgl i { background-size: cover; background-position: center; background-repeat: no-repeat; }
+        .bgl.blur i { inset: -30px; }
+        .bga { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
+        .bga.drift { background: radial-gradient(55% 45% at 20% 25%, rgba(110, 130, 255, 0.22), transparent 70%), radial-gradient(50% 55% at 80% 75%, rgba(0, 220, 170, 0.18), transparent 70%), radial-gradient(45% 40% at 70% 20%, rgba(255, 120, 200, 0.14), transparent 70%); background-size: 180% 180%; animation: vaw-drift 32s ease-in-out infinite alternate; }
+        @keyframes vaw-drift { 0% { background-position: 0% 0%; } 100% { background-position: 100% 100%; } }
+        .bga.stars i { position: absolute; border-radius: 50%; background: #fff; opacity: 0.15; animation: vaw-tw 4s ease-in-out infinite; }
+        .bga.stars.dk i { background: #334155; }
+        @keyframes vaw-tw { 0%, 100% { opacity: 0.1; transform: scale(0.8); } 50% { opacity: 0.95; transform: scale(1.25); } }
+        ha-card.lc-square path[id^="l_"] { stroke-linejoin: miter; stroke-miterlimit: 10; }
+        ha-card.ls-dashed path[id^="l_"] { stroke-dasharray: 9 7; }
+        ha-card.ls-dotted path[id^="l_"] { stroke-dasharray: 0.1 7; stroke-linecap: round; }
+        ha-card.ls-flow path[id^="l_"] { stroke-dasharray: 10 8; }
+        ha-card.ls-flow path[id^="l_"].on { animation: vaw-dash 0.9s linear infinite; }
+        ha-card.ls-flow path[id^="l_"].on.rev { animation-direction: reverse; }
+        @keyframes vaw-dash { to { stroke-dashoffset: -18; } }
+        ha-card.ls-neon path[id^="l_"].on { filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 7px currentColor); }
+        ha-card.calm path[id^="l_"] { animation: none !important; filter: none !important; }
+        @media (prefers-reduced-motion: reduce) { ha-card.ls-flow path[id^="l_"].on { animation: none; } }
+        ha-card.calm .bga, ha-card.calm .bga i, ha-card.calm .bgw i, ha-card.calm .bgw b { animation-play-state: paused; }
+        .bgw { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
+        .bgw i, .bgw b { position: absolute; display: block; }
+        .bgw i.r { top: -12%; width: 1.6px; background: linear-gradient(transparent, rgba(190, 215, 255, 0.95)); animation: vaw-rain 0.9s linear infinite; }
+        .bgw.dk i.r { background: linear-gradient(transparent, rgba(60, 100, 170, 0.75)); }
+        .bgw.hail i.r { width: 3px; height: 3px !important; border-radius: 50%; background: #fff; }
+        @keyframes vaw-rain { to { top: 108%; transform: translateX(-10px); } }
+        .bgw i.s { top: -5%; border-radius: 50%; background: #fff; opacity: 0.8; animation: vaw-snow 10s linear infinite; }
+        .bgw.dk i.s { background: #8fa3b8; }
+        @keyframes vaw-snow { to { top: 105%; transform: translateX(var(--dx, 0px)); } }
+        .bgw i.c { top: var(--t); left: -80%; width: var(--w); height: 38%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.17), transparent); filter: blur(6px); animation: vaw-cloud 90s linear infinite; }
+        .bgw.dk i.c { background: radial-gradient(closest-side, rgba(70, 90, 120, 0.2), transparent); }
+        @keyframes vaw-cloud { to { left: 105%; } }
+        .bgw i.f { left: -20%; width: 140%; height: 45%; background: linear-gradient(90deg, transparent, rgba(200, 210, 225, 0.2), transparent); filter: blur(10px); animation: vaw-fog 28s ease-in-out infinite alternate; }
+        .bgw.dk i.f { background: linear-gradient(90deg, transparent, rgba(110, 125, 145, 0.25), transparent); }
+        @keyframes vaw-fog { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+        .bgw i.sn { right: -25%; top: -45%; width: 80%; height: 130%; background: radial-gradient(closest-side, rgba(255, 205, 90, 0.32), transparent); animation: vaw-sun 9s ease-in-out infinite alternate; }
+        @keyframes vaw-sun { from { opacity: 0.55; transform: scale(0.95); } to { opacity: 1; transform: scale(1.05); } }
+        .bgw i.wd { top: var(--t); left: -140px; width: var(--w); height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent); animation: vaw-wind var(--d) linear infinite; }
+        .bgw.dk i.wd { background: linear-gradient(90deg, transparent, rgba(60, 80, 110, 0.5), transparent); }
+        @keyframes vaw-wind { to { left: 110%; } }
+        .bgw i.sr { right: -45%; top: -95%; width: 130%; aspect-ratio: 1 / 1; background: repeating-conic-gradient(rgba(255, 215, 110, 0.16) 0deg 5deg, transparent 5deg 16deg); -webkit-mask-image: radial-gradient(closest-side, #000 15%, transparent 90%); mask-image: radial-gradient(closest-side, #000 15%, transparent 90%); animation: vaw-rays 120s linear infinite; }
+        @keyframes vaw-rays { to { transform: rotate(360deg); } }
+        .bgw i.rb { left: 50%; top: 14%; width: 92%; aspect-ratio: 2 / 1; transform: translateX(-50%); border-radius: 100% 100% 0 0; background: radial-gradient(circle at 50% 100%, transparent 56%, rgba(255, 60, 60, 0.26) 58%, rgba(255, 160, 0, 0.26) 61%, rgba(255, 235, 0, 0.24) 64%, rgba(60, 200, 60, 0.24) 67%, rgba(40, 130, 255, 0.26) 70%, rgba(140, 60, 220, 0.26) 73%, transparent 75%); animation: vaw-rb 5s ease both; }
+        @keyframes vaw-rb { from { opacity: 0; } to { opacity: 1; } }
+        .bgw b.bolt { top: 4%; left: var(--l); width: 56px; height: 60%; background: #fff; clip-path: polygon(58% 0, 18% 50%, 46% 50%, 28% 100%, 84% 38%, 54% 38%, 74% 0); opacity: 0; filter: drop-shadow(0 0 10px #cfe3ff); animation: vaw-bolt 8s infinite; }
+        @keyframes vaw-bolt { 0%, 91.5%, 100% { opacity: 0; } 92% { opacity: 0.95; } 93.2% { opacity: 0; } 94% { opacity: 0.75; } 96% { opacity: 0; } }
+        .bgw b.fl { inset: 0; background: #fff; opacity: 0; animation: vaw-fl 8s infinite; }
+        @keyframes vaw-fl { 0%, 91%, 100% { opacity: 0; } 92% { opacity: 0.5; } 93% { opacity: 0.05; } 94% { opacity: 0.38; } 97% { opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) { .bgw i, .bgw b { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .bga, .bga i { animation: none; } }
+        ha-card.cs-flat g.node > [id^="c_"], ha-card.cs-flat.glow g.node.on > [id^="c_"] { filter: none; }
+        ha-card.cs-flat g.node.pulse > [id^="c_"] { animation: none; }
+        ha-card.cs-flat svg [fill^="url"] { display: none; }
+        ha-card.cs-glass svg > [fill^="var("]:not([id]) { fill: color-mix(in srgb, var(--card-background-color, #1c1c1c) 38%, transparent); }
+        ha-card.cs-glass g.node > [id^="c_"], ha-card.cs-glass [id^="kc_"] { fill: color-mix(in srgb, var(--card-background-color, #1c1c1c) 38%, transparent); stroke-width: 2.5; }
+        ha-card.cs-glass g.node > [id^="c_"] { filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.28)); }
+        ha-card.cs-neon g.node > [id^="c_"] { stroke-width: 2.5; filter: none; }
+        ha-card.cs-neon g.node.on > [id^="c_"] { filter: drop-shadow(0 0 4px var(--gc)) drop-shadow(0 0 11px var(--gc)); }
+        ha-card.cs-neon svg [fill^="url"] { display: none; }
+        .tabs { display: flex; gap: 6px; padding: 2px 4px 8px; overflow-x: auto; scrollbar-width: none; position: relative; z-index: 2; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab { display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 16px; padding: 5px 13px; font: inherit; font-size: 13px; color: var(--primary-text-color); background: rgba(127, 127, 127, 0.18); cursor: pointer; white-space: nowrap; --mdc-icon-size: 16px; }
+        .tab.on { background: var(--primary-color, #03a9f4); color: #fff; }
+        .tab ha-icon { --mdc-icon-size: 16px; }
+        ha-card.hastt { padding-bottom: 42px; }
+        ha-card.hastt.fs { padding-bottom: 0; }
+        ha-card.tton { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: -2px; }
+        ha-card.hasla .ttbtn { right: 44px; }
+        ha-card.hasla .hdr, ha-card.hastb .hdr { padding-right: 44px; }
+        ha-card.hasla.hastb .hdr { padding-right: 80px; }
+        .ttbtn { position: absolute; right: 8px; top: 8px; z-index: 6; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(127, 127, 127, 0.22); color: var(--primary-text-color); cursor: pointer; --mdc-icon-size: 18px; }
+        .ttbar { position: absolute; left: 8px; right: 92px; bottom: 6px; z-index: 6; display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 16px; background: var(--card-background-color, #1c1c1c); border: 1px solid rgba(127, 127, 127, 0.45); font-size: 12px; color: var(--primary-text-color); }
+        .ttbar .tts { flex: 1; min-width: 60px; accent-color: var(--primary-color, #03a9f4); }
+        .ttbar .ttl { white-space: nowrap; opacity: 0.85; flex: none; width: 160px; text-align: right; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+        ha-card.compact .ttbar .ttl { width: 104px; font-size: 11px; }
+        .ttbar button { border: 0; border-radius: 12px; padding: 4px 10px; background: var(--primary-color, #03a9f4); color: #fff; cursor: pointer; font: inherit; }
+        .ttx { cursor: pointer; display: flex; --mdc-icon-size: 18px; }
+        .tab ha-icon, .labtn ha-icon, .ttbtn ha-icon, .ttx ha-icon { position: static; transform: none; pointer-events: none; }
+        .zf { transition: opacity 0.3s; }
+        .ll { font-size: 10px; font-weight: 600; fill: var(--primary-text-color); paint-order: stroke; stroke: var(--card-background-color, #1c1c1c); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+        .ci { position: absolute; transform: translate(-50%, -50%); width: var(--mdc-icon-size, 20px); height: var(--mdc-icon-size, 20px); object-fit: contain; pointer-events: none; display: block; transition: opacity 0.4s; }
+        .ci.inl { position: static; transform: none; display: inline-block; flex: none; width: 18px; height: 18px; }
+        .ci.tint { background: currentColor; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+        .labtn { position: absolute; top: 8px; right: 8px; z-index: 6; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(127, 127, 127, 0.22); color: var(--primary-text-color); cursor: pointer; --mdc-icon-size: 18px; }
+        .labtn.on { background: var(--primary-color, #03a9f4); color: #fff; }
+        .labar { position: relative; z-index: 6; margin-top: 8px; box-sizing: border-box; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 10px; border-radius: 12px; background: var(--card-background-color, #1c1c1c); border: 1px solid rgba(127, 127, 127, 0.45); font-size: 13px; color: var(--primary-text-color); }
+        .labar span { flex: 1; opacity: 0.8; }
+        .labar .lawarn { color: var(--warning-color, #fb8c00); font-weight: 600; }
+        ha-card.fs.la { flex-direction: column; }
+        ha-card.fs.la .labar, ha-card.fs.la .lat { align-self: stretch; margin: 8px; width: auto; }
+        .labar button { border: 0; border-radius: 14px; padding: 6px 12px; background: var(--primary-color, #03a9f4); color: #fff; cursor: pointer; font: inherit; }
+        .labar button[disabled] { opacity: 0.35; cursor: default; }
+        .lat { position: relative; display: block; width: 100%; box-sizing: border-box; margin-top: 8px; z-index: 6; height: 96px; font: 12px monospace; padding: 6px; border-radius: 8px; border: 1px solid rgba(127, 127, 127, 0.5); background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color); resize: none; }
+        ha-card.la g.node, ha-card.la g.stc, ha-card.la g.kid, ha-card.la rect.zf { cursor: move; }
+        ha-card.la rect.zf { stroke-opacity: 0.8; }
+        circle.lnh { fill: var(--primary-color, #03a9f4); fill-opacity: 0.9; stroke: var(--card-background-color, #1c1c1c); stroke-width: 1.5; cursor: move; }
+        circle.lnh:hover { fill-opacity: 1; r: 9; }
+        rect.zfh { cursor: nwse-resize; }
+        rect.zfh[data-h="ne"], rect.zfh[data-h="sw"] { cursor: nesw-resize; }
+        ha-card.la g.sw { pointer-events: none; }
+        ha-card.la .wrap { touch-action: none; }
+        ha-card.la g.node > [id^="c_"] { stroke-dasharray: 7 5; }
+        ha-card.la .bga, ha-card.la .bga i, ha-card.la .bgw i, ha-card.la .bgw b { animation: none !important; }
+        ha-card.compact { padding: 4px; }
+        ha-card.compact.hasfs, ha-card.compact.haszm { padding-bottom: 38px; }
+        ha-card.compact .hdr { padding: 0 4px 4px; }
+        ha-card.compact .hdr .t { font-size: 15px; }
+        ha-card.compact .hdr .dt, ha-card.compact .sec, ha-card.compact .zbtns { display: none; }
+        ha-card.compact .n { font-size: 15px; }
+        ha-card.compact g.node .p, ha-card.compact g.kid .p { transform: scale(calc(var(--ns, 1) * 1.12)); }
+        ha-card.compact .info { padding: 4px 40px 0 4px; gap: 4px; }
+        ha-card.compact .chip { font-size: 11.5px; padding: 2px 8px; }
+        ha-card.compact .sp { font-size: 12px; padding: 3px 9px 3px 6px; }
+        ha-card.eng { --vaw-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Roboto Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace; }
+        ha-card.eng svg text { font-family: var(--vaw-mono); }
+        ha-card.eng .en { font-size: 8.6px; letter-spacing: 1.3px; fill: var(--secondary-text-color, #aab6ca); }
+        ha-card.eng .ev { font-size: 11.5px; font-weight: 700; fill: var(--primary-text-color, #eef3fb); }
+        ha-card.eng .es { font-size: 8.2px; fill: var(--secondary-text-color, #8d9ab0); }
+        ha-card.eng .ea { font-size: 7.6px; fill: var(--secondary-text-color, #8d9ab0); }
+        ha-card.eng g.kid .en { font-size: 7.6px; letter-spacing: 1px; }
+        ha-card.eng g.kid .ev { font-size: 10px; }
+        ha-card.eng g.kid .es { font-size: 7.4px; }
+        ha-card.eng .sym { transition: color 0.4s; }
+        ha-card.eng .sym.alert { animation: vaw-pulse 1s ease-in-out infinite; }
+        ha-card.eng .lv { transition: opacity 0.6s; }
+        ha-card.eng .lv.chg { animation: vaw-pulse 1.6s ease-in-out infinite; }
+        ha-card.eng.calm .lv.chg { animation: none; }
+        ha-card.eng [id^="mt_"] { font-size: 8px; fill: var(--secondary-text-color, #8d9ab0); stroke: none; }
+        ha-card.eng path.ew { transition: stroke 0.4s, opacity 0.4s; }
+        ha-card.eng path.ew.on { stroke-dasharray: 5 3; animation: vaw-edash 0.9s linear infinite; }
+        ha-card.eng path.ew.on.rev { animation-direction: reverse; }
+        @keyframes vaw-edash { to { stroke-dashoffset: -16; } }
+        ha-card.eng.calm path.ew.on { animation: none; }
+        @media (prefers-reduced-motion: reduce) { ha-card.eng path.ew.on { animation: none; } }
+        ha-card.eng circle.ej { transition: fill 0.4s; }
+        ha-card.eng.la g.node .hit, ha-card.eng.la g.kid .hit { stroke: var(--primary-color, #03a9f4); stroke-dasharray: 4 3; stroke-opacity: 0.7; }
+        .tbw { container-type: inline-size; padding: 10px 0 2px; position: relative; z-index: 2; }
+        ha-card.hasfs .tbw, ha-card.haszm .tbw { padding-right: 0; }
+        ha-card.fs .tbw { align-self: stretch; padding: 10px 2.6vw 2.4vh; }
+        .tb { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 2px solid color-mix(in srgb, var(--primary-text-color, #dee7f4) 85%, transparent); overflow: hidden; font-family: var(--vaw-mono, monospace); }
+        .tb .tbx { display: contents; padding: 0; }
+        .tbc { min-width: 0; padding: clamp(5px, 1.2cqw, 22px) clamp(7px, 1.1cqw, 20px); box-shadow: 1px 0 0 color-mix(in srgb, var(--primary-text-color, #dee7f4) 50%, transparent), 0 1px 0 color-mix(in srgb, var(--primary-text-color, #dee7f4) 50%, transparent); }
+        .tbc.tt { grid-column: span 2; }
+        .tbc[data-e] { cursor: pointer; }
+        .tbl { font-size: clamp(8px, 1.05cqw, 14px); letter-spacing: 0.24em; text-transform: uppercase; color: var(--secondary-text-color, #aab6ca); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tbv { margin-top: clamp(2px, 0.5cqw, 8px); font-size: clamp(12px, 1.75cqw, 30px); font-weight: 700; color: var(--primary-text-color, #eef3fb); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+        .tbc.tt .tbv { font-size: clamp(14px, 2.15cqw, 38px); }
+        .tbv .wx { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; margin-right: 0.35em; font-weight: 400; }
+        .tbv .dot { display: inline-block; width: 0.5em; height: 0.5em; border-radius: 50%; margin-right: 0.35em; vertical-align: middle; }
+        @container (max-width: 560px) {
+          .tb { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+          .tbc.tt { grid-column: span 3; }
+          .tbl { font-size: 8.5px; }
+          .tbv { font-size: 13.5px; }
+          .tbc.tt .tbv { font-size: 16px; }
+        }
+`;
+let VAW_SHEET;
+// eingehaengte Karten (Hinweis, wenn sich zwei denselben Speicherplatz fuer Positionen teilen)
+const VAW_LIVE = new Set();
+function vawSheet() {
+  if (VAW_SHEET !== undefined) return VAW_SHEET;
+  VAW_SHEET = null;
+  try {
+    if (typeof CSSStyleSheet === 'function' && 'replaceSync' in CSSStyleSheet.prototype && typeof ShadowRoot !== 'undefined' && 'adoptedStyleSheets' in ShadowRoot.prototype) {
+      const s = new CSSStyleSheet();
+      s.replaceSync(VAW_CSS);
+      VAW_SHEET = s;
+    }
+  } catch (e) {
+    VAW_SHEET = null;
+  }
+  return VAW_SHEET;
+}
+
 class FlowCardVAW extends HTMLElement {
   constructor() {
     super();
@@ -139,16 +399,25 @@ class FlowCardVAW extends HTMLElement {
     return norm(l) || 'horizontal';
   }
 
-  _posKeyBase() {
+  // legacy = Schluessel ohne layout_id (Titel bzw. "karte"): von dort uebernimmt eine neu gesetzte
+  // layout_id die bisherigen Positionen
+  _posKeyBase(legacy) {
     const c0 = this._cfg0 || {};
     const v = this._viewList()[this._vi || 0];
-    return String(c0.layout_id || c0.title || 'karte') + '|' + (v && v.name ? v.name : '');
+    return String((legacy ? '' : c0.layout_id) || c0.title || 'karte') + '|' + (v && v.name ? v.name : '');
   }
 
   // Der Schaltplan (engineer) hat eigene Positionen, getrennt von den Kreis-Layouts
-  _posKey(orient) {
+  _posKey(orient, legacy) {
     const o = orient || this._orient();
-    return this._posKeyBase() + '|' + o + (this._layout(o) === 'engineer' ? '|eng' : '');
+    return this._posKeyBase(legacy) + '|' + o + (this._layout(o) === 'engineer' ? '|eng' : '');
+  }
+
+  // Teilt sich eine andere eingehaengte Karte denselben Speicherplatz (beide ohne Titel und layout_id)?
+  _posShared() {
+    const me = this._posKeyBase();
+    for (const o of VAW_LIVE) if (o !== this && o.isConnected && o._cfg0 && o._posKeyBase() === me) return true;
+    return false;
   }
 
   _posStore() {
@@ -224,8 +493,9 @@ class FlowCardVAW extends HTMLElement {
     const pend = Object.assign({}, this._posPend || {});
     if (!Object.keys(pend).length) return;
     this._posBusy = true;
+    // Lesen fehlgeschlagen (Verbindung kurz weg): NICHT schreiben. Sonst landet nur der eigene
+    // Teil auf dem Server und die Positionen aller anderen Karten und Geraete sind weg.
     Promise.resolve(h.callWS({ type: 'frontend/get_user_data', key: 'flow_card_vaw_positions' }))
-      .catch(() => null)
       .then((r) => {
         const srv = r && r.value && typeof r.value === 'object' ? r.value : {};
         const out = Object.assign({}, srv);
@@ -235,12 +505,13 @@ class FlowCardVAW extends HTMLElement {
         return h.callWS({ type: 'frontend/set_user_data', key: 'flow_card_vaw_positions', value: out });
       })
       .then(() => {
+        this._posFail = 0;
         const cur = this._posPend || {};
         Object.keys(pend).forEach((k) => {
           if (Object.prototype.hasOwnProperty.call(cur, k) && JSON.stringify(cur[k]) === JSON.stringify(pend[k])) delete cur[k];
         });
       })
-      .catch(() => {})
+      .catch(() => { this._posFail = Date.now(); })
       .then(() => {
         this._posBusy = false;
         if (this._posAgain) {
@@ -369,7 +640,10 @@ class FlowCardVAW extends HTMLElement {
       // eigene Positionen der aktuellen Ausrichtung, sonst die alten gemeinsamen.
       // null ist ein Loeschvermerk (zurueckgesetzt) und faellt nicht auf die alten zurueck.
       const k0 = this._posKey();
-      const sv = Object.prototype.hasOwnProperty.call(ps, k0) ? ps[k0] : engL ? null : ps[this._posKeyBase()];
+      const has = (k) => Object.prototype.hasOwnProperty.call(ps, k);
+      // layout_id neu gesetzt und dort noch nichts gespeichert: die bisherigen Positionen weiterverwenden
+      const kL = this._cfg0 && this._cfg0.layout_id ? this._posKey(undefined, true) : null;
+      const sv = has(k0) ? ps[k0] : kL && has(kL) ? ps[kL] : engL ? null : has(this._posKeyBase()) ? ps[this._posKeyBase()] : kL ? ps[this._posKeyBase(true)] : undefined;
       if (sv && typeof sv === 'object') Object.keys(sv).forEach((k) => { if (sv[k] && typeof sv[k] === 'object') this._pos[k] = vawPosEntry(sv[k]); });
     }
     this._render();
@@ -394,6 +668,7 @@ class FlowCardVAW extends HTMLElement {
   }
 
   connectedCallback() {
+    VAW_LIVE.add(this);
     this._onFsChange = () => {
       // Vollbild per Esc / Browser verlassen
       if (this._fs === 'native' && !(document.fullscreenElement || document.webkitFullscreenElement)) {
@@ -421,18 +696,24 @@ class FlowCardVAW extends HTMLElement {
     this._onVis = () => { try { this._posLoadWs(true); } catch (e) { /* ignorieren */ } };
     document.addEventListener('visibilitychange', this._onVis);
     window.addEventListener('focus', this._onVis);
+    // Zug am Zeitreise-Regler beendet (bei jedem Einhaengen neu, disconnectedCallback meldet ab)
+    this._ttDrag = false;
+    this._ttEnd = this._ttEnd || (() => { this._ttDrag = false; });
+    window.addEventListener('pointerup', this._ttEnd);
+    window.addEventListener('pointercancel', this._ttEnd);
     if (this.shadowRoot && this.shadowRoot.querySelector('ha-card')) this._applyLook();
     // Ruhemodus mit Zeitfenster: einmal pro Minute pr\u00fcfen
     this._tickN = 0;
     this._tick = setInterval(() => {
       this._tickN++;
-      if (this._stLive) this._update(); // Status z\u00e4hlt Sekunden bzw. wartet auf warn_after
+      if (this._stNext && Date.now() >= this._stNext) this._update(); // Status z\u00e4hlt Sekunden/Minuten bzw. erreicht warn_after
       else if (this._eng && this._tbOn && this._tickN % (this._c && this._c.time_seconds === true ? 1 : 15) === 0) this._update(); // Uhr im Schriftfeld
       else if (this._tickN % 60 === 0 && this._c && this._c.calm && (this._c.calm.from || this._c.calm.to)) this._update();
     }, 1000);
   }
 
   disconnectedCallback() {
+    VAW_LIVE.delete(this);
     clearInterval(this._tick);
     if (this._ro) {
       this._ro.disconnect();
@@ -450,6 +731,12 @@ class FlowCardVAW extends HTMLElement {
       window.removeEventListener('pointercancel', this._ttEnd);
     }
     try { clearTimeout(this._laFlipT); } catch (e) { /* ignorieren */ }
+    try { clearTimeout(this._ttTm); } catch (e) { /* ignorieren */ }
+    if (this._laRaf) {
+      try { cancelAnimationFrame(this._laRaf); } catch (e) { /* ignorieren */ }
+      this._laRaf = 0;
+    }
+    this._ttDrag = false;
     if (this._fs === 'native') {
       try {
         (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
@@ -546,12 +833,50 @@ class FlowCardVAW extends HTMLElement {
   }
 
   set hass(hass) {
+    const prev = this._realHass;
     this._realHass = hass;
     this._hass = this._ttOn && this._ttOver ? this._ttMake(hass) : hass;
-    this._update();
-    // noch nicht geschriebene Positionen nachholen (z. B. Verbindung war beim Ziehen kurz weg)
-    try { if (this._posPend && Object.keys(this._posPend).length) this._posPush(); } catch (e) { /* ignorieren */ }
+    // Home Assistant schickt hass bei JEDER Zustandsaenderung im ganzen System: nur neu zeichnen,
+    // wenn sich eine Entitaet geaendert hat, die die Karte auch zeigt
+    if (this._hassChanged(prev, hass)) this._update();
+    // noch nicht geschriebene Positionen nachholen (z. B. Verbindung war beim Ziehen kurz weg);
+    // nach einem Fehler hoechstens alle 30 s, sonst zwei Anfragen bei jedem hass-Update
+    try {
+      if (this._posPend && Object.keys(this._posPend).length && !(this._posFail && Date.now() - this._posFail < 30000)) this._posPush();
+    } catch (e) { /* ignorieren */ }
     try { this._posLoadWs(); } catch (e) { /* ignorieren */ }
+  }
+
+  // Hat sich seit dem letzten hass etwas geaendert, das die Karte betrifft?
+  _hassChanged(prev, h) {
+    if (!prev || !prev.states || !h || !h.states || this._ttOn) return true;
+    if (prev.locale !== h.locale || prev.language !== h.language) return true;
+    const ids = this._watchIds();
+    if (!ids) return true;
+    for (let i = 0; i < ids.length; i++) if (prev.states[ids[i]] !== h.states[ids[i]]) return true;
+    return false;
+  }
+
+  // Alle Entitaeten aus der Konfiguration (auch noch nicht vorhandene, damit ihr Erscheinen
+  // auffaellt), dazu Tag/Nacht- und Wetter-Entitaet. Wird bei jedem Neuaufbau neu ermittelt.
+  _watchIds() {
+    if (this._wIds) return this._wIds;
+    if (!this._c) return null;
+    const set = {};
+    const walk = (o) => {
+      if (typeof o === 'string') {
+        if (/^[a-z_][a-z0-9_]*\.[a-z0-9_]+$/.test(o)) set[o] = 1;
+      } else if (Array.isArray(o)) o.forEach(walk);
+      else if (o && typeof o === 'object') Object.keys(o).forEach((k) => walk(o[k]));
+    };
+    walk(this._c);
+    const c = this._c;
+    if (c.background_night && c.background_night !== 'none') set[String(c.background_night_entity || 'sun.sun')] = 1;
+    if (c.calm && c.calm.entity) set[String(c.calm.entity)] = 1;
+    const wx = this._eng ? this._engWx() : null;
+    if (wx) set[wx] = 1;
+    this._wIds = Object.keys(set);
+    return this._wIds;
   }
 
   // ---- Zeitreise: Zust\u00e4nde aller verwendeten Entit\u00e4ten zu einem fr\u00fcheren Zeitpunkt aus dem Verlauf holen ----
@@ -593,7 +918,9 @@ class FlowCardVAW extends HTMLElement {
     if (back <= 0) return 'Jetzt';
     const lang = (this._realHass && this._realHass.locale && this._realHass.locale.language) || undefined;
     const d = new Date(Date.now() - back * 60000);
-    return d.toLocaleString(lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + ' \u00b7 vor ' + this._fmtDur(back / 60);
+    // ab 100 h in Tagen: _fmtDur zeigt dort nur noch "> 99 h" (Regler reicht bis 168 h)
+    const ago = back >= 6000 ? Math.floor(back / 1440) + ' d ' + Math.floor((back % 1440) / 60) + ' h' : this._fmtDur(back / 60);
+    return d.toLocaleString(lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + ' \u00b7 vor ' + ago;
   }
 
   _ttGo(back) {
@@ -878,6 +1205,8 @@ class FlowCardVAW extends HTMLElement {
   _render() {
     this._hsHtml = null;
     this._infoHtml = null;
+    this._wIds = null;
+    this._engWxC = undefined;
     // Das gerade gezogene Element bleibt bei der Groesse der Zeichenflaeche aussen vor:
     // sonst waechst die Flaeche mit, alles skaliert neu und der Kreis zappelt unter dem Finger.
     const dragKey = this._drag ? this._drag.key : null;
@@ -1602,16 +1931,6 @@ class FlowCardVAW extends HTMLElement {
       const needX = kb ? Math.max(0, -(kb.x0 - S0.x)) : 0;
       const needY = kb ? Math.max(0, -(kb.y0 - S0.y)) : 0;
       if ((needX !== S0.x || needY !== S0.y) && !this._kRe && !this._drag) {
-        if (this._drag) {
-          const ddx = needX - S0.x;
-          const ddy = needY - S0.y;
-          this._drag.sx += ddx;
-          this._drag.sy += ddy;
-          if (this._drag.bx !== null && this._drag.bx !== undefined) {
-            this._drag.bx += ddx;
-            this._drag.by += ddy;
-          }
-        }
         this._kShift = { x: needX, y: needY };
         this._kRe = true;
         try { return this._render(); } finally { this._kRe = false; }
@@ -1659,6 +1978,7 @@ class FlowCardVAW extends HTMLElement {
         const inRow = row === rows - 1 ? stCirc.length - row * perRow : perRow;
         const rs = Math.round(R2 * szS(q));
         const id = q.i + '_' + q.j;
+        q.fm = fmOf(stCfg[q.i], szS(q)); // Schriftfaktor, damit _update ihn beim Text beibehält
         const pq = (this._pos && this._pos['st_' + id]) || null;
         // (Position wird unten f\u00fcr den Layout-Assistenten gemerkt)
         const cx = Math.max(rs + 4, Math.min(VW - rs - 4, VW / 2 + (k - row * perRow - (inRow - 1) / 2) * (2 * RM + GX) + (pq ? pq.x : 0)));
@@ -2166,7 +2486,7 @@ class FlowCardVAW extends HTMLElement {
     // Positionen gelten je Fenster-Ausrichtung: Knopf, der sie in die andere uebernimmt
     const laOth = this._orient() === 'v' ? 'quer' : 'hochkant';
     const laHtml = (c.layout_assistant === true ? `<div class="labtn${this._la ? ' on' : ''}" data-act="la" title="Layout bearbeiten"><ha-icon icon="mdi:cursor-move"></ha-icon></div>` : '')
-      + (this._la ? `${this._laTxt ? `<textarea class="lat" readonly>${esc(laYaml())}</textarea>` : ''}<div class="labar"><span>${ENG ? 'Symbole ziehen' : 'Kreise ziehen'}</span><button data-act="lagrid">Raster ${this._laGrid === false ? 'aus' : 'an'}</button><button data-act="laflip" title="Diese Anordnung auch f\u00fcr ${laOth} \u00fcbernehmen">${this._laFlip ? '\u00dcbernommen' : 'f\u00fcr ' + laOth + ' \u00fcbernehmen'}</button><button data-act="laundo"${this._laU && this._laU.length ? '' : ' disabled'} title="Letzten Schritt zur\u00fccknehmen">R\u00fcckg\u00e4ngig</button><button data-act="lareset" title="Alle Positionen dieser Ansicht und Ausrichtung verwerfen">Zur\u00fccksetzen</button><button data-act="lacopy">YAML</button><button data-act="ladone">Fertig</button></div>` : '');
+      + (this._la ? `${this._laTxt ? `<textarea class="lat" readonly>${esc(laYaml())}</textarea>` : ''}<div class="labar"><span>${ENG ? 'Symbole ziehen' : 'Kreise ziehen'}${this._posShared() ? ' · <b class="lawarn">Eine andere Karte nutzt denselben Speicherplatz: layout_id setzen</b>' : ''}</span><button data-act="lagrid">Raster ${this._laGrid === false ? 'aus' : 'an'}</button><button data-act="laflip" title="Diese Anordnung auch f\u00fcr ${laOth} \u00fcbernehmen">${this._laFlip ? '\u00dcbernommen' : 'f\u00fcr ' + laOth + ' \u00fcbernehmen'}</button><button data-act="laundo"${this._laU && this._laU.length ? '' : ' disabled'} title="Letzten Schritt zur\u00fccknehmen">R\u00fcckg\u00e4ngig</button><button data-act="lareset" title="Alle Positionen dieser Ansicht und Ausrichtung verwerfen">Zur\u00fccksetzen</button><button data-act="lacopy">YAML</button><button data-act="ladone">Fertig</button></div>` : '');
     const ttHrs = this._ttHours();
     const ttHtml = c.time_travel === true
       ? (this._ttOn
@@ -2189,247 +2509,12 @@ class FlowCardVAW extends HTMLElement {
     const arNow = VW / VH;
     if (!this._drag) this._arHold = arNow;
     const arUse = this._drag && this._arHold ? this._arHold : arNow;
+    // Stil einmal anlegen und teilen statt bei jedem Neuaufbau neu einzulesen (alte Browser: wie bisher als <style>)
+    const sheet = vawSheet();
+    if (sheet && this.shadowRoot.adoptedStyleSheets[0] !== sheet) this.shadowRoot.adoptedStyleSheets = [sheet];
     this.shadowRoot.innerHTML = `
-      <style>
-        :host { display: block; }
-        :host(:fullscreen), :host(:-webkit-full-screen) { background: var(--vaw-fs-bg, var(--card-background-color, #111)); overflow: auto; }
-        ha-card { display: block; padding: 8px; position: relative; }
-        ha-card.hasfs, ha-card.haszm { padding-bottom: 42px; }
-        ha-card.hasfs.fs, ha-card.haszm.fs { padding-bottom: 0; }
-        .wrap.zm { overflow: hidden; touch-action: pan-y; }
-        .wrap.zm.zoomed { touch-action: none; cursor: grab; }
-        .wrap.zm.zoomed.drag { cursor: grabbing; }
-        .zi { position: relative; transform-origin: 0 0; }
-        .zbtns { position: absolute; right: 46px; bottom: 5px; z-index: 3; display: flex; gap: 4px; }
-        .zbtns.nofs { right: 8px; }
-        .zb { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: rgba(127, 127, 127, 0.15); opacity: 0.6; user-select: none; }
-        .zb:hover { opacity: 1; background: rgba(127, 127, 127, 0.3); }
-        .zb ha-icon { position: static; transform: none; --mdc-icon-size: 22px; pointer-events: none; }
-        .zb.zr { display: none; }
-        .zbtns.zoomed .zb.zr { display: flex; }
-        .wrap { position: relative; container-type: inline-size; margin: 0 auto; }
-        .hdr { padding: 2px 8px 8px; line-height: 1.25; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 16px; flex-wrap: wrap; }
-        .hs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
-        .sp { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px; border-radius: 20px; font-size: 13px; color: var(--primary-text-color); background: rgba(127, 127, 127, 0.15); border: 1px solid transparent; cursor: pointer; white-space: nowrap; }
-        .sp ha-icon { position: static; transform: none; --mdc-icon-size: 20px; color: var(--sc); pointer-events: none; }
-        .sp.open, .sp.alert { background: color-mix(in srgb, var(--sc) 16%, transparent); border-color: var(--sc); }
-        .sp.alert { animation: vaw-pulse 1s ease-in-out infinite; }
-        .sp.unknown { opacity: 0.6; }
-        g.stc, g.stb { cursor: pointer; }
-        .spw { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-left: 2px; border-radius: 50%; background: rgba(127, 127, 127, 0.28); cursor: pointer; }
-        .spw:hover { background: var(--sc, rgba(127, 127, 127, 0.5)); }
-        .spw ha-icon { --mdc-icon-size: 15px; color: var(--primary-text-color); position: static; transform: none; pointer-events: none; }
-        g.stc.alert, g.stb.alert { animation: vaw-pulse 1s ease-in-out infinite; }
-        g.stc [id^="stk_"] { transition: stroke 0.4s; }
-        .hdr .t { font-size: 18px; font-weight: 600; color: var(--primary-text-color); }
-        .hdr .dt { font-size: 13px; color: var(--secondary-text-color); }
-        ha-card.fs.hasx { flex-direction: column; }
-        ha-card.fs.hasx .hdr { align-self: stretch; padding: 10px 16px 4px; }
-        ha-card.fs.hasx .wrap { width: min(100vw, calc((100vh - var(--extra)) * var(--ar))); }
-        .info { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 44px 0 8px; }
-        ha-card.fs .info { align-self: flex-start; padding: 6px 16px 10px; }
-        .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 14px; font-size: 12.5px; background: rgba(127, 127, 127, 0.15); color: var(--primary-text-color); white-space: nowrap; }
-        .chip[data-e] { cursor: pointer; }
-        .chip ha-icon { position: static; transform: none; --mdc-icon-size: 16px; pointer-events: none; color: var(--secondary-text-color); }
-        .chip .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-        ha-card.grad g.node > [id^="c_"] { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3)); }
-        ha-card.glow g.node.on > [id^="c_"] { filter: drop-shadow(0 0 6px var(--gc)); }
-        g.node.pulse > [id^="c_"] { animation: vaw-glow 2.6s ease-in-out infinite; }
-        @keyframes vaw-glow { 0%, 100% { filter: drop-shadow(0 0 2px var(--gc)); } 50% { filter: drop-shadow(0 0 11px var(--gc)); } }
-        text.lim { fill: var(--vaw-lim, #e53935) !important; }
-        .wrap { transition: opacity 0.8s; }
-        ha-card.calm .wrap { opacity: var(--calm-dim, 0.75); }
-        ha-card.calm g.node > [id^="c_"], ha-card.calm g.node.on > [id^="c_"], ha-card.calm g.node.pulse > [id^="c_"] { filter: none; animation: none; }
-        g.sw { cursor: pointer; }
-        g.sw .swb { fill: var(--card-background-color, #1c1c1c); stroke: var(--secondary-text-color); stroke-width: 2; transition: fill 0.25s, stroke 0.25s; }
-        g.sw .swi { fill: none; stroke: var(--secondary-text-color); stroke-width: 2; stroke-linecap: round; transition: stroke 0.25s; }
-        g.sw.on .swb { fill: var(--sc); stroke: var(--sc); }
-        g.sw.on .swi { stroke: var(--card-background-color, #1c1c1c); }
-        g.sw:hover .swb { stroke: var(--sc); }
-        g.sw.un { opacity: 0.35; cursor: default; }
-        ha-card.tap g.node, ha-card.tap g.kid { cursor: pointer; }
-        [id^="cg_"], [id^="kr_"] { transition: stroke-dasharray 0.8s linear, stroke 0.4s; }
-        ${OPT.ns !== 1 ? 'g.node .p { transform: scale(var(--ns)); }' : ''}
-        .fsbtn { position: absolute; right: 8px; bottom: 5px; z-index: 3; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: rgba(127, 127, 127, 0.18); color: var(--secondary-text-color); opacity: 0.7; transition: opacity 0.2s, background 0.2s; -webkit-tap-highlight-color: transparent; }
-        .fsbtn:hover { opacity: 1; background: rgba(127, 127, 127, 0.3); }
-        .fsbtn ha-icon { position: static; transform: none; --mdc-icon-size: 22px; pointer-events: none; }
-        ha-card.fs { position: fixed; inset: 0; z-index: 9999; width: 100vw; height: 100vh; border-radius: 0; padding: 0; display: flex; align-items: center; justify-content: center; overflow: auto; background: var(--card-background-color, #111); }
-        ha-card.fs .wrap { width: min(100vw, calc(100vh * var(--ar))); }
-        ha-card.fs.haszm { overflow: hidden; }
-        ha-card.fs .wrap.zm { overflow: visible; }
-        ha-card.fs .hdr, ha-card.fs .info { position: relative; z-index: 2; }
-        svg { width: 100%; height: auto; display: block; }
-        ha-icon { position: absolute; transform: translate(-50%, -50%); --mdc-icon-size: 20px; pointer-events: none; }
-        text { text-anchor: middle; fill: var(--primary-text-color); font-family: var(--paper-font-body1_-_font-family, sans-serif); }
-        .p { font-weight: 600; }
-        .s { fill: var(--secondary-text-color); }
-        .n { font-size: 13px; fill: var(--secondary-text-color); }
-        .n, .sec { paint-order: stroke; stroke: var(--card-background-color, #1c1c1c); stroke-width: 4px; stroke-linejoin: round; }
-        .sec { font-size: 11px; fill: var(--secondary-text-color); opacity: 0.85; }
-        g.node, ha-icon { transition: opacity 0.4s; }
-        [id^="hs_"] { transition: stroke-dasharray 0.8s linear, stroke-dashoffset 0.8s linear; }
-        [id^="rg_"] { transition: stroke-dasharray 0.8s linear, stroke 0.4s; }
-        @keyframes vaw-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-        .alert { animation: vaw-pulse 1s ease-in-out infinite; }
-        ha-card.bgd { isolation: isolate; }
-        .bgl { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
-        .bgl i, .bgl b { position: absolute; inset: 0; }
-        .bgl i { background-size: cover; background-position: center; background-repeat: no-repeat; }
-        .bgl.blur i { inset: -30px; }
-        .bga { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
-        .bga.drift { background: radial-gradient(55% 45% at 20% 25%, rgba(110, 130, 255, 0.22), transparent 70%), radial-gradient(50% 55% at 80% 75%, rgba(0, 220, 170, 0.18), transparent 70%), radial-gradient(45% 40% at 70% 20%, rgba(255, 120, 200, 0.14), transparent 70%); background-size: 180% 180%; animation: vaw-drift 32s ease-in-out infinite alternate; }
-        @keyframes vaw-drift { 0% { background-position: 0% 0%; } 100% { background-position: 100% 100%; } }
-        .bga.stars i { position: absolute; border-radius: 50%; background: #fff; opacity: 0.15; animation: vaw-tw 4s ease-in-out infinite; }
-        .bga.stars.dk i { background: #334155; }
-        @keyframes vaw-tw { 0%, 100% { opacity: 0.1; transform: scale(0.8); } 50% { opacity: 0.95; transform: scale(1.25); } }
-        ha-card.lc-square path[id^="l_"] { stroke-linejoin: miter; stroke-miterlimit: 10; }
-        ha-card.ls-dashed path[id^="l_"] { stroke-dasharray: 9 7; }
-        ha-card.ls-dotted path[id^="l_"] { stroke-dasharray: 0.1 7; stroke-linecap: round; }
-        ha-card.ls-flow path[id^="l_"] { stroke-dasharray: 10 8; }
-        ha-card.ls-flow path[id^="l_"].on { animation: vaw-dash 0.9s linear infinite; }
-        ha-card.ls-flow path[id^="l_"].on.rev { animation-direction: reverse; }
-        @keyframes vaw-dash { to { stroke-dashoffset: -18; } }
-        ha-card.ls-neon path[id^="l_"].on { filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 7px currentColor); }
-        ha-card.calm path[id^="l_"] { animation: none !important; filter: none !important; }
-        @media (prefers-reduced-motion: reduce) { ha-card.ls-flow path[id^="l_"].on { animation: none; } }
-        ha-card.calm .bga, ha-card.calm .bga i, ha-card.calm .bgw i, ha-card.calm .bgw b { animation-play-state: paused; }
-        .bgw { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
-        .bgw i, .bgw b { position: absolute; display: block; }
-        .bgw i.r { top: -12%; width: 1.6px; background: linear-gradient(transparent, rgba(190, 215, 255, 0.95)); animation: vaw-rain 0.9s linear infinite; }
-        .bgw.dk i.r { background: linear-gradient(transparent, rgba(60, 100, 170, 0.75)); }
-        .bgw.hail i.r { width: 3px; height: 3px !important; border-radius: 50%; background: #fff; }
-        @keyframes vaw-rain { to { top: 108%; transform: translateX(-10px); } }
-        .bgw i.s { top: -5%; border-radius: 50%; background: #fff; opacity: 0.8; animation: vaw-snow 10s linear infinite; }
-        .bgw.dk i.s { background: #8fa3b8; }
-        @keyframes vaw-snow { to { top: 105%; transform: translateX(var(--dx, 0px)); } }
-        .bgw i.c { top: var(--t); left: -80%; width: var(--w); height: 38%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.17), transparent); filter: blur(6px); animation: vaw-cloud 90s linear infinite; }
-        .bgw.dk i.c { background: radial-gradient(closest-side, rgba(70, 90, 120, 0.2), transparent); }
-        @keyframes vaw-cloud { to { left: 105%; } }
-        .bgw i.f { left: -20%; width: 140%; height: 45%; background: linear-gradient(90deg, transparent, rgba(200, 210, 225, 0.2), transparent); filter: blur(10px); animation: vaw-fog 28s ease-in-out infinite alternate; }
-        .bgw.dk i.f { background: linear-gradient(90deg, transparent, rgba(110, 125, 145, 0.25), transparent); }
-        @keyframes vaw-fog { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
-        .bgw i.sn { right: -25%; top: -45%; width: 80%; height: 130%; background: radial-gradient(closest-side, rgba(255, 205, 90, 0.32), transparent); animation: vaw-sun 9s ease-in-out infinite alternate; }
-        @keyframes vaw-sun { from { opacity: 0.55; transform: scale(0.95); } to { opacity: 1; transform: scale(1.05); } }
-        .bgw i.wd { top: var(--t); left: -140px; width: var(--w); height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent); animation: vaw-wind var(--d) linear infinite; }
-        .bgw.dk i.wd { background: linear-gradient(90deg, transparent, rgba(60, 80, 110, 0.5), transparent); }
-        @keyframes vaw-wind { to { left: 110%; } }
-        .bgw i.sr { right: -45%; top: -95%; width: 130%; aspect-ratio: 1 / 1; background: repeating-conic-gradient(rgba(255, 215, 110, 0.16) 0deg 5deg, transparent 5deg 16deg); -webkit-mask-image: radial-gradient(closest-side, #000 15%, transparent 90%); mask-image: radial-gradient(closest-side, #000 15%, transparent 90%); animation: vaw-rays 120s linear infinite; }
-        @keyframes vaw-rays { to { transform: rotate(360deg); } }
-        .bgw i.rb { left: 50%; top: 14%; width: 92%; aspect-ratio: 2 / 1; transform: translateX(-50%); border-radius: 100% 100% 0 0; background: radial-gradient(circle at 50% 100%, transparent 56%, rgba(255, 60, 60, 0.26) 58%, rgba(255, 160, 0, 0.26) 61%, rgba(255, 235, 0, 0.24) 64%, rgba(60, 200, 60, 0.24) 67%, rgba(40, 130, 255, 0.26) 70%, rgba(140, 60, 220, 0.26) 73%, transparent 75%); animation: vaw-rb 5s ease both; }
-        @keyframes vaw-rb { from { opacity: 0; } to { opacity: 1; } }
-        .bgw b.bolt { top: 4%; left: var(--l); width: 56px; height: 60%; background: #fff; clip-path: polygon(58% 0, 18% 50%, 46% 50%, 28% 100%, 84% 38%, 54% 38%, 74% 0); opacity: 0; filter: drop-shadow(0 0 10px #cfe3ff); animation: vaw-bolt 8s infinite; }
-        @keyframes vaw-bolt { 0%, 91.5%, 100% { opacity: 0; } 92% { opacity: 0.95; } 93.2% { opacity: 0; } 94% { opacity: 0.75; } 96% { opacity: 0; } }
-        .bgw b.fl { inset: 0; background: #fff; opacity: 0; animation: vaw-fl 8s infinite; }
-        @keyframes vaw-fl { 0%, 91%, 100% { opacity: 0; } 92% { opacity: 0.5; } 93% { opacity: 0.05; } 94% { opacity: 0.38; } 97% { opacity: 0; } }
-        @media (prefers-reduced-motion: reduce) { .bgw i, .bgw b { animation: none; } }
-        @media (prefers-reduced-motion: reduce) { .bga, .bga i { animation: none; } }
-        ha-card.cs-flat g.node > [id^="c_"], ha-card.cs-flat.glow g.node.on > [id^="c_"] { filter: none; }
-        ha-card.cs-flat g.node.pulse > [id^="c_"] { animation: none; }
-        ha-card.cs-flat svg [fill^="url"] { display: none; }
-        ha-card.cs-glass svg > [fill^="var("]:not([id]) { fill: color-mix(in srgb, var(--card-background-color, #1c1c1c) 38%, transparent); }
-        ha-card.cs-glass g.node > [id^="c_"], ha-card.cs-glass [id^="kc_"] { fill: color-mix(in srgb, var(--card-background-color, #1c1c1c) 38%, transparent); stroke-width: 2.5; }
-        ha-card.cs-glass g.node > [id^="c_"] { filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.28)); }
-        ha-card.cs-neon g.node > [id^="c_"] { stroke-width: 2.5; filter: none; }
-        ha-card.cs-neon g.node.on > [id^="c_"] { filter: drop-shadow(0 0 4px var(--gc)) drop-shadow(0 0 11px var(--gc)); }
-        ha-card.cs-neon svg [fill^="url"] { display: none; }
-        .tabs { display: flex; gap: 6px; padding: 2px 4px 8px; overflow-x: auto; scrollbar-width: none; position: relative; z-index: 2; }
-        .tabs::-webkit-scrollbar { display: none; }
-        .tab { display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 16px; padding: 5px 13px; font: inherit; font-size: 13px; color: var(--primary-text-color); background: rgba(127, 127, 127, 0.18); cursor: pointer; white-space: nowrap; --mdc-icon-size: 16px; }
-        .tab.on { background: var(--primary-color, #03a9f4); color: #fff; }
-        .tab ha-icon { --mdc-icon-size: 16px; }
-        ha-card.hastt { padding-bottom: 42px; }
-        ha-card.hastt.fs { padding-bottom: 0; }
-        ha-card.tton { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: -2px; }
-        ha-card.hasla .ttbtn { right: 44px; }
-        ha-card.hasla .hdr, ha-card.hastb .hdr { padding-right: 44px; }
-        ha-card.hasla.hastb .hdr { padding-right: 80px; }
-        .ttbtn { position: absolute; right: 8px; top: 8px; z-index: 6; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(127, 127, 127, 0.22); color: var(--primary-text-color); cursor: pointer; --mdc-icon-size: 18px; }
-        .ttbar { position: absolute; left: 8px; right: 92px; bottom: 6px; z-index: 6; display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 16px; background: var(--card-background-color, #1c1c1c); border: 1px solid rgba(127, 127, 127, 0.45); font-size: 12px; color: var(--primary-text-color); }
-        .ttbar .tts { flex: 1; min-width: 60px; accent-color: var(--primary-color, #03a9f4); }
-        .ttbar .ttl { white-space: nowrap; opacity: 0.85; flex: none; width: 160px; text-align: right; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-        ha-card.compact .ttbar .ttl { width: 104px; font-size: 11px; }
-        .ttbar button { border: 0; border-radius: 12px; padding: 4px 10px; background: var(--primary-color, #03a9f4); color: #fff; cursor: pointer; font: inherit; }
-        .ttx { cursor: pointer; display: flex; --mdc-icon-size: 18px; }
-        .tab ha-icon, .labtn ha-icon, .ttbtn ha-icon, .ttx ha-icon { position: static; transform: none; pointer-events: none; }
-        .zf { transition: opacity 0.3s; }
-        .ll { font-size: 10px; font-weight: 600; fill: var(--primary-text-color); paint-order: stroke; stroke: var(--card-background-color, #1c1c1c); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
-        .ci { position: absolute; transform: translate(-50%, -50%); width: var(--mdc-icon-size, 20px); height: var(--mdc-icon-size, 20px); object-fit: contain; pointer-events: none; display: block; transition: opacity 0.4s; }
-        .ci.inl { position: static; transform: none; display: inline-block; flex: none; width: 18px; height: 18px; }
-        .ci.tint { background: currentColor; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
-        .labtn { position: absolute; top: 8px; right: 8px; z-index: 6; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(127, 127, 127, 0.22); color: var(--primary-text-color); cursor: pointer; --mdc-icon-size: 18px; }
-        .labtn.on { background: var(--primary-color, #03a9f4); color: #fff; }
-        .labar { position: relative; z-index: 6; margin-top: 8px; box-sizing: border-box; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 10px; border-radius: 12px; background: var(--card-background-color, #1c1c1c); border: 1px solid rgba(127, 127, 127, 0.45); font-size: 13px; color: var(--primary-text-color); }
-        .labar span { flex: 1; opacity: 0.8; }
-        ha-card.fs.la { flex-direction: column; }
-        ha-card.fs.la .labar, ha-card.fs.la .lat { align-self: stretch; margin: 8px; width: auto; }
-        .labar button { border: 0; border-radius: 14px; padding: 6px 12px; background: var(--primary-color, #03a9f4); color: #fff; cursor: pointer; font: inherit; }
-        .labar button[disabled] { opacity: 0.35; cursor: default; }
-        .lat { position: relative; display: block; width: 100%; box-sizing: border-box; margin-top: 8px; z-index: 6; height: 96px; font: 12px monospace; padding: 6px; border-radius: 8px; border: 1px solid rgba(127, 127, 127, 0.5); background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color); resize: none; }
-        ha-card.la g.node, ha-card.la g.stc, ha-card.la g.kid, ha-card.la rect.zf { cursor: move; }
-        ha-card.la rect.zf { stroke-opacity: 0.8; }
-        circle.lnh { fill: var(--primary-color, #03a9f4); fill-opacity: 0.9; stroke: var(--card-background-color, #1c1c1c); stroke-width: 1.5; cursor: move; }
-        circle.lnh:hover { fill-opacity: 1; r: 9; }
-        rect.zfh { cursor: nwse-resize; }
-        rect.zfh[data-h="ne"], rect.zfh[data-h="sw"] { cursor: nesw-resize; }
-        ha-card.la g.sw { pointer-events: none; }
-        ha-card.la .wrap { touch-action: none; }
-        ha-card.la g.node > [id^="c_"] { stroke-dasharray: 7 5; }
-        ha-card.la .bga, ha-card.la .bga i, ha-card.la .bgw i, ha-card.la .bgw b { animation: none !important; }
-        ha-card.compact { padding: 4px; }
-        ha-card.compact.hasfs, ha-card.compact.haszm { padding-bottom: 38px; }
-        ha-card.compact .hdr { padding: 0 4px 4px; }
-        ha-card.compact .hdr .t { font-size: 15px; }
-        ha-card.compact .hdr .dt, ha-card.compact .sec, ha-card.compact .zbtns { display: none; }
-        ha-card.compact .n { font-size: 15px; }
-        ha-card.compact g.node .p, ha-card.compact g.kid .p { transform: scale(calc(var(--ns, 1) * 1.12)); }
-        ha-card.compact .info { padding: 4px 40px 0 4px; gap: 4px; }
-        ha-card.compact .chip { font-size: 11.5px; padding: 2px 8px; }
-        ha-card.compact .sp { font-size: 12px; padding: 3px 9px 3px 6px; }
-        ha-card.eng { --vaw-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Roboto Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace; }
-        ha-card.eng svg text { font-family: var(--vaw-mono); }
-        ha-card.eng .en { font-size: 8.6px; letter-spacing: 1.3px; fill: var(--secondary-text-color, #aab6ca); }
-        ha-card.eng .ev { font-size: 11.5px; font-weight: 700; fill: var(--primary-text-color, #eef3fb); }
-        ha-card.eng .es { font-size: 8.2px; fill: var(--secondary-text-color, #8d9ab0); }
-        ha-card.eng .ea { font-size: 7.6px; fill: var(--secondary-text-color, #8d9ab0); }
-        ha-card.eng g.kid .en { font-size: 7.6px; letter-spacing: 1px; }
-        ha-card.eng g.kid .ev { font-size: 10px; }
-        ha-card.eng g.kid .es { font-size: 7.4px; }
-        ha-card.eng .sym { transition: color 0.4s; }
-        ha-card.eng .sym.alert { animation: vaw-pulse 1s ease-in-out infinite; }
-        ha-card.eng .lv { transition: opacity 0.6s; }
-        ha-card.eng .lv.chg { animation: vaw-pulse 1.6s ease-in-out infinite; }
-        ha-card.eng.calm .lv.chg { animation: none; }
-        ha-card.eng [id^="mt_"] { font-size: 8px; fill: var(--secondary-text-color, #8d9ab0); stroke: none; }
-        ha-card.eng path.ew { transition: stroke 0.4s, opacity 0.4s; }
-        ha-card.eng path.ew.on { stroke-dasharray: 5 3; animation: vaw-edash 0.9s linear infinite; }
-        ha-card.eng path.ew.on.rev { animation-direction: reverse; }
-        @keyframes vaw-edash { to { stroke-dashoffset: -16; } }
-        ha-card.eng.calm path.ew.on { animation: none; }
-        @media (prefers-reduced-motion: reduce) { ha-card.eng path.ew.on { animation: none; } }
-        ha-card.eng circle.ej { transition: fill 0.4s; }
-        ha-card.eng.la g.node .hit, ha-card.eng.la g.kid .hit { stroke: var(--primary-color, #03a9f4); stroke-dasharray: 4 3; stroke-opacity: 0.7; }
-        .tbw { container-type: inline-size; padding: 10px 0 2px; position: relative; z-index: 2; }
-        ha-card.hasfs .tbw, ha-card.haszm .tbw { padding-right: 0; }
-        ha-card.fs .tbw { align-self: stretch; padding: 10px 2.6vw 2.4vh; }
-        .tb { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 2px solid color-mix(in srgb, var(--primary-text-color, #dee7f4) 85%, transparent); overflow: hidden; font-family: var(--vaw-mono, monospace); }
-        .tb .tbx { display: contents; padding: 0; }
-        .tbc { min-width: 0; padding: clamp(5px, 1.2cqw, 22px) clamp(7px, 1.1cqw, 20px); box-shadow: 1px 0 0 color-mix(in srgb, var(--primary-text-color, #dee7f4) 50%, transparent), 0 1px 0 color-mix(in srgb, var(--primary-text-color, #dee7f4) 50%, transparent); }
-        .tbc.tt { grid-column: span 2; }
-        .tbc[data-e] { cursor: pointer; }
-        .tbl { font-size: clamp(8px, 1.05cqw, 14px); letter-spacing: 0.24em; text-transform: uppercase; color: var(--secondary-text-color, #aab6ca); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .tbv { margin-top: clamp(2px, 0.5cqw, 8px); font-size: clamp(12px, 1.75cqw, 30px); font-weight: 700; color: var(--primary-text-color, #eef3fb); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-        .tbc.tt .tbv { font-size: clamp(14px, 2.15cqw, 38px); }
-        .tbv .wx { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; margin-right: 0.35em; font-weight: 400; }
-        .tbv .dot { display: inline-block; width: 0.5em; height: 0.5em; border-radius: 50%; margin-right: 0.35em; vertical-align: middle; }
-        @container (max-width: 560px) {
-          .tb { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-          .tbc.tt { grid-column: span 3; }
-          .tbl { font-size: 8.5px; }
-          .tbv { font-size: 13.5px; }
-          .tbc.tt .tbv { font-size: 16px; }
-        }
-      </style>
-      <ha-card class="${c.fullscreen_button === false ? '' : 'hasfs'}${OPT.zoom ? ' haszm' : ''}${hdr || infoOn ? ' hasx' : ''}${this._la ? ' la' : ''}${c.layout_assistant === true ? ' hasla' : ''}${c.time_travel === true ? ' hastb' : ''}${c.time_travel === true && this._ttOn ? ' hastt' : ''}${this._ttOn ? ' tton' : ''}${OPT.grad && !ENG ? ' grad' : ''}${OPT.glow && !ENG ? ' glow' : ''}${OPT.tap ? ' tap' : ''}${ENG ? ' eng' : ''}" style="--ar:${arUse.toFixed(4)};--extra:${extraH}px;--ns:${OPT.ns};--vaw-lim:${this._lim.color};--calm-dim:${c.calm && c.calm.dim !== undefined && !isNaN(Number(c.calm.dim)) ? Math.max(0.2, Math.min(1, Number(c.calm.dim))) : 0.75}">
+      ${sheet ? '' : '<style>' + VAW_CSS + '</style>'}
+      <ha-card class="${c.fullscreen_button === false ? '' : 'hasfs'}${OPT.zoom ? ' haszm' : ''}${hdr || infoOn ? ' hasx' : ''}${this._la ? ' la' : ''}${c.layout_assistant === true ? ' hasla' : ''}${c.time_travel === true ? ' hastb' : ''}${c.time_travel === true && this._ttOn ? ' hastt' : ''}${this._ttOn ? ' tton' : ''}${OPT.grad && !ENG ? ' grad' : ''}${OPT.glow && !ENG ? ' glow' : ''}${OPT.tap ? ' tap' : ''}${ENG ? ' eng' : ''}${OPT.ns !== 1 ? ' nsc' : ''}" style="--ar:${arUse.toFixed(4)};--extra:${extraH}px;--ns:${OPT.ns};--vaw-lim:${this._lim.color};--calm-dim:${c.calm && c.calm.dim !== undefined && !isNaN(Number(c.calm.dim)) ? Math.max(0.2, Math.min(1, Number(c.calm.dim))) : 0.75}">
         ${hdr}
         ${tabsHtml}
         <div class="wrap${OPT.zoom ? ' zm' : ''}">
@@ -2657,10 +2742,8 @@ class FlowCardVAW extends HTMLElement {
         const t = e.target;
         if (t && t.classList && t.classList.contains('tts')) this._ttDrag = true;
       }, true);
-      const ttEnd = () => { this._ttDrag = false; };
-      window.addEventListener('pointerup', ttEnd);
-      window.addEventListener('pointercancel', ttEnd);
-      this._ttEnd = ttEnd;
+      // Ende des Zugs am Zeitreise-Regler: wird in connectedCallback am Fenster angemeldet
+      // (hier nur einmal je Karte ausgefuehrt - nach dem Wechsel der Dashboard-Ansicht fehlte er sonst)
       sr0.addEventListener('input', (e) => {
         const t = e.target;
         if (!t || !t.classList || !t.classList.contains('tts')) return;
@@ -3159,10 +3242,13 @@ class FlowCardVAW extends HTMLElement {
     if (w === false) return null;
     if (typeof w === 'string' && w) return w;
     if (typeof c.background_weather === 'string' && c.background_weather) return c.background_weather;
+    // Suche ueber alle Entitaeten nur einmal je Neuaufbau, nicht bei jedem Update
+    if (this._engWxC !== undefined) return this._engWxC;
     const h = this._realHass || this._hass;
     if (!h || !h.states) return null;
     const ks = Object.keys(h.states).filter((k) => k.indexOf('weather.') === 0).sort();
-    return ks.indexOf('weather.forecast_home') >= 0 ? 'weather.forecast_home' : ks.indexOf('weather.home') >= 0 ? 'weather.home' : ks[0] || null;
+    this._engWxC = ks.indexOf('weather.forecast_home') >= 0 ? 'weather.forecast_home' : ks.indexOf('weather.home') >= 0 ? 'weather.home' : ks[0] || null;
+    return this._engWxC;
   }
 
   // Felder der zweiten Schriftfeld-Zeile: Wetter, dann die Werte der Infozeile
@@ -3606,8 +3692,11 @@ class FlowCardVAW extends HTMLElement {
 
   // Entit\u00e4t schalten: Schalter/Licht/... umschalten, Tor \u00f6ffnen/schlie\u00dfen, Schloss auf-/zusperren, Taste dr\u00fccken
   _swCall(entity, confirm, name) {
-    if (!entity || !this._hass) return;
-    const st = this._hass.states[entity];
+    // immer mit dem echten Zustand schalten, auch während der Zeitreise (sonst fragt die
+    // Rückfrage nach dem historischen Zustand und Schlösser bekommen den falschen Befehl)
+    const H = this._realHass || this._hass;
+    if (!entity || !H) return;
+    const st = H.states[entity];
     if (!st || st.state === 'unavailable') return;
     const dom = entity.split('.')[0];
     const v = String(st.state);
@@ -3618,7 +3707,7 @@ class FlowCardVAW extends HTMLElement {
     else if (dom === 'scene' || dom === 'script') svc = [dom, 'turn_on'];
     else if (dom === 'cover') svc = ['cover', 'toggle'];
     else if (dom === 'lock') svc = ['lock', v === 'locked' ? 'unlock' : 'lock'];
-    this._hass.callService(svc[0], svc[1], { entity_id: entity });
+    H.callService(svc[0], svc[1], { entity_id: entity });
   }
 
   // Schalter-Entit\u00e4t eines Status-Eintrags (switch: true = der Sensor selbst, oder eine andere Entit\u00e4t)
@@ -3654,6 +3743,11 @@ class FlowCardVAW extends HTMLElement {
     if (dc === 'occupancy' || dc === 'presence') return 'presence';
     if (dc === 'temperature') return 'temperature';
     if (dc === 'humidity') return 'humidity';
+    // ohne kind und ohne passende device_class: Domain bzw. Zahlenwert entscheiden. Vorher zeigte
+    // z. B. switch.* "offen/zu" mit Tür-Symbol und ein Leistungssensor dauerhaft "offen".
+    if (e.startsWith('light.')) return 'light';
+    if (/^(switch|input_boolean|fan)\./.test(e)) return 'switch';
+    if (/^(sensor|number|input_number)\./.test(e) && st && st.attributes && (st.attributes.unit_of_measurement !== undefined || (String(st.state).trim() !== '' && !isNaN(Number(st.state))))) return 'sensor';
     return 'door';
   }
 
@@ -3788,14 +3882,15 @@ class FlowCardVAW extends HTMLElement {
     let ent = j >= 0 ? o.ents[j] : o.ents[Math.max(0, ev.ents.findIndex((x) => x.open))];
     if (!ent) ent = o.ents[0];
     if (o.toggle === true) {
-      const st = this._hass && this._hass.states[ent.entity];
+      const H = this._realHass || this._hass; // echter Zustand, auch während der Zeitreise
+      const st = H && H.states[ent.entity];
       if (!st || st.state === 'unavailable') return;
       const dom = ent.entity.split('.')[0];
       const nm = o.name || ent.name || ent.entity;
       const q = dom === 'lock' ? (st.state === 'locked' ? 'aufsperren?' : 'zusperren?') : dom === 'cover' ? (st.state === 'closed' ? '\u00f6ffnen?' : 'schlie\u00dfen?') : 'umschalten?';
       if (o.confirm === true && !window.confirm(nm + ' ' + q)) return;
       const svc = dom === 'cover' ? ['cover', 'toggle'] : dom === 'lock' ? ['lock', st.state === 'locked' ? 'unlock' : 'lock'] : ['homeassistant', 'toggle'];
-      this._hass.callService(svc[0], svc[1], { entity_id: ent.entity });
+      H.callService(svc[0], svc[1], { entity_id: ent.entity });
     } else if (this._o && this._o.tap) {
       this._moreInfo(ent.entity);
     }
@@ -4047,7 +4142,12 @@ class FlowCardVAW extends HTMLElement {
     if (hd) hd.textContent = this._clock(this._c.date, 'date');
     const ht = sr.querySelector('.ht');
     if (ht) ht.textContent = this._clock(this._c.time, 'time');
-    const texts = (n) => sr.querySelectorAll('g.node')[this._nodes.indexOf(n)].querySelectorAll('text');
+    // Kreise einmal je Update suchen (vorher einmal pro Kreis: quadratischer Aufwand)
+    const gNodes = sr.querySelectorAll('g.node');
+    const texts = (n) => {
+      const g = gNodes[this._nodes.indexOf(n)];
+      return g ? g.querySelectorAll('text') : [];
+    };
     const by = {};
     const OPT = this._o || {};
     // Ruhemodus
@@ -4057,8 +4157,21 @@ class FlowCardVAW extends HTMLElement {
     if (cardEl) cardEl.classList.toggle('calm', calm);
     // Status (Garagentor, Fenster, T\u00fcren): Kopfzeile, Kreise unten, Abzeichen
     const stEv = (this._st || []).map((o) => this._stEval(o));
-    // sek\u00fcndlich neu zeichnen, solange eine Sekundenanzeige l\u00e4uft oder warn_after noch aussteht
-    this._stLive = stEv.some((e, i) => e.ents.some((x) => x.open && x.secs !== undefined && (x.secs < 60 || (this._st[i].warn_after !== undefined && !x.alert))));
+    // N\u00e4chste n\u00f6tige Auffrischung: sek\u00fcndlich unter 1 min (Sekundenanzeige), sonst alle 30 s
+    // (Minutenanzeige "offen seit"), und genau dann, wenn warn_after erreicht wird. Fr\u00fcher lief
+    // w\u00e4hrend warn_after jede Sekunde ein komplettes Update (bei 10 min Wartezeit 600-mal).
+    {
+      const now = Date.now();
+      let nx = 0;
+      stEv.forEach((e, i) => e.ents.forEach((x) => {
+        if (!x.open || x.secs === undefined) return;
+        let t = now + (x.secs < 60 ? 1000 : 30000);
+        const wa = Number(this._st[i].warn_after);
+        if (this._st[i].warn_after !== undefined && !isNaN(wa) && !x.alert) t = Math.min(t, now + Math.max(250, (wa - x.secs) * 1000));
+        nx = nx ? Math.min(nx, t) : t;
+      }));
+      this._stNext = nx;
+    }
     const hs = sr.querySelector('.hs');
     if (hs) {
       const html = (this._st || [])
@@ -4087,7 +4200,8 @@ class FlowCardVAW extends HTMLElement {
       k.setAttribute('stroke-opacity', x.cls === 'closed' && x.dim !== false ? '0.6' : '1');
       t.textContent = x.short || x.label;
       const tl = String(x.short || x.label).length;
-      t.style.fontSize = (tl > 8 ? 7.5 : tl > 6 ? 8.5 : x.short ? 10 : 9) + 'px';
+      // font_size / Durchmesser des Status-Kreises mitnehmen (wurde hier vorher überschrieben)
+      t.style.fontSize = ((tl > 8 ? 7.5 : tl > 6 ? 8.5 : x.short ? 10 : 9) * (q.fm || 1)).toFixed(2) + 'px';
       t.style.fill = x.col;
       let nm = String(x.name);
       if (o.ents.length === 1 && o.name) nm = String(o.name);
@@ -4296,7 +4410,7 @@ class FlowCardVAW extends HTMLElement {
         const o = n._out || 0;
         const i = n._in || 0;
         n._dc = o > i ? fromHome || null : i > 0 ? toHome || null : null;
-        if (n.four && toHome) t[0].style.fill = toHome;
+        if (n.four && toHome && t[0]) t[0].style.fill = toHome;
       }
       // Rand: Netzfarbe / Preisfarbe / Grenzwert-Warnfarbe
       const fNum = n.cfg.frequency ? this._freqNum(n.cfg.frequency) : null;
@@ -4528,7 +4642,7 @@ class FlowCardVAW extends HTMLElement {
           if (f === null || f === undefined || Math.abs(f) < 1) lt.setAttribute('visibility', 'hidden');
           else {
             lt.setAttribute('visibility', 'visible');
-            const tx = this._kw(Math.abs(f), true);
+            const tx = this._fmtP(Math.abs(f)); // unter 1 kW in W (vorher "0.05 kW")
             if (lt.textContent !== tx) lt.textContent = tx;
           }
         }
@@ -4617,7 +4731,8 @@ class FlowCardVAW extends HTMLElement {
       const chips = [];
       if (I.autarky && !this._tbOn) chips.push({ ic: 'mdi:home-lightning-bolt', t: 'Autarkie ' + (H > 0 ? pct(100 * (1 - Gi / H)) : '\u2013') });
       if (I.self_consumption) {
-        const v0 = S > 1 ? pct(100 * (1 - Go / S)) : '\u2013';
+        // nur der Solar-Anteil der Einspeisung z\u00e4hlt (speist die Batterie ins Netz, sank der Wert sonst f\u00e4lschlich)
+        const v0 = S > 1 ? pct(100 * (1 - s2g / S)) : '\u2013';
         chips.push({ ic: 'mdi:solar-power', l: 'Eigenverbrauch', v: v0, t: 'Eigenverbrauch ' + v0 });
       }
       if (I.battery_time) {
@@ -4628,10 +4743,19 @@ class FlowCardVAW extends HTMLElement {
           cap = cst ? parseFloat(cst.state) / (cst.attributes.unit_of_measurement === 'Wh' ? 1000 : 1) : NaN;
         }
         cap = Number(cap);
+        // Entlade- und Ladegrenze (Zahl in % oder Entit\u00e4t, z. B. number.hub_2000_min_soc / number.hub_2000_soc_set):
+        // der Speicher h\u00e4lt dort an, die Restzeit bis 0 % bzw. 100 % w\u00e4re zu lang
+        const lim = (v, d) => {
+          if (v === undefined || v === null || v === '') return d;
+          const x = isNaN(Number(v)) ? this._num(v, 'x') : Number(v);
+          return x === null || isNaN(x) ? d : Math.max(0, Math.min(100, x));
+        };
+        const sMin = lim(bcfg.min_soc, 0);
+        const sMax = Math.max(sMin, lim(bcfg.max_soc, 100));
         let t = 'Akku \u2013';
         if (socAll !== null && cap > 0) {
-          if (Bo > 20) t = 'Akku reicht noch ' + this._fmtDur(((socAll / 100) * cap * 1000) / Bo);
-          else if (Bi > 20) t = 'Akku voll in ' + this._fmtDur((((100 - socAll) / 100) * cap * 1000) / Bi);
+          if (Bo > 20) t = socAll <= sMin ? 'Akku an der Entladegrenze' : 'Akku reicht noch ' + this._fmtDur((((socAll - sMin) / 100) * cap * 1000) / Bo);
+          else if (Bi > 20) t = socAll >= sMax ? 'Akku an der Ladegrenze' : 'Akku voll in ' + this._fmtDur((((sMax - socAll) / 100) * cap * 1000) / Bi);
           else t = 'Akku ' + Math.round(socAll) + ' % (Standby)';
         } else if (!(cap > 0)) {
           t = 'Akku: Kapazit\u00e4t fehlt';
@@ -5095,6 +5219,7 @@ const VAW_SCHEMA = [
   ]),
   vX('', 'Layout-Assistent und Zeitreise', [
     vB('layout_assistant', 'Layout-Assistent (Kreise per Ziehen verschieben, Knopf oben rechts)'),
+    vT('layout_id', 'Layout-ID (Speicherplatz der Positionen)', 'Nur nötig bei mehreren Karten ohne Titel: jede bekommt einen eigenen Namen. Bisherige Positionen werden beim ersten Setzen übernommen.'),
     vB('time_travel', 'Zeitreise-Regler (Uhr-Knopf oben rechts)'),
     vN('time_travel_hours', 'Zeitreise: wie viele Stunden zur\u00fcck (1 \u2013 168, Standard 24)', undefined, { min: 1, max: 168, step: 1 }),
   ]),
@@ -5139,6 +5264,7 @@ const VAW_SCHEMA = [
     vB('soc_icon', 'Icon passt sich dem Ladestand an'),
     vB('soc_ring', 'Ring mit dem Ladestand um die Batterie'),
     vE('capacity', 'Kapazit\u00e4t (kWh)', 'Sensor, oder Zahl direkt in der YAML (z. B. 10)'),
+    vG(vE('min_soc', 'Entladegrenze (%) f\u00fcr die Restlaufzeit', 'Entit\u00e4t (z. B. number.hub_2000_min_soc) oder Zahl in der YAML, Standard 0'), vE('max_soc', 'Ladegrenze (%) f\u00fcr \u201evoll in\u201c', 'Entit\u00e4t (z. B. number.hub_2000_soc_set) oder Zahl in der YAML, Standard 100')),
     ...vMeasure(),
     ...vLook(),
     vG(vT('charge_color', 'Farbe beim Laden'), vT('discharge_color', 'Farbe beim Entladen')),
@@ -5518,7 +5644,7 @@ class FlowCardVAWEditor extends HTMLElement {
     if (this._form) return;
     const note = document.createElement('div');
     note.style.cssText = 'font-size:12px;opacity:.7;margin:0 0 12px';
-    note.textContent = 'Flow Card Version 1.3.2 \u00b7 Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.';
+    note.textContent = 'Flow Card Version 1.3.3 \u00b7 Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.';
     const form = document.createElement('ha-form');
     form.schema = VAW_SCHEMA;
     form.hass = this._hass;
@@ -5537,13 +5663,13 @@ class FlowCardVAWEditor extends HTMLElement {
 }
 customElements.define('flow-card-vaw-editor', FlowCardVAWEditor);
 
-console.info('%c FLOW-CARD-VAW %c Version 1.3.2 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
+console.info('%c FLOW-CARD-VAW %c Version 1.3.3 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
 customElements.define('flow-card-vaw', FlowCardVAW);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: 'flow-card-vaw',
   name: 'Flow Card (W / A / V)',
-  description: 'Energiefluss mit Leistung, Strom und Spannung (Version 1.3.2)',
+  description: 'Energiefluss mit Leistung, Strom und Spannung (Version 1.3.3)',
   preview: true,
   documentationURL: 'https://github.com/xFirefliesx/flow-card-vaw',
 });
