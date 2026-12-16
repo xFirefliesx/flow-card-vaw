@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.4
+
+Status circles
+
+- `size` has no fixed maximum any more (was 1.6): the circles can be as large as the card is wide. The slider in the visual editor goes up to 6, YAML accepts more
+- Icon and text inside a status circle never overlap and always stay inside the shape (circle, square, hexagon): when space runs short, the icon shrinks first, then the text. Before, the text sat at a fixed height and ran into the icon with larger sizes or `font_size`
+- Without `font_size`, the text grows with the circle from size 1.6 on; `font_size` goes up to 10 (slider up to 6)
+- The name below a status circle no longer touches the circle with a large font, and longer names fit under larger circles before they are shortened
+
 ## 1.3.3
 
 Fixes

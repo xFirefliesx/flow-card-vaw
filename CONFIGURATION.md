@@ -205,6 +205,15 @@ Status von Garagentor, Fenstern, Türen, Schlössern (cover, binary_sensor, lock
       - entity: binary_sensor.fenster_bad
         open_color: "#ff00ff"
   moving_color = Farbe während "öffnet"/"schließt" (leer = wie offen), unknown_color = nicht verfügbar (Standard grau).
+  Größe der Kreise unten: size (Standard 1). Ohne feste Obergrenze, nur durch die Kartenbreite begrenzt
+  (im visuellen Editor Schieber bis 6), z. B.
+    - name: Garagentor
+      entity: cover.garagentor
+      show: [circles]
+      size: 3                            # dreifacher Durchmesser
+      font_size: 2                       # optional; ohne font_size wächst die Schrift ab size 1.6 mit
+  Symbol und Text im Kreis überschneiden sich nie: wird es eng, schrumpft zuerst das Symbol, dann die Schrift,
+  bis der Text in den Kreis (bzw. das Viereck oder Sechseck) passt.
 
 Ruhemodus (z. B. nachts oder für ein Wandtablet):
   calm:
@@ -447,6 +456,7 @@ Größe und Schrift pro Kreis:
   solar: {size: 1.3, font_size: 1.2}   # size = Durchmesser (0.5 bis 1.6), font_size = Schriftgröße (0.5 bis 2.5)
   font_follow_size: true               # Schrift wächst mit der Kreisgröße (font_size überschreibt das pro Kreis)
   # size und font_size gibt es bei grid, solar, battery, home, zones, devices, children, phases und status
+  # (Status-Kreise: size ohne Obergrenze, font_size bis 10, siehe Status)
 
 Sammelkreis Rest:
   rest: true             # Hausverbrauch minus alle Zonen und Geräte (nie negativ)
