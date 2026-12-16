@@ -280,6 +280,7 @@ Kopfzeile links oben (alles optional):
   title: Energie Zuhause      # frei änderbarer Titel
   date: sensor.date           # Sensor mit dem Datum (z. B. sensor.date, ISO-Format) -> "Do., 19.11.2026"
   time: sensor.time           # Sensor mit der Uhrzeit (z. B. sensor.time oder ein Zeitstempel) -> "10:37"
+  datetime_size: 1.5          # Größe von Datum und Uhrzeit in der Kopfzeile (1 = normal, 0.5 bis 6)
   time_seconds: false         # true = Uhrzeit mit Sekunden
 
 Karten-Optionen (ganz oben in der YAML):

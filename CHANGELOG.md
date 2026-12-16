@@ -9,6 +9,10 @@ Status circles
 - Without `font_size`, the text grows with the circle from size 1.6 on; `font_size` goes up to 10 (slider up to 6)
 - The name below a status circle no longer touches the circle with a large font, and longer names fit under larger circles before they are shortened
 
+Header
+
+- New: `datetime_size` sets the size of date and time in the header (factor, 1 = normal, 0.5 to 6; slider in the visual editor up to 4)
+
 ## 1.3.3
 
 Fixes

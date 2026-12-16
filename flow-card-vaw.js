@@ -2458,10 +2458,13 @@ class FlowCardVAW extends HTMLElement {
     const engC = ENG && c.engineer && typeof c.engineer === 'object' ? c.engineer : {};
     const TB = ENG && engC.title_block === true;
     this._tbOn = TB;
+    // Groesse von Datum und Uhrzeit in der Kopfzeile (datetime_size, Faktor, 1 = 13 px)
+    const dtZ = Number(c.datetime_size);
+    const dtSt = c.datetime_size !== undefined && c.datetime_size !== '' && !isNaN(dtZ) && dtZ > 0 && dtZ !== 1 ? ` style="font-size:${(13 * Math.max(0.5, Math.min(6, dtZ))).toFixed(1)}px"` : '';
     const hdr = TB
       ? (stHdr ? '<div class="hdr"><div class="hs"></div></div>' : '')
       : c.title || c.date || c.time || stHdr
-      ? `<div class="hdr">${c.title || c.date || c.time ? `<div class="hl">${c.title ? `<div class="t">${esc(c.title)}</div>` : ''}${c.date || c.time ? '<div class="dt"><span class="hd"></span>' + (c.date && c.time ? ' \u00b7 ' : '') + '<span class="ht"></span></div>' : ''}</div>` : ''}${stHdr ? '<div class="hs"></div>' : ''}</div>`
+      ? `<div class="hdr">${c.title || c.date || c.time ? `<div class="hl">${c.title ? `<div class="t">${esc(c.title)}</div>` : ''}${c.date || c.time ? '<div class="dt"' + dtSt + '><span class="hd"></span>' + (c.date && c.time ? ' \u00b7 ' : '') + '<span class="ht"></span></div>' : ''}</div>` : ''}${stHdr ? '<div class="hs"></div>' : ''}</div>`
       : '';
     const defsSvg = gradDefs.size || lgDefs
       ? '<defs>' + [...gradDefs].map(([gc, gi]) => `<radialGradient id="${gi}" cx="35%" cy="28%" r="80%"><stop offset="0" style="stop-color:${gc};stop-opacity:0.22"/><stop offset="1" style="stop-color:${gc};stop-opacity:0.03"/></radialGradient>`).join('') + lgDefs + '</defs>'
@@ -5313,6 +5316,7 @@ const VAW_SCHEMA = [
     vT('title', 'Titel', 'Erscheint links oben in der Karte'),
     vG(vE('date', 'Datum-Sensor', 'z. B. sensor.date'), vE('time', 'Uhrzeit-Sensor', 'z. B. sensor.time')),
     vB('time_seconds', 'Uhrzeit mit Sekunden anzeigen'),
+    vN('datetime_size', 'Gr\u00f6\u00dfe von Datum und Uhrzeit', '1 = normal, 0.5 bis 4 (in YAML bis 6)', { mode: 'slider', min: 0.5, max: 4, step: 0.1 }),
   vSel('layout', 'Layout', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht (baut sich nach unten auf)'], ['engineer', 'Engineer (Schaltplan mit Symbolen und Schriftfeld)'], ['orientation', 'Je nach Ausrichtung des Fensters']]),
     vG(vSel('layout_v', 'Fenster hochkant', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht'], ['engineer', 'Engineer (Schaltplan)']]), vSel('layout_h', 'Fenster quer', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht'], ['engineer', 'Engineer (Schaltplan)']])),
     vSel('compact', 'Kompakter Modus', [['off', 'Aus'], ['auto', 'Automatisch bei schmaler Karte'], ['on', 'Immer']]),
@@ -5668,6 +5672,7 @@ function vawFromForm(data, prev) {
   if (d.circle_style === 'default') delete d.circle_style;
   if (d.node_shape === 'circle') delete d.node_shape;
   if (d.node_size === '' || d.node_size === 1) delete d.node_size;
+  if (d.datetime_size === '' || d.datetime_size === null || d.datetime_size === 1) delete d.datetime_size;
   if (d.compact === 'off') delete d.compact;
   if (d.layout_assistant === false) delete d.layout_assistant;
   if (d.rest === false) delete d.rest;
