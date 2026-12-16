@@ -1962,14 +1962,25 @@ class FlowCardVAW extends HTMLElement {
     if (stCirc.length) {
       const R2 = 24;
       const GX = 26;
+      // Durchmesser ohne feste Obergrenze: begrenzt nur durch die Kartenbreite
+      const szMax = Math.max(1, (VW - 12) / 2 / R2);
       const szS = (q) => {
         const z = Number(stCfg[q.i] && stCfg[q.i].size);
-        return isNaN(z) || !(z > 0) ? 1 : Math.max(0.5, Math.min(1.6, z));
+        return isNaN(z) || !(z > 0) ? 1 : Math.max(0.5, Math.min(szMax, z));
       };
+      // Schrift: font_size (bis 10), sonst mit font_follow_size die Kreisgroesse, sonst ab Groesse 1.6
+      // mitwachsend (darunter wie bisher 1). Der Text passt sich ohnehin dem Platz im Kreis an.
+      const fmSt = (cfg, sf) => {
+        const m = cfg ? Number(cfg.font_size) : NaN;
+        if (!isNaN(m) && m > 0) return Math.max(0.5, Math.min(10, m));
+        return FOL ? Math.max(0.6, sf || 1) : Math.max(1, (sf || 1) / 1.6);
+      };
+      const nfOf = (q) => Math.min(2.5, fmSt(stCfg[q.i], szS(q))); // Namen unter dem Kreis: hoechstens 2.5
       const RM = Math.max(R2, ...stCirc.map((q) => Math.round(R2 * szS(q))));
       const perRow = Math.max(1, Math.floor((VW - 40) / (2 * RM + GX)));
       const rows = Math.ceil(stCirc.length / perRow);
       const y0 = VH + 6;
+      // Zeilenabstand wie bisher (gespeicherte Positionen sind Versaetze dazu und bleiben so am Platz)
       const rowH = 82 + 2 * (RM - R2);
       VH = y0 + rows * rowH + 6;
       const stIconQ = [];
@@ -1978,22 +1989,30 @@ class FlowCardVAW extends HTMLElement {
         const inRow = row === rows - 1 ? stCirc.length - row * perRow : perRow;
         const rs = Math.round(R2 * szS(q));
         const id = q.i + '_' + q.j;
-        q.fm = fmOf(stCfg[q.i], szS(q)); // Schriftfaktor, damit _update ihn beim Text beibehält
+        q.fm = fmSt(stCfg[q.i], szS(q)); // Schriftfaktor, damit _update ihn beim Text beibehaelt
+        const nf = nfOf(q);
         const pq = (this._pos && this._pos['st_' + id]) || null;
-        // (Position wird unten f\u00fcr den Layout-Assistenten gemerkt)
+        // (Position wird unten fuer den Layout-Assistenten gemerkt)
         const cx = Math.max(rs + 4, Math.min(VW - rs - 4, VW / 2 + (k - row * perRow - (inRow - 1) / 2) * (2 * RM + GX) + (pq ? pq.x : 0)));
         const cy = Math.max(rs + 4, y0 + RM + 4 + row * rowH + (pq ? pq.y : 0));
-        if (pq && 'st_' + id !== dragKey && cy + rs + 26 > VH) VH = cy + rs + 26;
+        const below = 16 + 10 * nf; // Platz unter dem Kreis fuer den Namen
+        if (pq && 'st_' + id !== dragKey && cy + rs + below > VH) VH = cy + rs + below;
         (this._stAbsNew = this._stAbsNew || {})['st_' + id] = { x: cx, y: cy, r: rs };
-        stSvg += `<g class="stc" id="stc_${id}" data-st="${q.i}:${q.j}">${vawShapeEl(SH, cx, cy, rs, 'fill="var(--card-background-color, #fff)"')}${vawShapeEl(SH, cx, cy, rs, `id="stk_${id}" fill="none" stroke="#888" stroke-width="3"`)}<text id="stt_${id}" x="${cx}" y="${cy + 16}" class="s" style="font-size:${9 * fmOf(stCfg[q.i], szS(q))}px">\u2013</text><text id="stn_${id}" x="${cx}" y="${cy + rs + 14}" class="n" style="font-size:${10 * fmOf(stCfg[q.i], szS(q))}px"></text></g>`;
+        q.cx = cx;
+        q.cy = cy;
+        q.rs = rs;
+        q.nf = nf;
+        // Erste Aufteilung mit geschaetzter Textbreite; _update misst den echten Text und setzt neu
+        const L0 = vawStLay(SH, rs, 9 * q.fm, 0.58);
+        stSvg += `<g class="stc" id="stc_${id}" data-st="${q.i}:${q.j}">${vawShapeEl(SH, cx, cy, rs, 'fill="var(--card-background-color, #fff)"')}${vawShapeEl(SH, cx, cy, rs, `id="stk_${id}" fill="none" stroke="#888" stroke-width="3"`)}<text id="stt_${id}" x="${cx}" y="${(cy + L0.ty).toFixed(1)}" class="s" style="font-size:${L0.fs.toFixed(2)}px">–</text><text id="stn_${id}" x="${cx}" y="${(cy + rs + 6.5 + 7.5 * nf).toFixed(1)}" class="n" style="font-size:${(10 * nf).toFixed(2)}px"></text></g>`;
         const se = this._stSwEnt(stCfg[q.i], q.j);
         if (se) swBtn('st_' + id, { switch: se, switch_confirm: stCfg[q.i].switch_confirm, name: stCfg[q.i].ents.length === 1 && stCfg[q.i].name ? stCfg[q.i].name : stCfg[q.i].ents[q.j].name || stCfg[q.i].name }, cx, cy, rs, stCfg[q.i].open_color || '#fb8c00');
-        stIconQ.push({ id, cx, cy, rs });
+        stIconQ.push({ id, cx, cy, rs, L0 });
       });
       // Symbole erst nach der Schleife setzen: VH kann oben noch wachsen (verschobener Kreis haengt
       // nach unten ueber). Fruehere Symbole hingen sonst mit altem VH unter ihren Kreisen.
       stIconQ.forEach((o) => {
-        stIcons += `<ha-icon id="sti_${o.id}" icon="mdi:door-closed" style="left:${(o.cx / VW) * 100}%;top:${((o.cy - 5) / VH) * 100}%;color:#888;--mdc-icon-size:${((18 * o.rs / R2 / VW) * 100).toFixed(3)}cqw"></ha-icon>`;
+        stIcons += `<ha-icon id="sti_${o.id}" icon="mdi:door-closed" style="left:${(o.cx / VW) * 100}%;top:${((o.cy + o.L0.iy) / VH) * 100}%;color:#888;--mdc-icon-size:${((o.L0.is / VW) * 100).toFixed(3)}cqw"></ha-icon>`;
       });
     }
     // Im Layout-Assistenten verschobene Linien (ln_<Linie>): die Linie laeuft dann als Bogen
@@ -2439,10 +2458,13 @@ class FlowCardVAW extends HTMLElement {
     const engC = ENG && c.engineer && typeof c.engineer === 'object' ? c.engineer : {};
     const TB = ENG && engC.title_block === true;
     this._tbOn = TB;
+    // Groesse von Datum und Uhrzeit in der Kopfzeile (datetime_size, Faktor, 1 = 13 px)
+    const dtZ = Number(c.datetime_size);
+    const dtSt = c.datetime_size !== undefined && c.datetime_size !== '' && !isNaN(dtZ) && dtZ > 0 && dtZ !== 1 ? ` style="font-size:${(13 * Math.max(0.5, Math.min(6, dtZ))).toFixed(1)}px"` : '';
     const hdr = TB
       ? (stHdr ? '<div class="hdr"><div class="hs"></div></div>' : '')
       : c.title || c.date || c.time || stHdr
-      ? `<div class="hdr">${c.title || c.date || c.time ? `<div class="hl">${c.title ? `<div class="t">${esc(c.title)}</div>` : ''}${c.date || c.time ? '<div class="dt"><span class="hd"></span>' + (c.date && c.time ? ' \u00b7 ' : '') + '<span class="ht"></span></div>' : ''}</div>` : ''}${stHdr ? '<div class="hs"></div>' : ''}</div>`
+      ? `<div class="hdr">${c.title || c.date || c.time ? `<div class="hl">${c.title ? `<div class="t">${esc(c.title)}</div>` : ''}${c.date || c.time ? '<div class="dt"' + dtSt + '><span class="hd"></span>' + (c.date && c.time ? ' \u00b7 ' : '') + '<span class="ht"></span></div>' : ''}</div>` : ''}${stHdr ? '<div class="hs"></div>' : ''}</div>`
       : '';
     const defsSvg = gradDefs.size || lgDefs
       ? '<defs>' + [...gradDefs].map(([gc, gi]) => `<radialGradient id="${gi}" cx="35%" cy="28%" r="80%"><stop offset="0" style="stop-color:${gc};stop-opacity:0.22"/><stop offset="1" style="stop-color:${gc};stop-opacity:0.03"/></radialGradient>`).join('') + lgDefs + '</defs>'
@@ -2503,6 +2525,10 @@ class FlowCardVAW extends HTMLElement {
       this._vwFin = VW;
       this._vhFin = VH;
     }
+    // Endgueltige Masse der Zeichenflaeche: _update setzt damit Symbol und Text der Status-Kreise
+    this._stVW = VW;
+    this._stVH = VH;
+    this._stSH = SH;
     const extraH = (hdr ? (TB ? 48 : 64) : 0) + (TB ? 40 + tbRows * 84 : infoOn ? 46 : 0) + (tabsHtml ? 40 : 0);
     // Im Vollbild haengt die Breite der Zeichenflaeche am Seitenverhaeltnis und der Inhalt ist
     // mittig gesetzt: aendert es sich beim Ziehen, wandert alles senkrecht. Also festhalten.
@@ -4198,15 +4224,42 @@ class FlowCardVAW extends HTMLElement {
       g.classList.toggle('alert', x.cls === 'alert');
       k.setAttribute('stroke', x.col);
       k.setAttribute('stroke-opacity', x.cls === 'closed' && x.dim !== false ? '0.6' : '1');
-      t.textContent = x.short || x.label;
-      const tl = String(x.short || x.label).length;
+      const txt = String(x.short || x.label);
+      if (t.textContent !== txt) t.textContent = txt;
+      const tl = txt.length;
       // font_size / Durchmesser des Status-Kreises mitnehmen (wurde hier vorher überschrieben)
-      t.style.fontSize = ((tl > 8 ? 7.5 : tl > 6 ? 8.5 : x.short ? 10 : 9) * (q.fm || 1)).toFixed(2) + 'px';
+      const fw = (tl > 8 ? 7.5 : tl > 6 ? 8.5 : x.short ? 10 : 9) * (q.fm || 1);
+      // Breite des Textes bei Schriftgröße 1: gemessen (je Text gemerkt), sonst geschätzt
+      this._stW = this._stW || {};
+      let w1 = this._stW[txt] || 0;
+      if (!w1) {
+        t.style.fontSize = '10px';
+        let len = 0;
+        try { len = t.getComputedTextLength(); } catch (e) { len = 0; }
+        if (len > 0) {
+          if (Object.keys(this._stW).length > 300) this._stW = {};
+          w1 = len / 10;
+          this._stW[txt] = w1;
+        } else w1 = 0.58 * Math.max(1, tl);
+      }
+      // Symbol oben, Text darunter: beides bleibt in der Form und überschneidet sich nie.
+      // Wird es eng, schrumpft erst das Symbol, dann die Schrift.
+      if (q.rs && this._stVW && this._stVH) {
+        const L = vawStLay(this._stSH, q.rs, fw, w1);
+        t.setAttribute('y', (q.cy + L.ty).toFixed(1));
+        t.style.fontSize = L.fs.toFixed(2) + 'px';
+        if (iE) {
+          iE.style.top = (((q.cy + L.iy) / this._stVH) * 100).toFixed(3) + '%';
+          iE.style.setProperty('--mdc-icon-size', ((L.is / this._stVW) * 100).toFixed(3) + 'cqw');
+        }
+      } else t.style.fontSize = fw.toFixed(2) + 'px';
       t.style.fill = x.col;
       let nm = String(x.name);
       if (o.ents.length === 1 && o.name) nm = String(o.name);
       else if (o.name && nm.toLowerCase().startsWith(String(o.name).toLowerCase() + ' ')) nm = nm.slice(o.name.length + 1);
-      nmE.textContent = nm.length > 14 ? nm.slice(0, 13) + '\u2026' : nm;
+      // Namen k\u00fcrzen: 14 Zeichen bei normaler Gr\u00f6\u00dfe, bei gr\u00f6\u00dferen Kreisen entsprechend mehr
+      const nmMax = Math.max(14, Math.floor((14 * (q.rs || 24)) / 24 / (q.nf || 1)));
+      nmE.textContent = nm.length > nmMax ? nm.slice(0, nmMax - 1) + '\u2026' : nm;
       const icon = x.icon || (x.open ? o.icon_open || o.icon || ic[1] : o.icon || ic[0]);
       if (iE) {
         if (iE.getAttribute('icon') !== icon) iE.setAttribute('icon', icon);
@@ -4898,8 +4951,8 @@ const vBatFields = {
   color: vF('Farbe (z. B. #ff9800)', vText),
 };
 const vStatusFields = {
-  size: vF('Durchmesser des Status-Kreises (Schieber, 0.5 bis 1.6, Standard 1)', { number: { mode: 'slider', min: 0.5, max: 1.6, step: 0.05 } }),
-  font_size: vF('Schriftgr\u00f6\u00dfe (Schieber, 0.5 bis 2.5, Standard 1 = automatisch)', { number: { mode: 'slider', min: 0.5, max: 2.5, step: 0.05 } }),
+  size: vF('Durchmesser des Status-Kreises (Schieber 0.5 bis 6, Standard 1; in YAML auch mehr, bis zur Kartenbreite)', { number: { mode: 'slider', min: 0.5, max: 6, step: 0.1 } }),
+  font_size: vF('Schriftgr\u00f6\u00dfe (Schieber 0.5 bis 6, Standard 1 = automatisch; der Text passt sich immer dem Kreis an)', { number: { mode: 'slider', min: 0.5, max: 6, step: 0.1 } }),
   name: vF('Name (z. B. Garagentor, Fenster)', vText),
   entity: vF('Sensor / Entit\u00e4t (Tor, Fenster, Rauchmelder, Temperatur ...)', vEnt),
   entities: vF('Mehrere Sensoren (z. B. alle Fenster oder alle Rauchmelder)', { entity: { multiple: true } }),
@@ -5075,6 +5128,69 @@ function vawShapeEl(shape, cx, cy, r, attrs) {
   }
   return `<circle cx="${cx}" cy="${cy}" r="${r}" ${attrs}/>`;
 }
+// Inhalt eines Status-Kreises aufteilen: Symbol oben, Text darunter. Beides bleibt innerhalb
+// der Form (Kreis, Viereck, Sechseck) und ueberschneidet sich nie. r = Radius, f = gewuenschte
+// Schriftgroesse, w1 = Textbreite bei Schriftgroesse 1. Wird es eng, schrumpft zuerst das Symbol
+// (bis auf ein Drittel der Hoehe), danach die Schrift. Werte relativ zur Kreismitte.
+function vawStLay(shape, r, f, w1) {
+  const sq = shape === 'square';
+  const hx = shape === 'hexagon';
+  const E = sq ? 0.92 * r : hx ? 0.9 * r : r; // halbe Hoehe der Form
+  // halbe Breite der Form auf Hoehe dy
+  const halfW = (dy) => {
+    const a = Math.abs(dy);
+    if (sq) {
+      const h = 0.92 * r;
+      const rx = 0.3 * r;
+      if (a <= h - rx) return h;
+      const u = a - (h - rx);
+      return h - rx + Math.sqrt(Math.max(0, rx * rx - u * u));
+    }
+    if (hx) return Math.max(0, 1.04 * r - a / Math.sqrt(3));
+    return Math.sqrt(Math.max(0, r * r - a * a));
+  };
+  const pad = Math.max(2.5, 0.12 * r); // Abstand zum Rand (Strich eingerechnet)
+  const gap = Math.max(2, 0.12 * r); // Abstand Symbol - Text
+  const H = 2 * (E - pad); // nutzbare Hoehe
+  const ASC = 0.76; // Oberkante bis Grundlinie (Ziffern, Grossbuchstaben, Umlaute)
+  const TH = 1.0; // Hoehe der Textzeile inkl. Unterlaenge (g, p, y)
+  const isMin = H / 3;
+  const isMax = Math.max(isMin, 0.75 * r);
+  const w = Number(w1) || 0;
+  // Symbol (Groesse is) und Text (Schrift fs) als Block mittig uebereinander
+  const place = (is, fs) => {
+    const B = is + gap + TH * fs;
+    const top = -B / 2;
+    const tTop = top + is + gap;
+    const tBot = tTop + TH * fs;
+    const avail = 2 * (Math.min(halfW(tTop), halfW(tBot)) - pad);
+    return { ok: B <= H + 1e-6 && w * fs <= avail + 0.05, L: { iy: top + is / 2, is, ty: tTop + ASC * fs, fs } };
+  };
+  // 1. Schrift so gross wie gewuenscht, solange sie neben dem kleinsten Symbol Platz hat
+  let fs = Math.max(1, Number(f) || 9);
+  if (!place(isMin, fs).ok) {
+    let lo = 1;
+    let hi = fs;
+    for (let k = 0; k < 24; k++) {
+      const m = (lo + hi) / 2;
+      if (place(isMin, m).ok) lo = m;
+      else hi = m;
+    }
+    fs = lo;
+  }
+  // 2. Symbol so gross wie moeglich bei dieser Schrift (hoechstens 3/4 des Radius)
+  let is = isMin;
+  if (place(isMax, fs).ok) is = isMax;
+  else {
+    let hi = isMax;
+    for (let k = 0; k < 24; k++) {
+      const m = (is + hi) / 2;
+      if (place(m, fs).ok) is = m;
+      else hi = m;
+    }
+  }
+  return place(is, fs).L;
+}
 function vawRingLen(shape, r, off) {
   if (shape === 'square') {
     const h = r * 0.92 + off;
@@ -5200,6 +5316,7 @@ const VAW_SCHEMA = [
     vT('title', 'Titel', 'Erscheint links oben in der Karte'),
     vG(vE('date', 'Datum-Sensor', 'z. B. sensor.date'), vE('time', 'Uhrzeit-Sensor', 'z. B. sensor.time')),
     vB('time_seconds', 'Uhrzeit mit Sekunden anzeigen'),
+    vN('datetime_size', 'Gr\u00f6\u00dfe von Datum und Uhrzeit', '1 = normal, 0.5 bis 4 (in YAML bis 6)', { mode: 'slider', min: 0.5, max: 4, step: 0.1 }),
   vSel('layout', 'Layout', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht (baut sich nach unten auf)'], ['engineer', 'Engineer (Schaltplan mit Symbolen und Schriftfeld)'], ['orientation', 'Je nach Ausrichtung des Fensters']]),
     vG(vSel('layout_v', 'Fenster hochkant', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht'], ['engineer', 'Engineer (Schaltplan)']]), vSel('layout_h', 'Fenster quer', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht'], ['engineer', 'Engineer (Schaltplan)']])),
     vSel('compact', 'Kompakter Modus', [['off', 'Aus'], ['auto', 'Automatisch bei schmaler Karte'], ['on', 'Immer']]),
@@ -5555,6 +5672,7 @@ function vawFromForm(data, prev) {
   if (d.circle_style === 'default') delete d.circle_style;
   if (d.node_shape === 'circle') delete d.node_shape;
   if (d.node_size === '' || d.node_size === 1) delete d.node_size;
+  if (d.datetime_size === '' || d.datetime_size === null || d.datetime_size === 1) delete d.datetime_size;
   if (d.compact === 'off') delete d.compact;
   if (d.layout_assistant === false) delete d.layout_assistant;
   if (d.rest === false) delete d.rest;
@@ -5644,7 +5762,7 @@ class FlowCardVAWEditor extends HTMLElement {
     if (this._form) return;
     const note = document.createElement('div');
     note.style.cssText = 'font-size:12px;opacity:.7;margin:0 0 12px';
-    note.textContent = 'Flow Card Version 1.3.3 \u00b7 Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.';
+    note.textContent = 'Flow Card Version 1.3.4 \u00b7 Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.';
     const form = document.createElement('ha-form');
     form.schema = VAW_SCHEMA;
     form.hass = this._hass;
@@ -5663,13 +5781,13 @@ class FlowCardVAWEditor extends HTMLElement {
 }
 customElements.define('flow-card-vaw-editor', FlowCardVAWEditor);
 
-console.info('%c FLOW-CARD-VAW %c Version 1.3.3 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
+console.info('%c FLOW-CARD-VAW %c Version 1.3.4 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
 customElements.define('flow-card-vaw', FlowCardVAW);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: 'flow-card-vaw',
   name: 'Flow Card (W / A / V)',
-  description: 'Energiefluss mit Leistung, Strom und Spannung (Version 1.3.3)',
+  description: 'Energiefluss mit Leistung, Strom und Spannung (Version 1.3.4)',
   preview: true,
   documentationURL: 'https://github.com/xFirefliesx/flow-card-vaw',
 });
