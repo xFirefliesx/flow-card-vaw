@@ -487,6 +487,8 @@ Haus-Ansicht (Layout Haus):
     power: sensor.wallbox_leistung      # Ladeleistung, zählt zum Hausverbrauch wie ein Gerät
     plugged: binary_sensor.auto_kabel   # angesteckt: zeigt das Ladekabel auch ohne Leistung
     range: sensor.auto_reichweite
+    person: person.max                  # Auto nur zeigen, wenn zuhause (auch Tracker, zone.home oder Liste); leer = immer.
+                                        # Sobald power mindestens idle_below (1 W) meldet, ist es immer sichtbar
     switch: switch.wallbox              # Knopf an der Beschriftung
     switch_confirm: true                # vor dem Schalten nachfragen
     color: '#26a69a'                    # Leitung und Punkt

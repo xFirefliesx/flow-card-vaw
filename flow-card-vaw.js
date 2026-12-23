@@ -330,6 +330,7 @@ const VAW_CSS = `
         ha-card.hse .hcw { fill: #20262f; }
         ha-card.hse .hci { fill: #b9c1cc; }
         ha-card.hse .hcb { fill: #fff3cf; }
+        ha-card.hse #hcar { transition: opacity 0.8s; }
         ha-card.hse g.node text { text-anchor: start; }
         ha-card.hse .hv { font-weight: 700; font-variant-numeric: tabular-nums; }
         ha-card.hse .hu { font-weight: 600; }
@@ -3847,6 +3848,17 @@ class FlowCardVAW extends HTMLElement {
     return String((c.house && c.house.weather) || c.background_weather || '');
   }
 
+  // Ist jemand da? Eine Angabe oder eine Liste (einer genuegt); ohne Angabe gilt immer jemand als da
+  _hseHome(spec) {
+    const h = this._hass;
+    const ps = (Array.isArray(spec) ? spec : [spec]).filter((x) => typeof x === 'string' && x);
+    if (!ps.length) return true;
+    return ps.some((e) => {
+      const v = h && h.states[e] ? String(h.states[e].state).trim().toLowerCase() : '';
+      return e.indexOf('zone.') === 0 ? Number(v) > 0 : ['home', 'on', 'true', 'zuhause', 'zu hause'].includes(v);
+    });
+  }
+
   // Brennt Licht? Jemand zuhause (house.person: Person, Tracker, Zone, binary_sensor oder Liste; ohne
   // Angabe gilt immer jemand als da) UND dunkel: Sonne unten, oder tagsueber truebes Wetter.
   // Schweres Wetter und Nebel machen immer dunkel, Wolken, Regen und Schnee nur bei tiefer Sonne:
@@ -3857,8 +3869,7 @@ class FlowCardVAW extends HTMLElement {
     const h = this._hass;
     if (S.windows === false || !h) return false;
     const val = (e) => (h.states[e] ? String(h.states[e].state).trim().toLowerCase() : '');
-    const ps = (Array.isArray(S.person) ? S.person : [S.person]).filter((x) => typeof x === 'string' && x);
-    if (ps.length && !ps.some((e) => (e.indexOf('zone.') === 0 ? Number(val(e)) > 0 : ['home', 'on', 'true', 'zuhause', 'zu hause'].includes(val(e))))) return false;
+    if (!this._hseHome(S.person)) return false;
     // Sonnenhoehe selbst rechnen: stimmt so auch in der Zeitreise
     const g = h.config || {};
     const back = this._ttOn && this._ttMin > 0 ? this._ttMin : 0;
@@ -3947,17 +3958,27 @@ class FlowCardVAW extends HTMLElement {
         }
       } else if (k === 'car') {
         const soc = this._num(n.cfg.soc, 'x');
-        const chg = on(n._p);
+        // Unter 50 W wird nicht geladen: so viel zieht ein angestecktes, volles Auto im Leerlauf
+        const chg = on(n._p) && Math.abs(n._p) >= 50;
         const ps = n.cfg.plugged && this._hass ? this._hass.states[n.cfg.plugged] : null;
-        const pl = !!ps && ['on', 'connected', 'true', 'plugged', 'plugged_in', 'angesteckt', 'ein'].includes(String(ps.state).toLowerCase());
+        const pl = on(n._p) || !!ps && ['on', 'connected', 'true', 'plugged', 'plugged_in', 'angesteckt', 'ein'].includes(String(ps.state).toLowerCase());
         const st = chg ? 'Laden' + (soc !== null ? ' ' + this._fmtP(Math.abs(n._p)) : '') : pl ? 'Angesteckt' : '';
         const rg = n.cfg.range ? this._secText(n.cfg.range) : '';
         const head = soc !== null ? [String(Math.round(soc)), '%'] : n.cfg.soc ? ['–', '%'] : pw(n._p === null ? null : Math.abs(n._p));
         set(n, ...head, [{ t: [st, rg].filter(Boolean).join(' · ') }, av(n), sec(n)]);
         // Ladekabel nur zeigen, wenn angesteckt (ohne plugged-Sensor: wenn Leistung fliesst)
         ['l_h_car', 'lb_h_car'].forEach((id) => { const e = sr.getElementById(id); if (e) e.style.display = chg || pl ? '' : 'none'; });
+        // car.person: Auto samt Beschriftung ausblenden, wenn niemand da ist und die Ladeleistung null ist
+        // (im Layout-Assistenten bleibt es sichtbar, damit sich die Beschriftung verschieben laesst)
+        const here = !!this._la || on(n._p) || this._hseHome(n.cfg.person);
+        ['hcar', 'g_car', 'sw_car', 'l_h_car', 'lb_h_car', 'dot_h_car', 'dot_h_car_1', 'dot_h_car_2'].forEach((id) => {
+          const e = sr.getElementById(id);
+          if (!e) return;
+          e.style.opacity = here ? '' : '0';
+          e.style.pointerEvents = here ? '' : 'none';
+        });
         const wb = sr.getElementById('hwb');
-        if (wb) wb.style.fill = chg ? n.cfg.color : pl ? '#43a047' : '';
+        if (wb) wb.style.fill = !here ? '' : chg ? n.cfg.color : pl ? '#43a047' : '';
       }
     }
     // Module leuchten mit der Erzeugung: einzeln, wenn Panels eingetragen sind
@@ -5950,7 +5971,7 @@ const VAW_SCHEMA = [
     vG(vE('soc', 'Ladestand (%)'), vE('power', 'Ladeleistung (W)', 'Z\u00e4hlt zum Hausverbrauch, wie ein Ger\u00e4t')),
     vG(vE('plugged', 'Angesteckt', 'Zeigt das Ladekabel auch ohne Leistung'), vE('range', 'Reichweite')),
     vG(vT('name', 'Name', 'Standard: Auto'), vT('color', 'Farbe der Leitung', 'Farbcode, z. B. #26a69a')),
-    vT('body_color', 'Lackfarbe', 'Farbcode, z. B. #8d97a5'),
+    vG(vE('person', 'Nur zeigen, wenn zuhause', 'Person, Tracker oder zone.home; bei Ladeleistung immer sichtbar. Leer = immer'), vT('body_color', 'Lackfarbe', 'Farbcode, z. B. #8d97a5')),
     vG(vE('current', 'Strom (A)'), vE('voltage', 'Spannung (V)')),
     vG(vE('switch', 'Schalter (Knopf an der Beschriftung)'), vB('switch_confirm', 'Vor dem Schalten nachfragen')),
   ]),
