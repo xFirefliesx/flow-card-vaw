@@ -9,7 +9,10 @@ House view
 - New: `car` with `soc`, `power`, `plugged`, `range`, `switch`, `person` and `body_color` (house view only). The charging cable appears while the car is plugged in or charging. With `person`, the car is hidden while nobody is home, unless it draws power
 - New: `house` with `panels`, `windows`, `person`, `weather`, `garden`, `wall_color`, `roof_color` and `positions`. Labels can be moved with the layout assistant, stored separately from the other layouts
 - Works per card, per view and per window orientation, follows light and dark themes, and is in the visual editor
-- Zones and devices are not drawn in the house view; the other layouts are unchanged
+- New: `house.devices` shows the devices of all zones in the house view, in three ways: `cutaway` opens the gable wall and puts every device into a room as a small object that lights up while it runs (the house grows up to four floors), `list` shows them top left sorted by consumption, `tiles` puts tiles with switches below the house. `cutaway+tiles` combines both
+- New: `house.picker` adds a button to the card to choose between the three; every browser remembers its choice per view
+- A view can extend `house` and `car` instead of replacing them, for example `house: {devices: tiles}`
+- The other layouts are unchanged
 
 ## 1.3.4
 

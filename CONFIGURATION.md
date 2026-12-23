@@ -506,7 +506,21 @@ Haus-Ansicht (Layout Haus):
     wall_color: '#4b5360'  # leer = passend zum hellen bzw. dunklen Design
     roof_color: '#2b313b'
     positions: {}        # verschobene Beschriftungen (Layout-Assistent, getrennt von den anderen Layouts)
-  # Netz, Solar, Batterie und Haus nutzen die gewohnte Konfiguration. Zonen und Geräte werden hier nicht gezeichnet.
+    positions_cutaway: {}  # dasselbe für das aufgeschnittene Haus
+    devices: cutaway     # Geräte aller Zonen zeigen: cutaway = aufgeschnittenes Haus, jedes Gerät steht im Zimmer
+                         # und leuchtet, wenn es läuft; list = Liste oben links, nach Verbrauch sortiert;
+                         # tiles = Kacheln unter dem Haus mit Schaltern; cutaway+tiles = beides; none = nicht zeigen
+    picker: true         # Knopf auf der Karte zum Wählen (jeder Browser merkt sich die Wahl je Ansicht)
+  views:
+    - name: Haus
+      layout: house
+      house: {devices: tiles}   # je Ansicht: ergänzt die Angaben unter house, statt sie zu ersetzen
+  # Netz, Solar, Batterie und Haus nutzen die gewohnte Konfiguration, die Geräte kommen aus zones und devices.
+  # Nicht gezeigt: Einträge mit no_link, Zählerstände (kWh) und das Gerät, das schon als car eingetragen ist.
+  # Der Rest (rest: true) steht in Liste und Kacheln: Hausverbrauch minus Auto und alle gezeigten Geräte.
+  # Welcher Gegenstand im Zimmer steht, entscheidet der Name, dann das Symbol des Geräts. Festlegen lässt es sich
+  # beim Gerät mit symbol: washer, dryer, dish, fridge, stove, coffee, tv, desk, monitor, pc, server, net, ac,
+  # heat, printer, lamp oder box; das Stockwerk mit floor: 0, 1, 2 ... oder attic.
 
 Neu in 1.3.0:
 

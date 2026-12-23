@@ -344,6 +344,37 @@ const VAW_CSS = `
         ha-card.hse.tap [data-hk] { cursor: pointer; }
         ha-card.hse.calm .hbf.chg { animation: none; }
         @media (prefers-reduced-motion: reduce) { ha-card.hse .hbf.chg { animation: none; } }
+        ha-card.hse { --h-slab: color-mix(in srgb, var(--h-wall), #fff 12%); --h-slabt: #ffffff; }
+        ha-card.hse.hlt { --h-slab: #c3cbd5; --h-slabt: #1f2933; }
+        ha-card.hse .hsb { fill: var(--h-slab); }
+        ha-card.hse .hsc text.hsv { fill: var(--h-slabt); font-size: 11.8px; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
+        ha-card.hse .hsc text.hsv.off { opacity: 0.55; font-weight: 500; }
+        ha-card.hse .hdl { opacity: 0; transition: opacity 0.6s; }
+        ha-card.hse .hrk { fill: #080c12; opacity: 0; transition: opacity 0.8s; pointer-events: none; }
+        ha-card.hse .hrk1 { fill-opacity: 0.5; }
+        ha-card.hse .hrk2 { fill-opacity: 0.42; }
+        ha-card.hse .hli { transition: transform 0.6s ease, opacity 0.4s; }
+        ha-card.hse ha-icon.hdi { transition: top 0.6s ease, opacity 0.4s; }
+        ha-card.hse svg text.hln { font-size: 14px; text-anchor: start; }
+        ha-card.hse svg text.hlv { font-size: 14px; font-weight: 700; text-anchor: end; font-variant-numeric: tabular-nums; }
+        ha-card.hse .hlt { fill: var(--primary-text-color); fill-opacity: 0.12; }
+        ha-card.hse .hbu { fill: none; stroke: var(--h-wire); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: 0.75; }
+        ha-card.hse .htr { fill: var(--primary-text-color); fill-opacity: 0.06; stroke: var(--primary-text-color); stroke-opacity: 0.14; stroke-width: 1.3; transition: stroke 0.4s, stroke-opacity 0.4s; }
+        ha-card.hse .htg.on .htr { stroke: var(--c); stroke-opacity: 0.8; }
+        ha-card.hse .htc { fill: var(--c); fill-opacity: 0.09; }
+        ha-card.hse .htg.on .htc { fill-opacity: 0.22; }
+        ha-card.hse svg text.htn { font-size: 13px; text-anchor: start; fill: var(--secondary-text-color); }
+        ha-card.hse svg text.htv { font-size: 18px; font-weight: 700; text-anchor: start; font-variant-numeric: tabular-nums; }
+        ha-card.hse .htg:not(.on) text.htv { fill: var(--secondary-text-color); font-weight: 500; }
+        ha-card.hse svg text.htw { font-size: 13px; font-weight: 600; text-anchor: middle; font-variant-numeric: tabular-nums; }
+        ha-card.hse.tap [data-hd] { cursor: pointer; }
+        .hpk { position: absolute; top: 4px; right: 8px; z-index: 5; }
+        .hpk ha-icon { position: static; transform: none; pointer-events: none; --mdc-icon-size: 18px; }
+        .hpb { width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; display: flex; align-items: center; justify-content: center; background: rgba(127, 127, 127, 0.22); color: var(--primary-text-color); cursor: pointer; }
+        .hpm { display: none; position: absolute; top: 38px; right: 0; min-width: 208px; padding: 6px; border-radius: 14px; background: var(--card-background-color, #1c1c1c); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
+        .hpk.open .hpm { display: block; }
+        .hpk.open .hpb, .hpm button.on { background: var(--primary-color, #03a9f4); color: #fff; }
+        .hpm button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--primary-text-color); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
         .tbw { container-type: inline-size; padding: 10px 0 2px; position: relative; z-index: 2; }
         ha-card.hasfs .tbw, ha-card.haszm .tbw { padding-right: 0; }
         ha-card.fs .tbw { align-self: stretch; padding: 10px 2.6vw 2.4vh; }
@@ -471,7 +502,7 @@ class FlowCardVAW extends HTMLElement {
   // Schaltplan (engineer) und Haus-Ansicht (house) haben eigene Positionen, getrennt von den Kreis-Layouts
   _posKey(orient, legacy) {
     const o = orient || this._orient();
-    return this._posKeyBase(legacy) + '|' + o + ({ engineer: '|eng', house: '|house' }[this._layout(o)] || '');
+    return this._posKeyBase(legacy) + '|' + o + ({ engineer: '|eng', house: '|house' + (this._layout(o) === 'house' && this._hseMode().cut ? '-cut' : '') }[this._layout(o)] || '');
   }
 
   // Teilt sich eine andere eingehaengte Karte denselben Speicherplatz (beide ohne Titel und layout_id)?
@@ -640,6 +671,8 @@ class FlowCardVAW extends HTMLElement {
       Object.keys(v).forEach((k) => {
         if (k === 'name' || k === 'icon' || k === 'show' || k === 'hide') return;
         if (v[k] === null) delete base[k];
+        // house und car einer Ansicht ergaenzen die allgemeinen Angaben, statt sie zu ersetzen
+        else if ((k === 'house' || k === 'car') && base[k] && typeof base[k] === 'object' && v[k] && typeof v[k] === 'object') base[k] = { ...base[k], ...v[k] };
         else base[k] = v[k];
       });
       // show: nur diese Teile zeigen (grid, solar, battery, devices, rest, status, status_circles, status_chips, zones oder Zonen-Namen, home); hide: diese ausblenden. Das Haus bleibt als Mitte sichtbar, ausser show nennt nur Status-Teile oder hide enthaelt home: dann nur die Status-Anzeige.
@@ -694,7 +727,8 @@ class FlowCardVAW extends HTMLElement {
     // ebenso die Haus-Ansicht unter house.positions
     const lay0 = this._layout();
     const engL = lay0 === 'engineer' || lay0 === 'house';
-    const p = engL ? this._c[lay0] && this._c[lay0].positions : this._c.positions;
+    // (das aufgeschnittene Haus hat andere Masse und deshalb eigene: positions_cutaway)
+    const p = engL ? this._c[lay0] && this._c[lay0][lay0 === 'house' && this._hseMode().cut ? 'positions_cutaway' : 'positions'] : this._c.positions;
     this._pos = {};
     if (p && typeof p === 'object') Object.keys(p).forEach((k) => { if (p[k] && typeof p[k] === 'object') this._pos[k] = vawPosEntry(p[k]); });
     // im Layout-Assistenten verschobene Positionen (pro Benutzer in Home Assistant und im Browser gespeichert) haben Vorrang
@@ -2584,7 +2618,7 @@ class FlowCardVAW extends HTMLElement {
         return `${ind}${k}: {x: ${q.x || 0}, y: ${q.y || 0}${wh}}`;
       };
       // Schaltplan: eigene Positionen unter engineer.positions
-      if (SCH) return vn + (ENG ? 'engineer' : 'house') + ':\n' + (ks.length ? '  positions:\n' + ks.map(one).join('\n') : '  positions: {}');
+      if (SCH) return vn + (ENG ? 'engineer' : 'house') + ':\n' + (ks.length ? '  positions' + (HSE && this._hsM.cut ? '_cutaway' : '') + ':\n' + ks.map(one).join('\n') : '  positions: {}');
       return vn + (ks.length ? 'positions:\n' + ks.map(one).join('\n') : 'positions: {}');
     };
     this._laYamlText = laYaml;
@@ -2612,6 +2646,21 @@ class FlowCardVAW extends HTMLElement {
     this._stVW = VW;
     this._stVH = VH;
     this._stSH = SH;
+    // Haus-Ansicht: Szene und Geraete (Symbole liegen als HTML ueber der Zeichnung)
+    let hseSvg = '';
+    let hseDev = '';
+    let hsePk = '';
+    if (HSE && !SO) {
+      this._hsVW = VW;
+      this._hsVH = VH;
+      this._hsIcons = '';
+      this._hsLs = null;
+      hseSvg = this._hseScene(by, kidsCfg.length);
+      if (this._hsM.list) hseDev += this._hseList();
+      if (this._hsM.tiles) hseDev += this._hseTiles(swBtn);
+      icons += this._hsIcons;
+      hsePk = this._hsePicker();
+    }
     const extraH = (hdr ? (TB ? 48 : 64) : 0) + (TB ? 40 + tbRows * 84 : infoOn ? 46 : 0) + (tabsHtml ? 40 : 0);
     // Im Vollbild haengt die Breite der Zeichenflaeche am Seitenverhaeltnis und der Inhalt ist
     // mittig gesetzt: aendert es sich beim Ziehen, wandert alles senkrecht. Also festhalten.
@@ -2628,9 +2677,9 @@ class FlowCardVAW extends HTMLElement {
         ${tabsHtml}
         <div class="wrap${OPT.zoom ? ' zm' : ''}">
           <div class="zi">
-            <svg viewBox="0 0 ${VW} ${VH}">${defsSvg}${ENG && !SO ? this._engSheetSvg(VW, VH) : ''}${HSE && !SO ? this._hseScene(by, kidsCfg.length) : ''}${gridSvg}${SO ? '<g style="display:none">' : ''}${frameSvg}${paths}${dots}${circles}${kidSvg}${llSvg}${SO ? '' : stSvg}${swSvg}${stbSvg}${zfSvg}${lnhSvg}${SO ? '</g>' + stSvg : ''}${swSvgSt}${guideSvg}</svg>
+            <svg viewBox="0 0 ${VW} ${VH}">${defsSvg}${ENG && !SO ? this._engSheetSvg(VW, VH) : ''}${hseSvg}${gridSvg}${SO ? '<g style="display:none">' : ''}${frameSvg}${paths}${dots}${circles}${hseDev}${kidSvg}${llSvg}${SO ? '' : stSvg}${swSvg}${stbSvg}${zfSvg}${lnhSvg}${SO ? '</g>' + stSvg : ''}${swSvgSt}${guideSvg}</svg>
             ${SO ? '<div style="display:none">' + icons + stbIcons + '</div>' + stIcons : icons + stIcons + stbIcons}
-          </div>
+          </div>${hsePk}
         </div>
         ${OPT.zoom ? `<div class="zbtns${c.fullscreen_button === false ? ' nofs' : ''}"><div class="zb zr" data-z="r" title="Zoom zur\u00fccksetzen"><ha-icon icon="mdi:fit-to-screen-outline"></ha-icon></div><div class="zb" data-z="-" title="Verkleinern"><ha-icon icon="mdi:magnify-minus-outline"></ha-icon></div><div class="zb" data-z="+" title="Vergr\u00f6\u00dfern"><ha-icon icon="mdi:magnify-plus-outline"></ha-icon></div></div>` : ''}
         ${TB ? tbHtml : infoOn ? '<div class="info"></div>' : ''}
@@ -2925,6 +2974,14 @@ class FlowCardVAW extends HTMLElement {
         }
         if (!OPT.tap) return;
         // Haus-Ansicht: Antippen des Gegenstands wirkt wie auf seine Beschriftung
+        const hd = e.target.closest ? e.target.closest('[data-hd]') : null;
+        if (hd) {
+          const [di, ki] = hd.getAttribute('data-hd').split('.');
+          const dv = (this._hsDev || [])[Number(di)];
+          const de = dv ? this._tapEntity(ki === undefined ? (dv.o.power ? dv.o : dv.ch[0]) : dv.ch[Number(ki)]) : null;
+          if (de) this._moreInfo(de);
+          return;
+        }
         const hk = e.target.closest ? e.target.closest('[data-hk]') : null;
         if (hk) {
           const hn = this._nodes.find((n) => n.key === hk.getAttribute('data-hk'));
@@ -2945,6 +3002,19 @@ class FlowCardVAW extends HTMLElement {
         }
         if (ent) this._moreInfo(ent);
       });
+    }
+    // Haus-Ansicht: Geraete-Darstellung waehlen
+    const hpk = this.shadowRoot.querySelector('.hpk');
+    if (hpk) {
+      hpk.querySelector('.hpb').addEventListener('click', (e) => { e.stopPropagation(); hpk.classList.toggle('open'); });
+      hpk.querySelectorAll('[data-hp]').forEach((b) => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const k = this._posKeyBase();
+        (this._hsPick = this._hsPick || {})[k] = b.getAttribute('data-hp');
+        try { localStorage.setItem('flow-card-vaw-house:' + k, this._hsPick[k]); } catch (er) { /* gilt dann bis zum Neuladen */ }
+        this._applyCfg();
+      }));
+      this.shadowRoot.querySelector('ha-card').addEventListener('click', () => hpk.classList.remove('open'));
     }
     const infoEl0 = this.shadowRoot.querySelector('.info');
     if (infoEl0) {
@@ -3562,7 +3632,15 @@ class FlowCardVAW extends HTMLElement {
   // Beschriftungen samt Ankerpunkt am Gegenstand. n.x/n.y = linker Rand und Grundlinie des Wertes.
   _hsePlace(x) {
     const { c, nodes, peakCfg } = x;
-    this._hsO = { x: 256, y: 236 };
+    // Geraete-Darstellung und Raumaufteilung zuerst: davon haengen die Masse ab
+    this._hsM = this._hseMode();
+    this._hsDev = this._hseDevs();
+    this._hsRm = this._hsM.cut ? this._hseRooms(this._hsDev) : null;
+    this._hsIcons = '';
+    const CUT = this._hsM.cut;
+    // lange Liste: das Haus rutscht nach unten, damit nichts ueberdeckt wird
+    const up = this._hsM.list ? Math.max(0, Math.min(11, this._hseRows().length) - 7) * 24 + (CUT ? 66 : 0) : 0;
+    this._hsO = CUT ? { x: 224, y: 278 + 63 * (this._hsRm.ns - 2) + up } : { x: 256, y: 236 + up };
     const obj = (o) => (o && typeof o === 'object' ? o : {});
     const add = (key, lx, ly, at, cfg, def, base) => {
       if (!cfg) return;
@@ -3574,11 +3652,11 @@ class FlowCardVAW extends HTMLElement {
       nodes.push({ key, x: lx, y: ly, r: 40, szf: 1, cfg: q, hs: { at, fm, nl, w: Math.max(key === 'grid' && peakCfg ? 124 : 96, 8.4 * nm.length) * fm } });
     };
     const HS = this._hsG;
-    const low = 462; // Grundlinie der unteren Reihe
-    add('grid', 424, low, [HS.mx, HS.my, 0], c.grid, { name: 'Netz', color: '#4c8dbe' }, 1 + (peakCfg ? 1 : 0));
-    add('solar', 290, 36, [HS.X * 0.78, 58, HS.H + HS.R * 0.44], c.solar, { name: 'Solar', color: '#ff9800' }, 0);
-    add('battery', 406, 160, [HS.X + 22, 17, 52], c.battery, { name: 'Batterie', color: '#e91e63' }, 1);
-    const hm = { key: 'home', x: 230, y: low, r: 40, szf: 1, cfg: { name: 'Haus', color: '#1e88e5', ...obj(c.home) }, hs: { at: [HS.hx, HS.Y + 5, 34], fm: 1, nl: 0, w: 96 } };
+    const low = CUT ? this._hsO.y + 240 : 462 + up; // Grundlinie der unteren Reihe
+    add('grid', CUT ? 440 : 424, low, [HS.mx, HS.my, 0], c.grid, { name: 'Netz', color: '#4c8dbe' }, 1 + (peakCfg ? 1 : 0));
+    add('solar', CUT ? 316 : 290, 36 + up, [HS.X * 0.78, 58, HS.H + HS.R * 0.44], c.solar, { name: 'Solar', color: '#ff9800' }, 0);
+    add('battery', CUT ? 420 : 406, (CUT ? 172 : 160) + up, [HS.X + 22, 17, 52], c.battery, { name: 'Batterie', color: '#e91e63' }, 1);
+    const hm = { key: 'home', x: CUT ? 246 : 230, y: low, r: 40, szf: 1, cfg: { name: 'Haus', color: '#1e88e5', ...obj(c.home) }, hs: { at: CUT ? [HS.X + 2, HS.Y - 12, 24] : [HS.hx, HS.Y + 5, 34], fm: 1, nl: 0, w: 96 } };
     {
       const m = Number(hm.cfg.font_size);
       if (!isNaN(m) && m > 0) hm.hs.fm = Math.max(0.5, Math.min(2.5, m));
@@ -3589,7 +3667,15 @@ class FlowCardVAW extends HTMLElement {
     nodes.push(hm);
     add('car', 38, low, [HS.cx + 46, HS.cy + 48, 8], c.car, { name: 'Auto', color: '#26a69a' }, 1);
     const bot = nodes.filter((n) => n.y === low);
-    return { VW: 560, VH: Math.ceil(Math.max(...bot.map((n) => n.y + 26 * n.hs.fm + 16 * n.hs.fm * Math.max(1, n.hs.nl)))) };
+    let VH = Math.ceil(Math.max(...bot.map((n) => n.y + 26 * n.hs.fm + 16 * n.hs.fm * Math.max(1, n.hs.nl))));
+    this._hsTl = null;
+    if (this._hsM.tiles) {
+      const y = VH + 32;
+      const T = this._hseTilePlan(y);
+      this._hsTl = { ...T, y, cx: CUT ? 398 : 384, y1: VH };
+      VH = y + T.h + 12;
+    }
+    return { VW: 560, VH };
   }
 
   // Zeichenflaeche: verschobene Beschriftungen nie abschneiden (die Szene wandert mit)
@@ -3610,6 +3696,8 @@ class FlowCardVAW extends HTMLElement {
 
   // Masse der Szene an einer Stelle: X/Y Grundflaeche, H Wandhoehe, R Dachhoehe, O Dachueberstand
   get _hsG() {
+    // aufgeschnittenes Haus: breiterer Giebel, je Stockwerk 63 hoeher
+    if (this._hsM && this._hsM.cut) return { X: 226, Y: 140, H: 63 * (this._hsRm ? this._hsRm.ns : 2) + 14, R: 84, O: 11, hy: 84, hx: 212, wx: 142, cx: 8, cy: 206, mx: 338, my: 56, cut: true };
     return { X: 170, Y: 150, H: 95, R: 72, O: 11, hy: 98, hx: 153, wx: 63, cx: -4, cy: 212, mx: 305, my: 52 };
   }
 
@@ -3647,11 +3735,19 @@ class FlowCardVAW extends HTMLElement {
     }
     if (by.battery) add('h_battery', by.battery, hub, 'battery', lc(by.battery), [P(w + 6, 50, 56), P(w + 6, G.hy - 12, 56)]);
     if (by.grid) add('h_grid', hub, by.grid, 'grid', lc(by.grid), [P(w + 4, G.hy - 5, 42), P(w + 4, G.hy - 5, 0), P(G.mx, G.hy - 5, 0), P(G.mx, G.my, 0)]);
-    add('h_home', hub, by.home, 'home', lc(by.home), [P(w + 4, G.hy + 6, 42), P(w + 4, G.hy + 6, 28), P(w, g, 28), P(G.hx, g, 28), P(G.hx, g, 34)]);
+    add('h_home', hub, by.home, 'home', lc(by.home), G.cut ? [P(w + 4, G.hy + 6, 42), P(w + 4, G.hy + 6, 24), P(w, G.Y - 12, 24)] : [P(w + 4, G.hy + 6, 42), P(w + 4, G.hy + 6, 28), P(w, g, 28), P(G.hx, g, 28), P(G.hx, g, 34)]);
+    if (this._hsTl) {
+      // Kabel vom Haus zu den Kacheln, zwischen den Beschriftungen von Haus und Netz hindurch
+      const T = this._hsTl;
+      const b = P(G.X, G.Y + 1, 4);
+      const bus = T.y - 14;
+      links.push({ id: 'h_tiles', a: by.home, b: { key: 'tiles', x: T.cx, y: bus, cfg: { color: by.home.cfg.color } }, ca: lc(by.home), cb: lc(by.home), ci: 'var(--h-wire)', sum: ['devs'], d: this._hsePath([b, [T.cx, b[1] + (T.cx - b[0]) * 0.577], [T.cx, bus]], 16) });
+    }
     if (by.car) {
-      const a = P(G.wx, g + 3, 32);
+      // ohne Giebelwand steht die Wallbox als Saeule neben der Einfahrt
+      const a = G.cut ? P(136, g + 28, 34) : P(G.wx, g + 3, 32);
       const b = P(G.cx + 90, G.cy + 2, 29);
-      const run = this._hsePath([P(G.hx, g, 56), P(G.hx, g, 76), P(G.wx, g, 76), P(G.wx, g, 53)], 5);
+      const run = this._hsePath(G.cut ? [P(w, G.Y - 12, 24), P(w, G.Y - 12, 0), P(w, g + 16, 0), P(142, g + 16, 0), P(142, g + 24, 0), P(142, g + 26, 30)] : [P(G.hx, g, 56), P(G.hx, g, 76), P(G.wx, g, 76), P(G.wx, g, 53)], 5);
       const f = (v) => v.toFixed(1);
       links.push({
         id: 'h_car', a: by.home, b: by.car, ca: lc(by.car), cb: lc(by.car), ci: 'var(--h-wire)', sum: ['car'],
@@ -3703,6 +3799,8 @@ class FlowCardVAW extends HTMLElement {
       o += tree(-52, 84, 1.05) + tree(-34, 126, 0.68);
     }
     // Waende
+    if (G.cut) o += this._hseCutaway({ P, s, pg, gl, wr });
+    else {
     o += '<g data-hk="home">';
     o += pg([P(X, 0, 0), P(X, Y, 0), P(X, Y, H), P(X, 0, H)], 'hwr');
     o += pg([P(0, Y, 0), P(X, Y, 0), P(X, Y, H), P(X / 2, Y, top), P(0, Y, H)], 'hwl');
@@ -3714,6 +3812,7 @@ class FlowCardVAW extends HTMLElement {
     o += win(wr, 118, 138, 42, 70);
     o += gl(14, 42, 0, 52, 'hfr') + gl(17, 39, 0, 49, 'hdo') + gl(22, 34, 28, 43, 'hwo') + gl(22, 34, 28, 43, 'hwi');
     o += '</g>';
+    }
     // Dach: hintere Flaeche, Kamin, vordere Flaeche mit Kanten
     o += pg([P(X / 2, -O, top), P(X / 2, Y + O, top), P(-O, Y + O, ze), P(-O, -O, ze)], 'hrl');
     o += box(48, 66, 34, 52, H + 24, top + 20, 'hk') + pg([P(51, 37, top + 20), P(63, 37, top + 20), P(63, 49, top + 20), P(51, 49, top + 20)], 'hsk');
@@ -3759,8 +3858,10 @@ class FlowCardVAW extends HTMLElement {
     // Verteiler (rechte Wand), Anschluss im Haus (Giebel), Wallbox
     const bolt = (p, mt, col) => `<path class="hib" transform="matrix(${mt} ${p[0].toFixed(1)} ${p[1].toFixed(1)})" d="M1.6,-7 L-4,1 H-0.4 L-1.6,7 L4,-1 H0.4 Z"${col ? ` style="fill:${vawEsc(col)}"` : ''}/>`;
     o += box(X, X + 7, G.hy - 12, G.hy + 12, 42, 71, 'hy') + bolt(P(X + 7, G.hy, 56.5), '0.866 -0.5 0 1');
-    o += '<g data-hk="home">' + box(G.hx - 8, G.hx + 8, Y, Y + 4, 34, 56, 'hy') + `<path class="hib" transform="matrix(0.866 0.5 0 1 ${P(G.hx, Y + 4, 45).map((v) => v.toFixed(1)).join(' ')})" d="M0,-6 L6,-0.5 H4 V5 H-4 V-0.5 H-6 Z"/></g>`;
-    if (by.car) o += '<g data-hk="car">' + box(G.wx - 6, G.wx + 6, Y, Y + 5, 32, 53, 'hy') + `<circle id="hwb" class="hwb" cx="${P(G.wx, Y + 5, 46)[0].toFixed(1)}" cy="${P(G.wx, Y + 5, 46)[1].toFixed(1)}" r="2.2"/></g>`;
+    if (G.cut) o += '<g data-hk="home">' + wr(Y - 20, Y - 4, 13, 35, 'hyr') + `<path class="hib" transform="matrix(0.866 -0.5 0 1 ${P(X, Y - 12, 24).map((v) => v.toFixed(1)).join(' ')})" d="M0,-6 L6,-0.5 H4 V5 H-4 V-0.5 H-6 Z"/></g>`;
+    else o += '<g data-hk="home">' + box(G.hx - 8, G.hx + 8, Y, Y + 4, 34, 56, 'hy') + `<path class="hib" transform="matrix(0.866 0.5 0 1 ${P(G.hx, Y + 4, 45).map((v) => v.toFixed(1)).join(' ')})" d="M0,-6 L6,-0.5 H4 V5 H-4 V-0.5 H-6 Z"/></g>`;
+    if (by.car && G.cut) o += '<g data-hk="car">' + box(136, 148, Y + 22, Y + 32, 0, 44, 'hy') + `<circle id="hwb" class="hwb" cx="${P(142, Y + 32, 37)[0].toFixed(1)}" cy="${P(142, Y + 32, 37)[1].toFixed(1)}" r="2.4"/></g>`;
+    else if (by.car) o += '<g data-hk="car">' + box(G.wx - 6, G.wx + 6, Y, Y + 5, 32, 53, 'hy') + `<circle id="hwb" class="hwb" cx="${P(G.wx, Y + 5, 46)[0].toFixed(1)}" cy="${P(G.wx, Y + 5, 46)[1].toFixed(1)}" r="2.2"/></g>`;
     // Mast
     if (by.grid) {
       const b = P(G.mx, G.my, 0);
@@ -3866,10 +3967,14 @@ class FlowCardVAW extends HTMLElement {
   _hseLight() {
     const c = this._c || {};
     const S = c.house && typeof c.house === 'object' ? c.house : {};
+    return S.windows !== false && !!this._hass && this._hseHome(S.person) && this._hseDark();
+  }
+
+  // Ist es draussen dunkel?
+  _hseDark() {
     const h = this._hass;
-    if (S.windows === false || !h) return false;
+    if (!h) return false;
     const val = (e) => (h.states[e] ? String(h.states[e].state).trim().toLowerCase() : '');
-    if (!this._hseHome(S.person)) return false;
     // Sonnenhoehe selbst rechnen: stimmt so auch in der Zeitreise
     const g = h.config || {};
     const back = this._ttOn && this._ttMin > 0 ? this._ttMin : 0;
@@ -4001,6 +4106,480 @@ class FlowCardVAW extends HTMLElement {
     // Licht im Haus: wie im echten Leben nur, wenn jemand da ist und es draussen dunkel ist
     const wl = this._hseLight() ? '0.95' : '0';
     sr.querySelectorAll('.hwi').forEach((e) => { e.style.opacity = wl; });
+    this._hseDevUpd(v);
+  }
+
+  // ----- Geraete in der Haus-Ansicht -----
+  // house.devices: cutaway (aufgeschnittenes Haus), list (Liste im Eck), tiles (Kacheln darunter),
+  // auch verbunden (cutaway+tiles), oder none. house.picker: Auswahl direkt auf der Karte (je Browser gemerkt).
+  _hseMode() {
+    const c = this._c || {};
+    const S = c.house && typeof c.house === 'object' ? c.house : {};
+    const parse = (x) => {
+      const t = (Array.isArray(x) ? x.join('+') : String(x || '')).toLowerCase();
+      return { cut: /cut|schnitt/.test(t), list: /list/.test(t), tiles: /tile|kachel/.test(t) };
+    };
+    let m = parse(S.devices);
+    if (S.picker === true) {
+      // je Ansicht gemerkt
+      const k = this._posKeyBase();
+      if (!this._hsPick) this._hsPick = {};
+      if (this._hsPick[k] === undefined) {
+        try { this._hsPick[k] = localStorage.getItem('flow-card-vaw-house:' + k); } catch (e) { this._hsPick[k] = null; }
+      }
+      const p = this._hsPick[k];
+      if (p) m = parse(p);
+      else if (!m.cut && !m.list && !m.tiles) m.cut = true;
+    }
+    return this._hseDevs().length ? m : { cut: false, list: false, tiles: false };
+  }
+
+  // Alle Verbraucher aus zones und devices. Ausgelassen: no_link, Zaehlerstaende und das Auto (steht schon da)
+  _hseDevs() {
+    const c = this._c || {};
+    const out = [];
+    const carP = c.car && typeof c.car === 'object' ? c.car.power : null;
+    const use = (raw) => {
+      const o = typeof raw === 'string' ? { power: raw } : raw;
+      if (!o || typeof o !== 'object' || o.no_link === true) return;
+      const ch = (Array.isArray(o.children) ? o.children : []).map((x) => (typeof x === 'string' ? { power: x } : x)).filter((x) => x && x.power && !this._isEnergy(x.power, x.meter));
+      if (!o.power && !ch.length) return;
+      if (o.power && (o.power === carP || this._isEnergy(o.power, o.meter))) return;
+      const st = o.power && this._hass ? this._hass.states[o.power] : null;
+      const i = out.length;
+      out.push({
+        o, ch, i,
+        name: String(o.name || (st && st.attributes && st.attributes.friendly_name) || 'Ger\u00e4t ' + (i + 1)),
+        icon: o.icon || 'mdi:power-plug',
+        color: o.color || PALETTE[i % PALETTE.length],
+      });
+    };
+    (Array.isArray(c.zones) ? c.zones : []).forEach((z) => {
+      if (!z || typeof z !== 'object' || z.no_link === true) return;
+      if (Array.isArray(z.devices) && z.devices.length) z.devices.forEach(use);
+      else use(z);
+    });
+    (Array.isArray(c.devices) ? c.devices : []).forEach(use);
+    return out;
+  }
+
+  // Leistung je Geraet (ohne eigenen Sensor: Summe der Untergeraete)
+  _hseDevVals() {
+    const p = (this._hsDev || []).map((d) => {
+      const own = d.o.power ? this._num(d.o.power, 'p') : null;
+      if (own !== null) return own;
+      const k = d.ch.map((x) => this._num(x.power, 'p')).filter((x) => x !== null);
+      return k.length ? k.reduce((a, b) => a + b, 0) : null;
+    });
+    return { p, sum: p.reduce((a, b) => a + Math.max(0, b || 0), 0) };
+  }
+
+  // Welcher Gegenstand steht im Zimmer? Zuerst entscheidet der Name, dann das Symbol (symbol: legt es fest)
+  _hseType(name, icon, sym) {
+    const T = [
+      ['washer', /waschm|washing|washer/], ['dryer', /trockner|tumble|dryer/], ['dish', /geschirr|sp(\u00fc|ue)lm|dishw/],
+      ['fridge', /k(\u00fc|ue)hl|gefrier|fridge|freez|refriger/], ['stove', /herd|backofen|\bofen|kochfeld|stove|oven|cooktop|mikrow|microwave/],
+      ['coffee', /kaffee|coffee|wasserkocher|kettle|toaster|espresso/], ['monitor', /monitor(?!ing)/], ['desk', /schreibtisch|desk\b/],
+      ['server', /server|\bnas\b|\brack/], ['net', /netzw|router|wlan|wifi|access-point|internet|fritz|switch-network|\blan\b/],
+      ['ac', /klima|air-cond|\bhvac|ventilator|\bfan\b/], ['pc', /computer|\bpc\b|desktop|laptop/],
+      ['tv', /fernseh|\btv\b|television|playstation|xbox|konsole|hifi|soundbar/],
+      ['heat', /heiz|boiler|w(\u00e4|ae)rmep|heat|radiator|warmwasser/], ['printer', /drucker|printer/], ['lamp', /licht|lampe|\blamp|light|bulb/],
+      // Raumnamen zuletzt: "Klima B\u00fcro" ist ein Klimager\u00e4t
+      ['desk', /\bb(\u00fc|ue)ro|office|arbeitszimmer/], ['tv', /wohnzimmer|wohnwand/],
+    ];
+    const s = String(sym || '').toLowerCase();
+    if (T.some((t) => t[0] === s) || s === 'box') return s;
+    for (const x of [name, String(icon || '').replace(/^mdi:/, '')]) {
+      const t = String(x || '').toLowerCase();
+      const hit = T.find((q) => q[1].test(t));
+      if (hit) return hit[0];
+    }
+    return 'box';
+  }
+
+  // Raeume einteilen: jedes Geraet bekommt einen Platz, das Haus waechst bei Bedarf um Stockwerke (2 bis 4)
+  _hseRooms(devs) {
+    const W = { tv: 76, desk: 116, monitor: 48, ac: 46 };
+    const slots = [];
+    devs.forEach((d) => {
+      let type = this._hseType(d.name, d.icon, d.o.symbol);
+      const kt = d.ch.map((k) => this._hseType(k.name, k.icon, k.symbol));
+      // PC mit eigenen Monitoren ist ein Schreibtisch
+      if (type === 'pc' && (kt.includes('monitor') || /tower-monitor/.test(d.icon))) type = 'desk';
+      const s = { d, type, w: W[type] || 42, floor: d.o.floor };
+      slots.push(s);
+      if (type !== 'desk') return;
+      s.mon = kt.indexOf('monitor');
+      s.pc = kt.indexOf('pc');
+      // weitere Untergeraete des Schreibtischs (z. B. Server) stehen daneben
+      d.ch.forEach((k, j) => {
+        if (j !== s.mon && j !== s.pc) slots.push({ d, kid: j, type: kt[j] === 'desk' ? 'pc' : kt[j], w: W[kt[j]] || 42, floor: k.floor !== undefined ? k.floor : d.o.floor });
+      });
+    });
+    const CAP = 206;
+    const G0 = ['washer', 'dryer', 'dish', 'fridge', 'stove', 'coffee', 'tv', 'heat'];
+    const fill = (ns) => {
+      const free = [];
+      for (let f = 0; f < ns; f++) free.push(CAP);
+      let top = 2; // Dachboden: hoechstens zwei kleine Dinge
+      const more = [];
+      slots.forEach((s) => {
+        const fl = s.floor;
+        const want = fl === 'attic' || fl === 'dach' ? 'a' : fl !== undefined && !isNaN(Number(fl)) ? Math.max(0, Math.min(ns - 1, Number(fl))) : s.type === 'net' ? 'a' : G0.includes(s.type) ? 0 : 1;
+        if (want === 'a' && top > 0 && s.w <= 46) {
+          top--;
+          s.f = 'a';
+          return;
+        }
+        const w0 = want === 'a' ? ns - 1 : want;
+        const order = [];
+        for (let k = 0; k < ns; k++) order.push(k);
+        order.sort((a, b) => Math.abs(a - w0) - Math.abs(b - w0) || b - a);
+        const f = order.find((k) => free[k] >= s.w);
+        if (f === undefined) more.push(s);
+        else {
+          free[f] -= s.w;
+          s.f = f;
+        }
+      });
+      return { free, more };
+    };
+    let ns = 2;
+    let r = fill(ns);
+    while (r.more.length && ns < 4) r = fill(++ns);
+    return { ns, slots: slots.filter((s) => !r.more.includes(s)), more: new Set(r.more.map((s) => s.d.i)).size };
+  }
+
+  // Das offene Haus: Stockwerke mit Moebeln und Geraeten hinter der weggenommenen Giebelwand
+  _hseCutaway(h) {
+    const { P, s, pg, gl, wr } = h;
+    const { X, Y, H, R } = this._hsG;
+    const RM = this._hsRm;
+    const top = H + R;
+    const D = 30; // Tiefe der Zimmer
+    const Yb = Y - D;
+    const pz = (pts, fill, op, at) => `<polygon points="${s(pts)}" fill="${fill}"${op !== undefined ? ` fill-opacity="${op}"` : ''}${at || ''}/>`;
+    // Quader hinter der Schnittebene: d1 = Rueckseite, d0 = Vorderseite
+    const bx = (x0, x1, d1, d0, z0, z1, l, r, t) => {
+      const y0 = Y - d1;
+      const y1 = Y - d0;
+      return pz([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], l) + pz([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], r) + pz([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], t);
+    };
+    const fy = (d, x0, x1, z0, z1, f, op) => pz([P(x0, Y - d, z0), P(x1, Y - d, z0), P(x1, Y - d, z1), P(x0, Y - d, z1)], f, op);
+    const ring = (x, d, z, r, f, st, sw) => {
+      const q = [];
+      for (let k = 0; k < 24; k++) q.push(P(x + r * Math.cos((k * Math.PI) / 12), Y - d, z + r * Math.sin((k * Math.PI) / 12)));
+      return `<polygon points="${s(q)}" fill="${f}"${st ? ` stroke="${st}" stroke-width="${sw}"` : ''}/>`;
+    };
+    const line = (a, b, col, w) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+    const WH = ['#dfe4ea', '#b7c0cb', '#f5f7f9'];
+    const DK = ['#2f3742', '#222831', '#4a5563'];
+    const WD = ['#9a7855', '#6d543c', '#c29b72'];
+    let ico = '';
+    // Moebelstueck: [Koerper, Leuchten, zusaetzliche Leuchtgruppen]; x = linker Rand, z = Boden
+    const OBJ = {
+      washer: (x, z, col) => [bx(x, x + 29, 20, 3, z, z + 30, ...WH) + ring(x + 14.5, 2.8, z + 13, 9.4, '#39424f', '#9aa4b1', 2.6) + fy(2.8, x + 3, x + 11, z + 25, z + 28, '#9aa4b1'), ring(x + 14.5, 2.6, z + 13, 7.6, col) + fy(2.6, x + 22, x + 26, z + 25, z + 28, '#7cff9b'), 29],
+      dryer: (x, z, col) => [bx(x, x + 29, 20, 3, z, z + 30, ...WH) + ring(x + 14.5, 2.8, z + 13, 9.4, '#cfd6de', '#8a94a2', 2.6) + fy(2.8, x + 3, x + 26, z + 25, z + 28, '#aab3bf'), ring(x + 14.5, 2.6, z + 13, 6, col) + fy(2.6, x + 22, x + 26, z + 25, z + 28, '#7cff9b'), 29],
+      dish: (x, z, col) => [bx(x, x + 29, 20, 3, z, z + 30, ...WH) + fy(2.8, x, x + 29, z + 24, z + 25, '#8a94a2') + fy(2.8, x + 7, x + 22, z + 20, z + 21.6, '#707b8a'), fy(2.6, x + 3, x + 26, z + 26, z + 28, col), 29],
+      fridge: (x, z, col) => [bx(x, x + 27, 19, 3, z, z + 42, ...WH) + fy(2.8, x, x + 27, z + 26, z + 27, '#8a94a2') + fy(2.6, x + 3, x + 5, z + 29.5, z + 38, '#707b8a') + fy(2.6, x + 3, x + 5, z + 11, z + 23, '#707b8a'), fy(2.5, x + 17, x + 23, z + 33, z + 37, col), 27],
+      stove: (x, z, col) => [bx(x, x + 29, 20, 3, z, z + 27, WH[0], WH[1], '#20262f') + fy(2.8, x + 4, x + 25, z + 5, z + 17, '#20262f') + fy(2.8, x + 3, x + 26, z + 21, z + 24, '#707b8a'), fy(2.6, x + 6, x + 23, z + 6.5, z + 15.5, '#ff9a3d') + fy(2.6, x + 21, x + 24, z + 21.6, z + 23.4, col), 29],
+      coffee: (x, z, col) => [bx(x, x + 34, 19, 4, z, z + 21, '#7b8796', '#606b79', '#d9d3c7') + bx(x + 9, x + 23, 15, 6, z + 21, z + 38, ...DK), fy(5.8, x + 11, x + 21, z + 32, z + 35, col) + fy(5.8, x + 14, x + 18, z + 22, z + 26, '#ffe7b0'), 34],
+      tv: (x, z, col) => [bx(x, x + 70, 17, 3, z, z + 8, ...WD) + bx(x + 5, x + 65, 11, 8, z + 11, z + 38, '#171c23', '#0f1319', '#39424f') + fy(7.8, x + 7, x + 63, z + 13, z + 36, '#232a34'), fy(7.7, x + 7, x + 63, z + 13, z + 36, col) + fy(7.6, x + 7, x + 63, z + 24, z + 36, '#ffffff', 0.18) + fy(7.6, x + 7, x + 63, z + 13, z + 20, '#141821', 0.45) + ring(x + 47, 7.5, z + 28, 4.2, '#fff1c9'), 70],
+      server: (x, z, col) => [bx(x, x + 23, 17, 3, z, z + 34, '#3a4452', '#29313c', '#566273') + [3.5, 11, 18.5, 26].map((k) => fy(2.8, x + 2.5, x + 20.5, z + k, z + k + 5.4, '#1b212b')).join(''), [3.5, 11, 18.5, 26].map((k) => fy(2.6, x + 4, x + 6.6, z + k + 1.6, z + k + 3.8, col) + fy(2.6, x + 8.5, x + 11, z + k + 1.6, z + k + 3.8, '#7cff9b')).join(''), 23],
+      pc: (x, z, col) => [bx(x, x + 14, 17, 3, z, z + 25, ...DK) + ring(x + 7, 2.8, z + 9, 4.8, '#1b212b', '#5a6675', 1.3), fy(2.7, x + 3, x + 11, z + 19, z + 21, col) + ring(x + 7, 2.6, z + 9, 4.8, '#1b212b', col, 1.6), 14],
+      monitor: (x, z) => [bx(x, x + 40, 18, 3, z, z + 15, ...WD) + bx(x + 17, x + 23, 13, 9, z + 15, z + 19, ...DK) + bx(x + 3, x + 37, 12, 9, z + 18, z + 37, '#20262f', '#171c23', '#39424f'), fy(8.8, x + 4.6, x + 35.4, z + 19.6, z + 35.4, '#7ecbff') + fy(8.6, x + 7, x + 20, z + 30, z + 32, '#ffffff', 0.9), 40],
+      ac: (x, z, col) => [bx(x - 24, x + 14, D, D - 7, z + 7, z + 18, ...WH) + fy(D - 7.2, x - 20, x + 10, z + 9, z + 10.6, '#8a94a2'), fy(D - 7.3, x + 4, x + 9, z + 13, z + 15, col) + [-16, -7, 2].map((k) => line(P(x + k, Y - D + 9, z + 4), P(x + k - 5, Y - D + 13, z - 7), '#8fd8ff', 1.6)).join(''), 38],
+      net: (x, z, col) => [bx(x, x + 34, 18, 4, z, z + 10, ...DK) + [4, 30].map((k) => line(P(x + k, Y - 15, z + 10), P(x + k, Y - 15, z + 29), '#5a6675', 2.6)).join(''), [5, 11, 17, 23].map((k, j) => fy(3.8, x + k, x + k + 3.4, z + 3.5, z + 7, j === 2 ? '#7cff9b' : col)).join(''), 34],
+      heat: (x, z, col) => [bx(x, x + 24, 18, 4, z, z + 41, ...WH) + ring(x + 12, 3.8, z + 30, 5, '#f5f7f9', '#8a94a2', 1.4) + fy(3.8, x + 6, x + 18, z + 7, z + 17, '#20262f'), fy(3.6, x + 7.5, x + 16.5, z + 8, z + 16, '#ff9a3d') + ring(x + 12, 3.6, z + 30, 3, col), 24],
+      printer: (x, z, col) => [bx(x, x + 32, 18, 3, z, z + 13, ...WD) + bx(x + 3, x + 29, 15, 5, z + 13, z + 17, ...DK) + [4, 28].map((k) => line(P(x + k, Y - 6, z + 17), P(x + k, Y - 6, z + 39), '#4a5563', 2.4)).join('') + line(P(x + 4, Y - 6, z + 39), P(x + 28, Y - 6, z + 39), '#4a5563', 2.4) + line(P(x + 4, Y - 6, z + 29), P(x + 28, Y - 6, z + 29), '#8a94a2', 1.8), bx(x + 12, x + 20, 12, 8, z + 17, z + 24, col, col, '#ffffff') + fy(4.8, x + 6, x + 12, z + 14, z + 16, '#7cff9b'), 32],
+      lamp: (x, z, col) => [line(P(x + 9, Y - 10, z), P(x + 9, Y - 10, z + 30), '#8a94a2', 2) + pz([P(x, Y - 10, z + 26), P(x + 18, Y - 10, z + 26), P(x + 14, Y - 10, z + 39), P(x + 4, Y - 10, z + 39)], '#707b8a'), pz([P(x, Y - 10, z + 26), P(x + 18, Y - 10, z + 26), P(x + 14, Y - 10, z + 39), P(x + 4, Y - 10, z + 39)], '#ffe7b0') + ring(x + 9, 9.8, z + 25, 2.4, col), 18],
+      box: (x, z, col, d) => {
+        const m = P(x + 14, Y - 3, z + 13);
+        ico += this._hseIcon(d.icon, m[0], m[1], 15, '#333c49', '', ';transform:translate(-50%,-50%) matrix(0.866,0.5,0,1,0,0)');
+        return [bx(x, x + 28, 19, 3, z, z + 25, ...WH), fy(2.6, x + 3, x + 25, z + 21, z + 23, col), 28];
+      },
+    };
+    // Schreibtisch: Monitore und Computer leuchten nach ihren eigenen Untergeraeten, sonst mit dem Tisch
+    const desk = (x, z, col, sl, key) => {
+      const body = bx(x + 4, x + 8, 18, 3, z, z + 13, ...WD) + bx(x + 84, x + 88, 18, 3, z, z + 13, ...WD) + bx(x, x + 92, 19, 2, z + 13, z + 16, ...WD)
+        + [[8, 42], [47, 81]].map((m) => bx(x + (m[0] + m[1]) / 2 - 3, x + (m[0] + m[1]) / 2 + 3, 13, 9, z + 16, z + 20, ...DK) + bx(x + m[0], x + m[1], 12, 9, z + 19, z + 38, '#20262f', '#171c23', '#39424f')).join('');
+      const scr = [[8, 42], [47, 81]].map((m) => fy(8.8, x + m[0] + 1.6, x + m[1] - 1.6, z + 20.6, z + 36.4, '#7ecbff') + fy(8.6, x + m[0] + 4, x + m[0] + 15, z + 31, z + 33, '#ffffff', 0.9) + fy(8.6, x + m[0] + 4, x + m[0] + 23, z + 26, z + 28, '#ffffff', 0.6)).join('');
+      const pc = OBJ.pc(x + 97, z, sl.pc >= 0 ? sl.d.ch[sl.pc].color || '#26c6da' : '#26c6da');
+      const wrap = (k, t) => (k >= 0 ? `<g data-hd="${sl.d.i}.${k}">${t}</g>` : t);
+      return [
+        body + wrap(sl.pc, pc[0]),
+        wrap(sl.mon, `<g class="hdl" id="hdl_${sl.mon >= 0 ? sl.d.i + '_' + sl.mon : key + '_m'}">${scr}</g>`) + wrap(sl.pc, `<g class="hdl" id="hdl_${sl.pc >= 0 ? sl.d.i + '_' + sl.pc : key + '_p'}">${pc[1]}</g>`),
+        111,
+      ];
+    };
+    let defs = '';
+    let out = '';
+    let lbl = '';
+    const plant = (x, z) => bx(x, x + 9, 13, 5, z, z + 9, '#b5704a', '#8a5236', '#c98660') + [[-4, 21], [1, 27], [6, 28], [12, 22]].map((q) => line(P(x + 4.5, Y - 9, z + 9), P(x + q[0], Y - 9, z + q[1]), '#4f8560', 3)).join('');
+    const counter = (x, z) => bx(x, x + 41, 19, 5, z, z + 22, '#7b8796', '#606b79', '#d9d3c7') + fy(4.8, x + 20, x + 21, z + 2, z + 20, '#4a5563') + fy(4.8, x + 14, x + 17, z + 16, z + 17.4, '#4a5563') + fy(4.8, x + 24, x + 27, z + 16, z + 17.4, '#4a5563');
+    const rooms = [];
+    for (let f = 0; f < RM.ns; f++) rooms.push({ f, z: 13 + 63 * f, x0: 10, x1: 216, pal: f === 0 ? ['#6c6057', '#8a7d71', '#86745d'] : f % 2 ? ['#46607e', '#5f7c9d', '#77634e'] : ['#4f6b5c', '#6b8a78', '#7d6a55'] });
+    rooms.push({ f: 'a', z: H - 1, x0: 52, x1: 160, pal: ['#7d705c', '#94866f', '#665b4c'] });
+    rooms.forEach((rm) => {
+      const id = 'hrm' + rm.f;
+      const z = rm.z;
+      const open = rm.f === 'a' ? [P(5, Y, z), P(X, Y, z), P(X / 2, Y, top), P(5, Y, z + 2)] : [P(5, Y, z), P(X, Y, z), P(X, Y, z + 50), P(5, Y, z + 50)];
+      defs += `<clipPath id="${id}"><polygon points="${s(open)}"/></clipPath>`;
+      const its = RM.slots.filter((q) => q.f === rm.f);
+      const used = its.reduce((a, q) => a + q.w, 0);
+      let rem = rm.x1 - rm.x0 - used;
+      // Zierrat, wo Platz bleibt
+      let deco = null;
+      if (rm.f === 0 && rem >= 46) deco = 'counter';
+      else if (rm.f !== 'a' && rem >= 34) deco = 'plant';
+      const dw = deco === 'counter' ? 41 : deco === 'plant' ? 16 : 0;
+      rem -= dw;
+      const gap = rem / (its.length + (dw ? 2 : 1));
+      let x = rm.x0 + gap;
+      const dAt = deco === 'counter' ? its.filter((q) => q.type !== 'tv').length : its.length;
+      let body = '';
+      let halo = '';
+      let lit = '';
+      const decoSvg = () => {
+        body += deco === 'counter' ? counter(x, z) : plant(x + 4, z);
+        x += dw + gap;
+      };
+      // Wohnzimmer steht im Erdgeschoss immer rechts
+      const sorted = rm.f === 0 ? its.filter((q) => q.type !== 'tv').concat(its.filter((q) => q.type === 'tv')) : its;
+      sorted.forEach((q, n) => {
+        if (deco && n === dAt) decoSvg();
+        const kid = q.kid !== undefined ? q.d.ch[q.kid] : null;
+        const key = kid ? q.d.i + '_' + q.kid : String(q.d.i);
+        const col = vawEsc(kid ? kid.color || q.d.color : q.d.color);
+        const ow = { washer: 29, dryer: 29, dish: 29, fridge: 27, stove: 29, coffee: 34, tv: 70, server: 23, pc: 14, monitor: 40, ac: 38, net: 34, heat: 24, printer: 32, lamp: 18, box: 28, desk: 111 }[q.type];
+        const ox = q.type === 'ac' ? x + q.w / 2 + 2 : x + (q.w - ow) / 2;
+        const r = q.type === 'desk' ? desk(ox, z, col, q, key) : OBJ[q.type](ox, z, col, kid ? { icon: kid.icon || 'mdi:power-plug' } : q.d);
+        const tap = `data-hd="${q.d.i}${kid ? '.' + q.kid : ''}"`;
+        const mid = P(x + q.w / 2, Y - 12, z + 20);
+        defs += `<radialGradient id="hgl_${key}"><stop offset="0" style="stop-color:${col};stop-opacity:0.62"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></radialGradient>`;
+        halo += `<ellipse class="hdl" id="hdh_${key}" cx="${mid[0].toFixed(1)}" cy="${mid[1].toFixed(1)}" rx="${(q.w * 0.62 + 10).toFixed(1)}" ry="${Math.min(46, q.w * 0.42 + 14).toFixed(1)}" fill="url(#hgl_${key})"/>`;
+        body += `<g ${tap}>${r[0]}</g>`;
+        lit += `<g ${tap}>${q.type === 'desk' ? r[1] : `<g class="hdl" id="hdl_${key}">${r[1]}</g>`}</g>`;
+        // Wert auf der Deckenkante unter dem Geraet, darueber ein farbiger Streifen, wenn es laeuft
+        const m = P(x + q.w / 2, Y, z - 10.4);
+        lbl += gl(x + 5, x + q.w - 5, z - 1.8, z + 0.4, 'hdl', `id="hdb_${key}" style="fill:${col}" ${tap}`)
+          + `<text class="hsv" id="hdv_${key}" ${tap} transform="matrix(0.866 0.5 0 1 ${m[0].toFixed(1)} ${m[1].toFixed(1)})"></text>`;
+        x += q.w + gap;
+      });
+      if (deco && sorted.length <= dAt) decoSvg();
+      if (rm.f === 'a') {
+        const bxs = (a) => bx(a, a + 20, 20, 6, z, z + 12, '#a87f52', '#8a6640', '#c49a6b');
+        if (its.length < 2) body = bxs(48) + body + bxs(160);
+      }
+      const shell = pz([P(0, Yb, z), P(0, Y, z), P(0, Y, z + 90), P(0, Yb, z + 90)], rm.pal[0]) + fy(D, 0, X + 80, z, z + 90, rm.pal[1]) + pz([P(0, Yb, z), P(X, Yb, z), P(X, Y, z), P(0, Y, z)], rm.pal[2]);
+      const dark = (k) => `<polygon class="hrk hrk${k}" points="${s(open)}"/>`;
+      out += `<g clip-path="url(#${id})">${shell}${dark(1)}${halo}${body}${dark(2)}${lit}</g>`;
+    });
+    // Schnittkanten: Aussenwand und Decken
+    out += gl(0, 5, 0, H, 'hsb') + gl(X - 4, X, 0, H, 'hsb');
+    for (let f = 0; f <= RM.ns; f++) out += gl(0, X, 63 * f, 63 * f + 13, 'hsb');
+    if (RM.more) {
+      const m = P(26, Y, H - 11.4);
+      lbl += `<text class="hsv off" transform="matrix(0.866 0.5 0 1 ${m[0].toFixed(1)} ${m[1].toFixed(1)})">+${RM.more}</text>`;
+    }
+    out += pg([P(X, 0, 0), P(X, Y, 0), P(X, Y, H), P(X, 0, H)], 'hwr') + wr(0, Y, 0, 6, 'hsk');
+    this._hsIcons += ico;
+    return `<defs>${defs}</defs>${out}${lbl}`;
+  }
+
+  // Symbol als HTML ueber der Zeichnung (wie bei den Kreisen), Lage in Prozent der Zeichenflaeche
+  _hseIcon(icon, x, y, size, col, id, css) {
+    return `<ha-icon${id ? ` id="${id}"` : ''} icon="${vawEsc(icon)}" class="hdi" style="left:${((x / this._hsVW) * 100).toFixed(3)}%;top:${((y / this._hsVH) * 100).toFixed(3)}%;color:${vawEsc(col)};--mdc-icon-size:${((size / this._hsVW) * 100).toFixed(3)}cqw${css || ''}"></ha-icon>`;
+  }
+
+  // Liste im freien Eck: nach Verbrauch sortiert, die Reihenfolge setzt _hseDevUpd
+  _hseList() {
+    const x0 = 14;
+    const x1 = 190;
+    const rows = this._hseRows();
+    this._hsLs = { x0, x1, y: 26, st: 23.6, max: Math.min(rows.length, 10) };
+    const more = rows.length - this._hsLs.max;
+    return (more > 0 ? `<text class="hln" x="${x0 + 23}" y="${(26 + 23.6 * 10).toFixed(1)}" opacity="0.6">+${more} weitere</text>` : '') + rows.map((d) => {
+      this._hsIcons += this._hseIcon(d.icon, x0 + 8, 21, 17, d.color, 'hli_' + d.key);
+      return `<g class="hli" id="hlg_${d.key}"${d.rest ? '' : ` data-hd="${d.i}"`}><rect x="${x0 - 4}" y="-15" width="${x1 - x0 + 8}" height="23" fill="transparent"/><text class="hln" x="${x0 + 23}" y="0">${vawEsc(this._hseCut(d.name, 15))}</text><text class="hlv" id="hlv_${d.key}" x="${x1}" y="0"></text><rect class="hlt" x="${x0 + 23}" y="5" width="${x1 - x0 - 23}" height="3" rx="1.5"/><rect class="hlb" id="hlb_${d.key}" x="${x0 + 23}" y="5" width="0" height="3" rx="1.5" fill="${vawEsc(d.color)}"/></g>`;
+    }).join('');
+  }
+
+  _hseCut(t, n) {
+    const q = String(t);
+    return q.length > n ? q.slice(0, n - 1).trimEnd() + '\u2026' : q;
+  }
+
+  // Zeilen fuer Liste und Kacheln: alle Geraete, dazu der Rest, wenn rest eingeschaltet ist
+  _hseRows() {
+    const c = this._c || {};
+    const r = (this._hsDev || []).map((d) => ({ ...d, key: String(d.i) }));
+    if (c.rest === true || (c.rest && typeof c.rest === 'object')) {
+      const q = typeof c.rest === 'object' ? c.rest : {};
+      r.push({ rest: true, key: 'r', ch: [], o: {}, name: q.name || 'Rest', icon: q.icon || 'mdi:dots-horizontal', color: q.color || '#90a4ae' });
+    }
+    return r;
+  }
+
+  // Kacheln: drei je Reihe, Geraete mit Untergeraeten doppelt breit
+  _hseTilePlan(y0) {
+    const COL = 3;
+    const gap = 9;
+    const w1 = (538 - gap * (COL - 1)) / COL;
+    const h = 64;
+    const rows = [];
+    this._hseRows().forEach((d) => {
+      const span = d.ch.length > 3 ? 3 : d.ch.length ? 2 : 1;
+      let r = rows.find((q) => q.free >= span);
+      if (!r) rows.push((r = { free: COL, it: [] }));
+      r.free -= span;
+      r.it.push({ d, span });
+    });
+    const tiles = [];
+    rows.forEach((r, n) => {
+      // unvollstaendige Reihe auf die ganze Breite strecken
+      const sum = r.it.reduce((a, q) => a + q.span, 0);
+      const u = (538 - gap * (sum - 1)) / sum;
+      let x = 11;
+      r.it.forEach((q) => {
+        const w = u * q.span + gap * (q.span - 1);
+        tiles.push({ d: q.d, span: q.span, x, y: y0 + n * (h + gap), w, h, w1, row: n });
+        x += w + gap;
+      });
+    });
+    return { tiles, h: rows.length * (h + gap) - gap };
+  }
+
+  _hseTiles(swBtn) {
+    const T = this._hsTl;
+    if (!T || !T.tiles.length) return '';
+    const bus = T.y - 14;
+    const firsts = T.tiles.filter((t) => t.row === 0).map((t) => t.x + t.w / 2);
+    let o = `<path class="hbu" d="M${Math.min(...firsts, T.cx).toFixed(1)},${bus} H${Math.max(...firsts, T.cx).toFixed(1)}${firsts.map((x) => ` M${x.toFixed(1)},${bus} V${T.y - 2}`).join('')}"/>`;
+    T.tiles.forEach((t) => {
+      const { d, x, y, w, h } = t;
+      const col = vawEsc(d.color);
+      const w0 = t.span > 1 ? Math.min(w, t.w1) : w;
+      const sw = d.o.switch;
+      const n = Math.max(6, Math.floor((w0 - 46 - (sw ? 32 : 8)) / 6.9));
+      o += `<g class="htg" id="htg_${d.key}"${d.rest ? '' : ` data-hd="${d.i}"`} style="--c:${col}"><rect class="htr" x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${h}" rx="13"/><circle class="htc" cx="${(x + 24).toFixed(1)}" cy="${y + 25}" r="15"/>`
+        + `<text class="htn" x="${(x + 46).toFixed(1)}" y="${y + 21}">${vawEsc(this._hseCut(d.name, n))}</text><text class="htv" id="htv_${d.key}" x="${(x + 46).toFixed(1)}" y="${y + 41}"></text>`
+        + `<rect class="hlt" x="${(x + 13).toFixed(1)}" y="${y + h - 11}" width="${(w - 26).toFixed(1)}" height="3.6" rx="1.8"/><rect class="hlb" id="htb_${d.key}" data-w="${(w - 26).toFixed(1)}" x="${(x + 13).toFixed(1)}" y="${y + h - 11}" width="0" height="3.6" rx="1.8" fill="${col}"/></g>`;
+      this._hsIcons += this._hseIcon(d.icon, x + 24, y + 25, 19, d.color, 'hti_' + d.key);
+      // Untergeraete rechts im breiten Feld
+      const kids = d.ch.slice(0, t.span > 2 ? 6 : 3);
+      const kw = (w - w0 - 6) / Math.max(1, kids.length);
+      kids.forEach((k, j) => {
+        const cx = x + w0 + kw * (j + 0.5);
+        const kc = k.color || d.color;
+        o += `<g data-hd="${d.i}.${j}"><rect x="${(cx - kw / 2).toFixed(1)}" y="${y + 4}" width="${kw.toFixed(1)}" height="${h - 18}" fill="transparent"/><text class="htw" id="htk_${d.i}_${j}" x="${cx.toFixed(1)}" y="${y + 42}"></text></g>`;
+        this._hsIcons += this._hseIcon(k.icon || 'mdi:power-plug', cx, y + 18, 16, kc, `htki_${d.i}_${j}`);
+      });
+      if (sw && swBtn) swBtn('hd_' + d.i, d.o, x + w0 - 20 - 29.6, y + 22 + 27.2, 40, d.color);
+    });
+    return o;
+  }
+
+  // Auswahl auf der Karte (house.picker)
+  _hsePicker() {
+    const c = this._c || {};
+    if (!(c.house && c.house.picker === true) || !(this._hsDev || []).length) return '';
+    const m = this._hsM;
+    const opt = [['cutaway', 'mdi:home-search-outline', 'Aufgeschnittenes Haus', m.cut], ['list', 'mdi:format-list-bulleted', 'Liste', m.list && !m.cut], ['tiles', 'mdi:view-grid-outline', 'Kacheln', m.tiles && !m.cut && !m.list]];
+    const now = opt.find((x) => x[3]) || opt[0];
+    return `<div class="hpk"><button class="hpb" title="Ger\u00e4te-Darstellung w\u00e4hlen"><ha-icon icon="${now[1]}"></ha-icon></button><div class="hpm">${opt.map((x) => `<button data-hp="${x[0]}" class="${x === now ? 'on' : ''}"><ha-icon icon="${x[1]}"></ha-icon><span>${x[2]}</span></button>`).join('')}</div></div>`;
+  }
+
+  // Werte, Leuchten und Reihenfolge der Geraete
+  _hseDevUpd(v) {
+    const sr = this.shadowRoot;
+    const M = this._hsM || {};
+    const devs = this._hsDev || [];
+    if (!devs.length) return;
+    const c = this._c || {};
+    const thr = c.idle_below !== undefined && !isNaN(Number(c.idle_below)) ? Number(c.idle_below) : 1;
+    const on = (p) => p !== null && p !== undefined && !isNaN(p) && Math.abs(p) >= thr;
+    const txt = (p) => (p === null || p === undefined ? '\u2013' : on(p) ? this._fmtP(p) : 'aus');
+    const { p, sum } = this._hseDevVals();
+    const car = this._nodes.find((n) => n.key === 'car');
+    // Rest = alles, was das Haus braucht und hier nicht einzeln steht
+    const val = (d) => (d.rest ? Math.max(0, v.H - sum - (car && car._p ? Math.abs(car._p) : 0)) : p[d.i]);
+    const kid = (d, j) => this._num(d.ch[j].power, 'p');
+    const lit = (id, q) => { const e = sr.getElementById(id); if (e) e.style.opacity = q ? '1' : '0'; };
+    if (M.cut) {
+      this._hsRm.slots.forEach((q) => {
+        const isK = q.kid !== undefined;
+        const key = isK ? q.d.i + '_' + q.kid : String(q.d.i);
+        const w = isK ? kid(q.d, q.kid) : p[q.d.i];
+        lit('hdl_' + key, on(w));
+        lit('hdh_' + key, on(w));
+        lit('hdb_' + key, on(w));
+        if (q.type === 'desk') {
+          if (q.mon >= 0) lit('hdl_' + q.d.i + '_' + q.mon, on(kid(q.d, q.mon)));
+          else lit('hdl_' + key + '_m', on(w));
+          if (q.pc >= 0) lit('hdl_' + q.d.i + '_' + q.pc, on(kid(q.d, q.pc)));
+          else lit('hdl_' + key + '_p', on(w));
+        }
+        const t = sr.getElementById('hdv_' + key);
+        if (t) {
+          this._setTxt(t, txt(w));
+          t.classList.toggle('off', !on(w));
+        }
+      });
+      // Zimmer: hell, wenn Licht brennt; nachts ohne Licht dunkel, am Tag dazwischen
+      const S = c.house && typeof c.house === 'object' ? c.house : {};
+      const k = S.windows === false || this._hseLight() ? 0 : this._hseDark() ? 1 : 0.25;
+      sr.querySelectorAll('.hrk').forEach((e) => { e.style.opacity = String(k); });
+    }
+    const rows = this._hseRows().map((d) => ({ d, w: val(d) }));
+    const mx = Math.max(1, ...rows.map((q) => Math.abs(q.w || 0)));
+    if (M.list && this._hsLs) {
+      const L = this._hsLs;
+      rows.slice().sort((a, b) => Math.abs(b.w || 0) - Math.abs(a.w || 0)).forEach((q, n) => {
+        const g = sr.getElementById('hlg_' + q.d.key);
+        const t = sr.getElementById('hlv_' + q.d.key);
+        const b = sr.getElementById('hlb_' + q.d.key);
+        const i = sr.getElementById('hli_' + q.d.key);
+        if (!g || !t || !b) return;
+        const y = L.y + n * L.st;
+        const op = n >= L.max ? '0' : on(q.w) ? '1' : '0.5';
+        g.style.transform = `translate(0px, ${y.toFixed(1)}px)`;
+        g.style.opacity = op;
+        g.style.pointerEvents = n >= L.max ? 'none' : '';
+        this._setTxt(t, q.d.rest ? this._fmtP(q.w) : txt(q.w));
+        b.setAttribute('width', on(q.w) ? Math.max(4, ((L.x1 - L.x0 - 23) * Math.abs(q.w)) / mx).toFixed(1) : '0');
+        if (i) {
+          i.style.top = (((y - 5) / this._hsVH) * 100).toFixed(3) + '%';
+          i.style.opacity = op;
+        }
+      });
+    }
+    if (M.tiles) {
+      const bu = sr.querySelector('.hbu');
+      const hl = this._links.find((l) => l.id === 'h_home');
+      if (bu) bu.style.stroke = on(sum) && hl ? hl.ca : '';
+      const tl = this._links.find((l) => l.id === 'h_tiles');
+      if (tl && hl) tl.ca = tl.cb = hl.ca;
+      rows.forEach((q) => {
+        const g = sr.getElementById('htg_' + q.d.key);
+        const t = sr.getElementById('htv_' + q.d.key);
+        const b = sr.getElementById('htb_' + q.d.key);
+        const i = sr.getElementById('hti_' + q.d.key);
+        if (!g || !t || !b) return;
+        g.classList.toggle('on', on(q.w));
+        this._setTxt(t, q.d.rest ? this._fmtP(q.w) : txt(q.w));
+        b.setAttribute('width', on(q.w) ? Math.max(5, (Number(b.getAttribute('data-w')) * Math.abs(q.w)) / mx).toFixed(1) : '0');
+        if (i) i.style.opacity = on(q.w) ? '1' : '0.45';
+        q.d.ch.forEach((k, j) => {
+          const e = sr.getElementById(`htk_${q.d.i}_${j}`);
+          const w = kid(q.d, j);
+          if (!e) return;
+          this._setTxt(e, txt(w));
+          const ki = sr.getElementById(`htki_${q.d.i}_${j}`);
+          if (ki) ki.style.opacity = on(w) ? '1' : '0.45';
+        });
+      });
+    }
   }
 
   // Zoomen und Verschieben (Mausrad mit Strg, Pinch, Ziehen, Kn\u00f6pfe)
@@ -5212,7 +5791,7 @@ class FlowCardVAW extends HTMLElement {
     // Schaltplan: jede Leitung f\u00fchrt die Summe der Ziele hinter ihr (positiv = in Pfeilrichtung der Leitung)
     // (die Haus-Ansicht nutzt dieselbe Rechnung: jede Leitung gehoert zu genau einem Gegenstand)
     if (ENG || HSE) {
-      const FE = { solar: S, battery: Bo - Bi, grid: Go - Gi, home: H, car: by.car && by.car._p !== null ? Math.abs(by.car._p) : null };
+      const FE = { solar: S, battery: Bo - Bi, grid: Go - Gi, home: H, car: by.car && by.car._p !== null ? Math.abs(by.car._p) : null, devs: HSE && this._hsTl ? this._hseDevVals().sum : null };
       if (HSE) {
         // Leitung zum Haus in der Farbe der Quelle, die gerade am meisten liefert
         const hl = this._links.find((l) => l.id === 'h_home');
@@ -5328,7 +5907,15 @@ class FlowCardVAW extends HTMLElement {
     }
 
     if (ENG) this._engUpd({ S, Gi, Go, Bo, Bi, H, socAll, kidVals });
-    if (HSE) this._hseUpd({ S, Gi, Go, Bo, Bi, H, socAll, kidVals });
+    if (HSE) {
+      // Anzahl der Geraete steht erst mit den Zustaenden fest (Zaehlerstaende fallen weg)
+      if (!this._hsRe && this._hseDevs().length !== (this._hsDev || []).length) {
+        this._hsRe = true;
+        try { this._applyCfg(); } finally { this._hsRe = false; }
+        return;
+      }
+      this._hseUpd({ S, Gi, Go, Bo, Bi, H, socAll, kidVals });
+    }
 
     // ---- Infozeile unter der Karte (im Schaltplan: Felder im Schriftfeld) ----
     const infoEl = sr.querySelector('.info');
@@ -5976,6 +6563,8 @@ const VAW_SCHEMA = [
     vG(vE('switch', 'Schalter (Knopf an der Beschriftung)'), vB('switch_confirm', 'Vor dem Schalten nachfragen')),
   ]),
   vX('house', 'Haus-Ansicht (Layout Haus)', [
+    vSel('devices', 'Ger\u00e4te zeigen', [['none', 'Nicht zeigen'], ['cutaway', 'Aufgeschnittenes Haus (Ger\u00e4te in den Zimmern)'], ['list', 'Liste oben links, nach Verbrauch sortiert'], ['tiles', 'Kacheln unter dem Haus, mit Schaltern'], ['cutaway+tiles', 'Aufgeschnittenes Haus und Kacheln']]),
+    vB('picker', 'Auswahlknopf auf der Karte (jeder Browser merkt sich die Wahl)'),
     vN('panels', 'Anzahl Module am Dach', 'Standard 8. Ab 2 eingetragenen Panels (Solar) gilt deren Anzahl, dann leuchtet jedes einzeln', { min: 1, max: 24, step: 1 }),
     vB('windows', 'Licht im Haus (Fenster leuchten, wenn es draussen dunkel ist)'),
     vG(vE('person', 'Licht nur, wenn zuhause', 'Person, Tracker oder zone.home; leer = immer'), vE('weather', 'Wetter f\u00fcr das Licht', 'Leer = Wetter-Hintergrund der Karte')),
@@ -6205,6 +6794,8 @@ function vawToForm(cfg) {
   if (d.layout === 'haus') d.layout = 'house';
   d.house = { ...(d.house && typeof d.house === 'object' ? d.house : {}) };
   ['windows', 'garden'].forEach((k) => { if (d.house[k] === undefined) d.house[k] = true; });
+  if (d.house.devices === undefined) d.house.devices = 'none';
+  if (d.house.picker === undefined) d.house.picker = false;
   // Durchmesser-Schieber zeigen den Standardwert 1 (wird beim Speichern wieder entfernt)
   ['grid', 'solar', 'battery', 'home'].forEach((k) => { if (d[k] && typeof d[k] === 'object') { if (d[k].size === undefined) d[k].size = 1; if (d[k].font_size === undefined) d[k].font_size = 1; } });
   const sz1 = (a) => {
@@ -6309,6 +6900,8 @@ function vawFromForm(data, prev) {
     if (d.engineer.load_symbol === 'resistor') delete d.engineer.load_symbol;
   }
   if (d.house) ['windows', 'garden'].forEach((k) => { if (d.house[k] === true) delete d.house[k]; });
+  if (d.house && d.house.devices === 'none') delete d.house.devices;
+  if (d.house && d.house.picker === false) delete d.house.picker;
   if (d.car && d.car.switch_confirm === false) delete d.car.switch_confirm;
   const clean = (o) => {
     if (Array.isArray(o)) {
