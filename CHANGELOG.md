@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+
+House view
+
+- New: `layout: house` draws an isometric house with solar modules, storage, grid pylon and car instead of circles. Labels show power, current and voltage, state of charge, import/export and the 15-minute peak; lines carry the usual animated dots
+- The modules glow with the solar power (each one on its own when `solar.children` lists two or more panels), the storage shows its state of charge as a fill level, the windows light up with the house consumption
+- New: `car` with `soc`, `power`, `plugged`, `range`, `switch` and `body_color` (house view only). The charging cable appears while the car is plugged in or charging
+- New: `house` with `panels`, `windows`, `garden`, `wall_color`, `roof_color` and `positions`. Labels can be moved with the layout assistant, stored separately from the other layouts
+- Works per card, per view and per window orientation, follows light and dark themes, and is in the visual editor
+- Zones and devices are not drawn in the house view; the other layouts are unchanged
+
 ## 1.3.4
 
 Status circles

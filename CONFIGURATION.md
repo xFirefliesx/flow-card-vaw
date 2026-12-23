@@ -477,6 +477,31 @@ Layout-Assistent (zusätzlich):
   # Den Rahmen im Assistenten einfach ziehen; an den vier Ecken sitzen Griffe zum Aufziehen.
   # Die Kreise darin bleiben dabei stehen.
 
+Neu in 1.4.0:
+
+Haus-Ansicht (Layout Haus):
+  layout: house          # auch je Ansicht (views) oder je Ausrichtung: layout: {v: house, h: horizontal}
+  car:                   # optional, nur in der Haus-Ansicht
+    name: Auto
+    soc: sensor.auto_ladestand
+    power: sensor.wallbox_leistung      # Ladeleistung, zählt zum Hausverbrauch wie ein Gerät
+    plugged: binary_sensor.auto_kabel   # angesteckt: zeigt das Ladekabel auch ohne Leistung
+    range: sensor.auto_reichweite
+    switch: switch.wallbox              # Knopf an der Beschriftung
+    switch_confirm: true                # vor dem Schalten nachfragen
+    color: '#26a69a'                    # Leitung und Punkt
+    body_color: '#8d97a5'               # Lackfarbe
+    # auch current, voltage, secondary, font_size
+  house:
+    panels: 8            # Anzahl Module am Dach (1-24). Ab 2 Einträgen in solar.children gilt deren Anzahl,
+                         # dann leuchtet jedes Modul mit seiner eigenen Leistung
+    windows: true        # Fenster leuchten mit dem Hausverbrauch
+    garden: true         # Bäume zeigen
+    wall_color: '#4b5360'  # leer = passend zum hellen bzw. dunklen Design
+    roof_color: '#2b313b'
+    positions: {}        # verschobene Beschriftungen (Layout-Assistent, getrennt von den anderen Layouts)
+  # Netz, Solar, Batterie und Haus nutzen die gewohnte Konfiguration. Zonen und Geräte werden hier nicht gezeichnet.
+
 Neu in 1.3.0:
 
 Schaltplan (Layout Engineer):

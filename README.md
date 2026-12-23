@@ -21,6 +21,7 @@ If you enjoy my work and would like to support future projects, consider buying 
 - Several batteries and several solar strings as small child circles
 - Horizontal and vertical layout, fullscreen button, zoom and pan
 - **Engineer layout**: the same data as a wiring schematic with circuit symbols, bus bars and an optional title block
+- **House view**: an isometric house with solar modules, storage, grid pylon and car, with the values as labels
 - Title, date and time sensors
 - Status of garage door, windows, doors and locks (header pills, info line, badge on a circle, independent circles at the bottom), warning after a configurable time
 - Switch button per device circle and per status entry (toggle lights, open/close the garage door, lock/unlock)
@@ -150,6 +151,20 @@ engineer:
 ```
 
 Solar, battery, inverter, grid, house, zones, devices and sub-devices are drawn as circuit symbols on a drafting sheet, connected by right-angled wires with bus bars and junction dots; active wires carry moving dashes. See [CONFIGURATION.md](CONFIGURATION.md) for all options.
+
+### House view
+
+```yaml
+layout: house                # or as its own view (tab), or per orientation
+car:                         # optional
+  name: Car
+  soc: sensor.car_soc
+  power: sensor.wallbox_power
+  plugged: binary_sensor.car_plugged
+  range: sensor.car_range
+```
+
+Grid, solar, battery and home use the same configuration as the other layouts. The modules glow with the solar power, the storage shows its state of charge and the windows light up with the house consumption. Zones and devices are not drawn in this layout. See [CONFIGURATION.md](CONFIGURATION.md) for all options.
 
 ### Status-only view
 

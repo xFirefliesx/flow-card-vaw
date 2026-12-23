@@ -285,6 +285,64 @@ const VAW_CSS = `
         @media (prefers-reduced-motion: reduce) { ha-card.eng path.ew.on { animation: none; } }
         ha-card.eng circle.ej { transition: fill 0.4s; }
         ha-card.eng.la g.node .hit, ha-card.eng.la g.kid .hit { stroke: var(--primary-color, #03a9f4); stroke-dasharray: 4 3; stroke-opacity: 0.7; }
+        ha-card.hse { --h-wall: #4b5360; --h-roof: #2b313b; --h-car: #8d97a5; --h-dev: #c9ced6; --h-glass: #1b212b; --h-wire: #7f8a99; --h-gnd: #39404b; --h-shade: rgba(0, 0, 0, 0.26); --h-k: 32%; }
+        ha-card.hse.hlt { --h-wall: #eceff3; --h-roof: #6d7786; --h-car: #aab3bf; --h-dev: #ffffff; --h-glass: #5d6b7d; --h-wire: #8a95a3; --h-gnd: #ccd3dc; --h-shade: rgba(30, 41, 59, 0.14); --h-k: 13%; }
+        ha-card.hse .hsc polygon { stroke-linejoin: round; }
+        ha-card.hse .hwl { fill: var(--h-wall); }
+        ha-card.hse .hwr { fill: color-mix(in srgb, var(--h-wall), #000 var(--h-k)); }
+        ha-card.hse .hsk { fill: #000; fill-opacity: 0.16; }
+        ha-card.hse .hfr { fill: color-mix(in srgb, var(--h-wall), #fff 34%); }
+        ha-card.hse .hbr { stroke: color-mix(in srgb, var(--h-wall), #fff 34%); stroke-width: 1.8; }
+        ha-card.hse .hwo { fill: var(--h-glass); }
+        ha-card.hse .hwi { fill: #ffd27a; opacity: 0; transition: opacity 0.8s; }
+        ha-card.hse .hdo { fill: color-mix(in srgb, var(--h-roof), #7a5230 45%); }
+        ha-card.hse .hrr { fill: var(--h-roof); }
+        ha-card.hse .hrl { fill: color-mix(in srgb, var(--h-roof), #fff 16%); }
+        ha-card.hse .hre { fill: color-mix(in srgb, var(--h-roof), #fff 26%); }
+        ha-card.hse .hrg { fill: color-mix(in srgb, var(--h-roof), #fff 42%); }
+        ha-card.hse .hkl { fill: color-mix(in srgb, var(--h-wall), #a5583c 38%); }
+        ha-card.hse .hkr { fill: color-mix(in srgb, color-mix(in srgb, var(--h-wall), #a5583c 38%), #000 24%); }
+        ha-card.hse .hkt { fill: color-mix(in srgb, color-mix(in srgb, var(--h-wall), #a5583c 38%), #fff 22%); }
+        ha-card.hse .hpv { fill: #16233d; stroke: #5c6f92; stroke-width: 0.9; }
+        ha-card.hse .hpl { stroke: #5c6f92; stroke-width: 0.45; opacity: 0.7; }
+        ha-card.hse .hpg { fill: color-mix(in srgb, var(--c, #ff9800), #ffe6a3 38%); transition: opacity 0.8s; pointer-events: none; }
+        ha-card.hse .hyt { fill: color-mix(in srgb, var(--h-dev), #fff 40%); }
+        ha-card.hse .hyl { fill: color-mix(in srgb, var(--h-dev), #000 9%); }
+        ha-card.hse .hyr { fill: color-mix(in srgb, var(--h-dev), #000 20%); }
+        ha-card.hse .hbs { fill: #1b212b; }
+        ha-card.hse .hbf { transition: fill 0.6s; }
+        ha-card.hse .hbf.chg { animation: vaw-pulse 1.8s ease-in-out infinite; }
+        ha-card.hse .hib { fill: #333c49; }
+        ha-card.hse .hwb { fill: #7d8796; transition: fill 0.4s; }
+        ha-card.hse .hma { fill: none; stroke: var(--h-wire); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+        ha-card.hse .hmi { fill: var(--h-wire); }
+        ha-card.hse .hsh { fill: var(--h-shade); }
+        ha-card.hse .hdw { fill: var(--h-gnd); fill-opacity: 0.85; }
+        ha-card.hse .htd { fill: #3d6b4c; }
+        ha-card.hse .htl { fill: #4f8560; }
+        ha-card.hse .htk { fill: #6a5140; }
+        ha-card.hse .hcl { fill: var(--h-car); stroke: var(--h-car); stroke-width: 1; }
+        ha-card.hse .hcr { fill: color-mix(in srgb, var(--h-car), #000 22%); stroke: color-mix(in srgb, var(--h-car), #000 22%); stroke-width: 1; }
+        ha-card.hse .hct { fill: color-mix(in srgb, var(--h-car), #fff 32%); stroke: color-mix(in srgb, var(--h-car), #fff 32%); stroke-width: 1; }
+        ha-card.hse .hcg { fill: #1f2733; }
+        ha-card.hse .hcf { stroke: #000; stroke-opacity: 0.28; stroke-width: 0.8; }
+        ha-card.hse .hcx { fill: #0f141b; }
+        ha-card.hse .hcw { fill: #20262f; }
+        ha-card.hse .hci { fill: #b9c1cc; }
+        ha-card.hse .hcb { fill: #fff3cf; }
+        ha-card.hse g.node text { text-anchor: start; }
+        ha-card.hse .hv { font-weight: 700; font-variant-numeric: tabular-nums; }
+        ha-card.hse .hu { font-weight: 600; }
+        ha-card.hse .hn { fill: var(--secondary-text-color); font-weight: 500; }
+        ha-card.hse .hsl { fill: var(--secondary-text-color); }
+        ha-card.hse .hll { fill: none; stroke: var(--secondary-text-color); stroke-width: 1.2; stroke-opacity: 0.7; }
+        ha-card.hse .hla { stroke: var(--card-background-color, #1c1c1c); stroke-width: 1.4; transition: fill 0.4s; }
+        ha-card.hse path[id^="l_h_"] { stroke-width: 2.8; stroke-linecap: round; }
+        ha-card.hse path[id^="lb_"] { stroke: #000; stroke-width: 5.6; stroke-linecap: round; opacity: 0.22; }
+        ha-card.hse.la g.node .hit { stroke: var(--primary-color, #03a9f4); stroke-dasharray: 4 3; stroke-opacity: 0.7; }
+        ha-card.hse.tap [data-hk] { cursor: pointer; }
+        ha-card.hse.calm .hbf.chg { animation: none; }
+        @media (prefers-reduced-motion: reduce) { ha-card.hse .hbf.chg { animation: none; } }
         .tbw { container-type: inline-size; padding: 10px 0 2px; position: relative; z-index: 2; }
         ha-card.hasfs .tbw, ha-card.haszm .tbw { padding-right: 0; }
         ha-card.fs .tbw { align-self: stretch; padding: 10px 2.6vw 2.4vh; }
@@ -374,6 +432,7 @@ class FlowCardVAW extends HTMLElement {
   // portrait/hochkant bzw. landscape/quer. Fehlt eine Seite, gilt der naheliegende
   // Standard: hochkant senkrecht, quer waagrecht.
   // Dritte Art: 'engineer' zeichnet einen Schaltplan mit Symbolen statt Kreisen.
+  // Vierte Art: 'house' zeichnet ein raeumliches Haus mit Modulen, Speicher, Netz und Auto.
   _layout(orient) {
     const c = this._c || {};
     const o = orient || this._orient();
@@ -382,6 +441,7 @@ class FlowCardVAW extends HTMLElement {
       if (t === 'vertical' || t === 'senkrecht') return 'vertical';
       if (t === 'horizontal' || t === 'waagrecht') return 'horizontal';
       if (t === 'engineer' || t === 'engineering' || t === 'schaltplan') return 'engineer';
+      if (t === 'house' || t === 'haus') return 'house';
       return null;
     };
     const auto = () => (o === 'v' ? 'vertical' : 'horizontal');
@@ -407,10 +467,10 @@ class FlowCardVAW extends HTMLElement {
     return String((legacy ? '' : c0.layout_id) || c0.title || 'karte') + '|' + (v && v.name ? v.name : '');
   }
 
-  // Der Schaltplan (engineer) hat eigene Positionen, getrennt von den Kreis-Layouts
+  // Schaltplan (engineer) und Haus-Ansicht (house) haben eigene Positionen, getrennt von den Kreis-Layouts
   _posKey(orient, legacy) {
     const o = orient || this._orient();
-    return this._posKeyBase(legacy) + '|' + o + (this._layout(o) === 'engineer' ? '|eng' : '');
+    return this._posKeyBase(legacy) + '|' + o + ({ engineer: '|eng', house: '|house' }[this._layout(o)] || '');
   }
 
   // Teilt sich eine andere eingehaengte Karte denselben Speicherplatz (beide ohne Titel und layout_id)?
@@ -592,7 +652,7 @@ class FlowCardVAW extends HTMLElement {
           if (!sh.length) return true;
           return sh.includes(key) || !!(n && sh.includes(n));
         };
-        ['grid', 'solar', 'battery', 'devices'].forEach((k) => { if (!vis(k)) delete base[k]; });
+        ['grid', 'solar', 'battery', 'devices', 'car'].forEach((k) => { if (!vis(k)) delete base[k]; });
         // Sammelkreis "Rest" gehört zu den Geräten: ohne sie fällt er weg, außer er steht selbst in show
         if (base.rest !== undefined && !(sh.length && sh.includes('rest')) && (hi.includes('rest') || !vis('devices'))) delete base.rest;
         // Status: ganz (status) oder getrennt - nur die Kreise unten (status_circles), nur die Chips in Kopf- und Infozeile (status_chips)
@@ -630,8 +690,10 @@ class FlowCardVAW extends HTMLElement {
     const T = VAW_THEMES[c0.theme];
     this._c = T ? Object.assign({}, T, c0) : c0;
     // Schaltplan: feste Positionen stehen unter engineer.positions (die Kreis-Positionen passen dort nicht)
-    const engL = this._layout() === 'engineer';
-    const p = engL ? this._c.engineer && this._c.engineer.positions : this._c.positions;
+    // ebenso die Haus-Ansicht unter house.positions
+    const lay0 = this._layout();
+    const engL = lay0 === 'engineer' || lay0 === 'house';
+    const p = engL ? this._c[lay0] && this._c[lay0].positions : this._c.positions;
     this._pos = {};
     if (p && typeof p === 'object') Object.keys(p).forEach((k) => { if (p[k] && typeof p[k] === 'object') this._pos[k] = vawPosEntry(p[k]); });
     // im Layout-Assistenten verschobene Positionen (pro Benutzer in Home Assistant und im Browser gespeichert) haben Vorrang
@@ -1325,7 +1387,11 @@ class FlowCardVAW extends HTMLElement {
     // Schaltplan (layout: engineer): Symbole, Sammelschienen und Schriftfeld statt Kreisen
     const ENG = this._layout() === 'engineer';
     this._eng = ENG;
-    if (ENG) {
+    // Haus-Ansicht (layout: house): gezeichnetes Haus mit Beschriftungen statt Kreisen
+    const HSE = this._layout() === 'house';
+    this._hse = HSE;
+    const SCH = ENG || HSE; // eigene Zeichnung statt der Kreise
+    if (SCH) {
       OPT.lineW = false;
       OPT.lgrad = false;
     }
@@ -1364,6 +1430,10 @@ class FlowCardVAW extends HTMLElement {
     if (ENG) {
       const nz = Array.isArray(c.zones) ? Math.min(6, c.zones.length) : 0;
       const dim = this._engPlace({ c, nodes, devs, zones: groups.slice(0, nz), kidListOf, kidsCfg, batKidsCfg: (Array.isArray(bc.children) ? bc.children : []).slice(0, 10).map((x) => (typeof x === 'string' ? { soc: x } : { ...x })), gridPhCfg, peakCfg, gridMeter });
+      VW = dim.VW;
+      VH = dim.VH;
+    } else if (HSE) {
+      const dim = this._hsePlace({ c, nodes, peakCfg });
       VW = dim.VW;
       VH = dim.VH;
     } else if (!vert) {
@@ -1517,7 +1587,7 @@ class FlowCardVAW extends HTMLElement {
       }
       VH = Math.max(bottom, 400) + yoff;
     }
-    if (!ENG) {
+    if (!SCH) {
       const seen = new Set();
       let grow = 0;
       const szOf = (n) => {
@@ -1546,7 +1616,7 @@ class FlowCardVAW extends HTMLElement {
         VH += dyT;
       }
     }
-    nodes.forEach((n) => { n.four = !ENG && (n.key === 'grid' || (n.key === 'battery' && bFour)); });
+    nodes.forEach((n) => { n.four = !SCH && (n.key === 'grid' || (n.key === 'battery' && bFour)); });
     this._nodes = nodes;
 
     const gridNode = nodes.find((n) => n.key === 'grid');
@@ -1587,7 +1657,8 @@ class FlowCardVAW extends HTMLElement {
         }
       });
       // verschobene Kreise nie abschneiden: Zeichenfl\u00e4che erweitern und ggf. alles nach rechts/unten schieben
-      const mvd = nodes.filter((n) => n._mv && n.key !== dragKey);
+      const mvd = HSE ? [] : nodes.filter((n) => n._mv && n.key !== dragKey);
+      if (HSE) ({ VW, VH } = this._hseFit(nodes, VW, VH, dragKey));
       if (mvd.length) {
         const rr = (n) => (n.r || 40);
         let x0 = Math.min(...mvd.map((n) => n.x - rr(n) - 70));
@@ -1613,6 +1684,7 @@ class FlowCardVAW extends HTMLElement {
         });
         VW += S.x;
         VH += S.y;
+        if (HSE) this._hsO = { x: this._hsO.x + S.x, y: this._hsO.y + S.y };
       }
     }
     // ---- Verbindungen ----
@@ -1751,6 +1823,8 @@ class FlowCardVAW extends HTMLElement {
     };
     if (ENG) {
       this._engWires(nodes, by, links);
+    } else if (HSE) {
+      this._hseWires(by, links, lc);
     } else if (!vert) {
       L('grid_home', 'grid', 'home', straight);
       L('solar_home', 'solar', 'home', (a, bb) => vh(a.x + 14, a.y, bb.x, bb.y - 14));
@@ -1778,7 +1852,7 @@ class FlowCardVAW extends HTMLElement {
     this._kidBox = null;
     this._peakKid = null;
     const makeKids = (parent, list, prefix, mode, main, opt = {}) => {
-      if (ENG || !parent || !list.length) return;
+      if (SCH || !parent || !list.length) return;
       const k = list.length;
       const rB = Math.round((opt.r || parent.kidR || (main === 'm' ? 33 : k <= 6 ? 26 : 20)) * (parent.kidR ? 1 : SZ));
       const kd = opt.dist !== undefined ? opt.dist : parent.kidDist; // Abstand zum Elternkreis
@@ -1924,6 +1998,7 @@ class FlowCardVAW extends HTMLElement {
     });
     // Schaltplan: Panels, einzelne Batterien, Spitze und Untergeräte als kleine Symbole mit eigenen Leitungen
     if (ENG) kidSvg = this._engKids(nodes, by, links, dragKey, swBtn);
+    if (HSE) this._hseKids(by.solar ? kidsCfg : [], by.battery && Array.isArray(bc.children) ? bc.children.slice(0, 10) : [], by.grid ? gridPhCfg : []);
     // verschobene kleine Kreise nie abschneiden: links/oben alles verschieben (zweiter Durchlauf), rechts/unten erweitern
     {
       const S0 = this._kShift || { x: 0, y: 0 };
@@ -2097,8 +2172,8 @@ class FlowCardVAW extends HTMLElement {
       }
       const A = l.a && l.a.r !== undefined ? l.a : (this._kAbs && this._kAbs[l.a.key]) || null;
       const B = l.b && l.b.r !== undefined ? l.b : (this._kAbs && this._kAbs[l.b.key]) || null;
-      if (ENG) {
-        // Schaltplan: Leitungen folgen immer den Symbolen, keine eigenen Griffe
+      if (SCH) {
+        // Schaltplan und Haus: Leitungen folgen immer der Zeichnung, keine eigenen Griffe
       } else if (q && q.c1 && q.c2 && A && B) {
         l.d = route2(A, B, q.c1, q.c2);
       } else if (q && (q.x || q.y) && pa && pb) {
@@ -2110,7 +2185,7 @@ class FlowCardVAW extends HTMLElement {
           l.d = `M${pa.x.toFixed(1)},${pa.y.toFixed(1)} Q${cx2.toFixed(1)},${cy2.toFixed(1)} ${pb.x.toFixed(1)},${pb.y.toFixed(1)}`;
         }
       }
-      if (this._la && !ENG) {
+      if (this._la && !SCH) {
         // Griffe sitzen auf den beiden rechten Winkeln; hat die Bahn keine oder nur eine Ecke,
         // werden zwei Punkte auf der Strecke genommen, damit sich beide ziehen lassen
         const cs = pathCorners(l.d);
@@ -2143,7 +2218,7 @@ class FlowCardVAW extends HTMLElement {
     let frameSvg = '';
     let zfSvg = '';
     this._zfAbs = {};
-    nodes.filter((n) => !ENG && /^z\d+$/.test(n.key)).forEach((zn) => {
+    nodes.filter((n) => !SCH && /^z\d+$/.test(n.key)).forEach((zn) => {
       const on = zn.cfg && (zn.cfg.frame === true || (c.zone_frames === true && zn.cfg.frame !== false));
       if (!on) return;
       const grp = [zn].concat(nodes.filter((n) => n.key.indexOf(zn.key + 'd') === 0 && /^z\d+d\d+$/.test(n.key)));
@@ -2245,6 +2320,7 @@ class FlowCardVAW extends HTMLElement {
         dots += `<path id="p_${l.id}" d="${l.d}" fill="none" stroke="none"/>${mks}`;
         continue;
       }
+      if (HSE) paths += `<path id="lb_${l.id}" d="${l.d}" fill="none"/>`;
       paths += `<path id="l_${l.id}" d="${l.d}" fill="none" stroke="${l.ca}" stroke-width="2" opacity="0.3"/>`;
       // Partikel nach Quelle: Funken bei Solar/Batterie, Tropfen sonst
       const mkk = OPT.mk === 'particles' ? (['solar', 'battery'].includes(l.a.key) || ['solar', 'battery'].includes(l.b.key) ? 'spark' : 'drop') : OPT.mk;
@@ -2254,7 +2330,7 @@ class FlowCardVAW extends HTMLElement {
       let mks = '';
       for (let i = 0; i < OPT.ndot; i++) {
         const sf = i ? '_' + i : '';
-        const mkEl = mkk === 'dot' ? `<circle id="dot_${l.id}${sf}" r="4.5"` : part ? `<g id="dot_${l.id}${sf}"` : `<path id="dot_${l.id}${sf}" d="${vawMk(mkk, 5)}"`;
+        const mkEl = mkk === 'dot' ? `<circle id="dot_${l.id}${sf}" r="${HSE ? 3.8 : 4.5}"` : part ? `<g id="dot_${l.id}${sf}"` : `<path id="dot_${l.id}${sf}" d="${vawMk(mkk, 5)}"`;
         const body = part ? `<g transform="scale(1.7)">${mkk === 'spark' ? vawSpark(i) : vawDrop()}</g>` : '';
         mks += `${mkEl} fill="${l.ca}" visibility="hidden"><animateMotion id="am_${l.id}${sf}" dur="3s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"${mkk === 'dot' ? '' : ' rotate="auto"'}><mpath href="#p_${l.id}"/></animateMotion>${body}</${mkEnd}>`;
       }
@@ -2266,7 +2342,7 @@ class FlowCardVAW extends HTMLElement {
     let circles = '';
     let icons = '';
     // Linien als Punktfolgen: Namen neben den Kreisen sollen keine Linie ber\u00fchren
-    const lnPts = ENG ? [] : links.map((l) => vawPathPts(l.d)).filter((pp) => pp.length).map((pp) => {
+    const lnPts = SCH ? [] : links.map((l) => vawPathPts(l.d)).filter((pp) => pp.length).map((pp) => {
       let x0 = 1e9;
       let y0 = 1e9;
       let x1 = -1e9;
@@ -2276,7 +2352,8 @@ class FlowCardVAW extends HTMLElement {
     });
     const lnHit = (x0, y0, x1, y1) => lnPts.some((L) => !(L.x1 < x0 || L.x0 > x1 || L.y1 < y0 || L.y0 > y1) && L.pp.some(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1));
     if (ENG) circles = this._engJunctionSvg() + nodes.map((n) => this._engSymSvg(n, false, swBtn)).join('');
-    for (const n of ENG ? [] : nodes) {
+    if (HSE) circles = nodes.map((n) => this._hseLabel(n, swBtn)).join('');
+    for (const n of SCH ? [] : nodes) {
       const col = n.cfg.color;
       const s = n.dev ? (n.r <= 34 ? 0.7 : 0.85) : 1;
       const lbl = '';
@@ -2443,8 +2520,10 @@ class FlowCardVAW extends HTMLElement {
       const nd = nodes.find((n) => String(n.cfg.name).toLowerCase() === String(o.at).toLowerCase() || n.key === o.at);
       if (!nd) return;
       const rb = nd.r >= 40 ? 13 : 11;
-      const bx = nd.x - nd.r * 0.74;
-      const by0 = nd.y - nd.r * 0.68;
+      // Haus-Ansicht: Abzeichen am Gegenstand selbst, nicht auf der Beschriftung
+      const ap = HSE ? this._hseP(...nd.hs.at) : null;
+      const bx = ap ? ap[0] - 18 : nd.x - nd.r * 0.74;
+      const by0 = ap ? ap[1] - 14 : nd.y - nd.r * 0.68;
       this._stb.push({ i });
       stbSvg += `<g class="stb" id="stb_${i}" data-st="${i}:-1"><circle cx="${bx.toFixed(1)}" cy="${by0.toFixed(1)}" r="${rb + 4}" fill="transparent"/><circle cx="${bx.toFixed(1)}" cy="${by0.toFixed(1)}" r="${rb}" fill="var(--card-background-color, #fff)"/><circle id="stbk_${i}" cx="${bx.toFixed(1)}" cy="${by0.toFixed(1)}" r="${rb}" fill="none" stroke="#888" stroke-width="2.5"/><g id="stbc_${i}" visibility="hidden"><circle cx="${(bx - rb * 0.75).toFixed(1)}" cy="${(by0 - rb * 0.75).toFixed(1)}" r="7" fill="#e53935"/><text id="stbn_${i}" x="${(bx - rb * 0.75).toFixed(1)}" y="${(by0 - rb * 0.75 + 3).toFixed(1)}" style="font-size:9px;font-weight:600;fill:#fff">0</text></g></g>`;
       stbIcons += `<ha-icon id="stbi_${i}" icon="mdi:door-closed" style="left:${(bx / VW) * 100}%;top:${(by0 / VH) * 100}%;color:#888;--mdc-icon-size:${(((rb + 1) / VW) * 100).toFixed(3)}cqw"></ha-icon>`;
@@ -2493,7 +2572,7 @@ class FlowCardVAW extends HTMLElement {
       const P = this._pos || {};
       const ks = Object.keys(P).filter((k) => vawPosUsed(P[k]));
       const vn = viewsL.length > 1 && viewsL[this._vi] ? '# in Ansicht "' + (viewsL[this._vi].name || this._vi + 1) + '" (unter views) einfuegen\n' : '';
-      const ind = ENG ? '    ' : '  ';
+      const ind = SCH ? '    ' : '  ';
       const one = (k) => {
         const q = P[k];
         if (Array.isArray(q.c1) && Array.isArray(q.c2)) return `${ind}${k}: {c1: [${q.c1[0]}, ${q.c1[1]}], c2: [${q.c2[0]}, ${q.c2[1]}]}`;
@@ -2501,14 +2580,14 @@ class FlowCardVAW extends HTMLElement {
         return `${ind}${k}: {x: ${q.x || 0}, y: ${q.y || 0}${wh}}`;
       };
       // Schaltplan: eigene Positionen unter engineer.positions
-      if (ENG) return vn + 'engineer:\n' + (ks.length ? '  positions:\n' + ks.map(one).join('\n') : '  positions: {}');
+      if (SCH) return vn + (ENG ? 'engineer' : 'house') + ':\n' + (ks.length ? '  positions:\n' + ks.map(one).join('\n') : '  positions: {}');
       return vn + (ks.length ? 'positions:\n' + ks.map(one).join('\n') : 'positions: {}');
     };
     this._laYamlText = laYaml;
     // Positionen gelten je Fenster-Ausrichtung: Knopf, der sie in die andere uebernimmt
     const laOth = this._orient() === 'v' ? 'quer' : 'hochkant';
     const laHtml = (c.layout_assistant === true ? `<div class="labtn${this._la ? ' on' : ''}" data-act="la" title="Layout bearbeiten"><ha-icon icon="mdi:cursor-move"></ha-icon></div>` : '')
-      + (this._la ? `${this._laTxt ? `<textarea class="lat" readonly>${esc(laYaml())}</textarea>` : ''}<div class="labar"><span>${ENG ? 'Symbole ziehen' : 'Kreise ziehen'}${this._posShared() ? ' · <b class="lawarn">Eine andere Karte nutzt denselben Speicherplatz: layout_id setzen</b>' : ''}</span><button data-act="lagrid">Raster ${this._laGrid === false ? 'aus' : 'an'}</button><button data-act="laflip" title="Diese Anordnung auch f\u00fcr ${laOth} \u00fcbernehmen">${this._laFlip ? '\u00dcbernommen' : 'f\u00fcr ' + laOth + ' \u00fcbernehmen'}</button><button data-act="laundo"${this._laU && this._laU.length ? '' : ' disabled'} title="Letzten Schritt zur\u00fccknehmen">R\u00fcckg\u00e4ngig</button><button data-act="lareset" title="Alle Positionen dieser Ansicht und Ausrichtung verwerfen">Zur\u00fccksetzen</button><button data-act="lacopy">YAML</button><button data-act="ladone">Fertig</button></div>` : '');
+      + (this._la ? `${this._laTxt ? `<textarea class="lat" readonly>${esc(laYaml())}</textarea>` : ''}<div class="labar"><span>${ENG ? 'Symbole ziehen' : HSE ? 'Beschriftungen ziehen' : 'Kreise ziehen'}${this._posShared() ? ' · <b class="lawarn">Eine andere Karte nutzt denselben Speicherplatz: layout_id setzen</b>' : ''}</span><button data-act="lagrid">Raster ${this._laGrid === false ? 'aus' : 'an'}</button><button data-act="laflip" title="Diese Anordnung auch f\u00fcr ${laOth} \u00fcbernehmen">${this._laFlip ? '\u00dcbernommen' : 'f\u00fcr ' + laOth + ' \u00fcbernehmen'}</button><button data-act="laundo"${this._laU && this._laU.length ? '' : ' disabled'} title="Letzten Schritt zur\u00fccknehmen">R\u00fcckg\u00e4ngig</button><button data-act="lareset" title="Alle Positionen dieser Ansicht und Ausrichtung verwerfen">Zur\u00fccksetzen</button><button data-act="lacopy">YAML</button><button data-act="ladone">Fertig</button></div>` : '');
     const ttHrs = this._ttHours();
     const ttHtml = c.time_travel === true
       ? (this._ttOn
@@ -2540,12 +2619,12 @@ class FlowCardVAW extends HTMLElement {
     if (sheet && this.shadowRoot.adoptedStyleSheets[0] !== sheet) this.shadowRoot.adoptedStyleSheets = [sheet];
     this.shadowRoot.innerHTML = `
       ${sheet ? '' : '<style>' + VAW_CSS + '</style>'}
-      <ha-card class="${c.fullscreen_button === false ? '' : 'hasfs'}${OPT.zoom ? ' haszm' : ''}${hdr || infoOn ? ' hasx' : ''}${this._la ? ' la' : ''}${c.layout_assistant === true ? ' hasla' : ''}${c.time_travel === true ? ' hastb' : ''}${c.time_travel === true && this._ttOn ? ' hastt' : ''}${this._ttOn ? ' tton' : ''}${OPT.grad && !ENG ? ' grad' : ''}${OPT.glow && !ENG ? ' glow' : ''}${OPT.tap ? ' tap' : ''}${ENG ? ' eng' : ''}${OPT.ns !== 1 ? ' nsc' : ''}" style="--ar:${arUse.toFixed(4)};--extra:${extraH}px;--ns:${OPT.ns};--vaw-lim:${this._lim.color};--calm-dim:${c.calm && c.calm.dim !== undefined && !isNaN(Number(c.calm.dim)) ? Math.max(0.2, Math.min(1, Number(c.calm.dim))) : 0.75}">
+      <ha-card class="${c.fullscreen_button === false ? '' : 'hasfs'}${OPT.zoom ? ' haszm' : ''}${hdr || infoOn ? ' hasx' : ''}${this._la ? ' la' : ''}${c.layout_assistant === true ? ' hasla' : ''}${c.time_travel === true ? ' hastb' : ''}${c.time_travel === true && this._ttOn ? ' hastt' : ''}${this._ttOn ? ' tton' : ''}${OPT.grad && !SCH ? ' grad' : ''}${OPT.glow && !SCH ? ' glow' : ''}${OPT.tap ? ' tap' : ''}${ENG ? ' eng' : ''}${HSE ? ' hse' : ''}${OPT.ns !== 1 ? ' nsc' : ''}" style="--ar:${arUse.toFixed(4)};--extra:${extraH}px;--ns:${OPT.ns};--vaw-lim:${this._lim.color};--calm-dim:${c.calm && c.calm.dim !== undefined && !isNaN(Number(c.calm.dim)) ? Math.max(0.2, Math.min(1, Number(c.calm.dim))) : 0.75}">
         ${hdr}
         ${tabsHtml}
         <div class="wrap${OPT.zoom ? ' zm' : ''}">
           <div class="zi">
-            <svg viewBox="0 0 ${VW} ${VH}">${defsSvg}${ENG && !SO ? this._engSheetSvg(VW, VH) : ''}${gridSvg}${SO ? '<g style="display:none">' : ''}${frameSvg}${paths}${dots}${circles}${kidSvg}${llSvg}${SO ? '' : stSvg}${swSvg}${stbSvg}${zfSvg}${lnhSvg}${SO ? '</g>' + stSvg : ''}${swSvgSt}${guideSvg}</svg>
+            <svg viewBox="0 0 ${VW} ${VH}">${defsSvg}${ENG && !SO ? this._engSheetSvg(VW, VH) : ''}${HSE && !SO ? this._hseScene(by, kidsCfg.length) : ''}${gridSvg}${SO ? '<g style="display:none">' : ''}${frameSvg}${paths}${dots}${circles}${kidSvg}${llSvg}${SO ? '' : stSvg}${swSvg}${stbSvg}${zfSvg}${lnhSvg}${SO ? '</g>' + stSvg : ''}${swSvgSt}${guideSvg}</svg>
             ${SO ? '<div style="display:none">' + icons + stbIcons + '</div>' + stIcons : icons + stIcons + stbIcons}
           </div>
         </div>
@@ -2841,6 +2920,14 @@ class FlowCardVAW extends HTMLElement {
           return;
         }
         if (!OPT.tap) return;
+        // Haus-Ansicht: Antippen des Gegenstands wirkt wie auf seine Beschriftung
+        const hk = e.target.closest ? e.target.closest('[data-hk]') : null;
+        if (hk) {
+          const hn = this._nodes.find((n) => n.key === hk.getAttribute('data-hk'));
+          const he = hn ? this._tapEntity(hn.cfg) : null;
+          if (he) this._moreInfo(he);
+          return;
+        }
         const g = e.target.closest ? e.target.closest('g.node, g.kid') : null;
         if (!g) return;
         let ent = null;
@@ -3459,6 +3546,406 @@ class FlowCardVAW extends HTMLElement {
         if (el && el.textContent !== txt[id]) el.textContent = txt[id];
       });
     }
+  }
+
+  // ================= Haus-Ansicht (layout: house) =================
+  // Raumkoordinaten: x nach rechts vorn, y nach links vorn, z nach oben (Ursprung = hintere Hausecke)
+  _hseP(x, y, z) {
+    const o = this._hsO || { x: 0, y: 0 };
+    return [o.x + (x - y) * 0.866, o.y + (x + y) * 0.5 - z];
+  }
+
+  // Beschriftungen samt Ankerpunkt am Gegenstand. n.x/n.y = linker Rand und Grundlinie des Wertes.
+  _hsePlace(x) {
+    const { c, nodes, peakCfg } = x;
+    this._hsO = { x: 256, y: 236 };
+    const obj = (o) => (o && typeof o === 'object' ? o : {});
+    const add = (key, lx, ly, at, cfg, def, base) => {
+      if (!cfg) return;
+      const q = { ...def, ...obj(cfg) };
+      const m = Number(q.font_size);
+      const fm = !isNaN(m) && m > 0 ? Math.max(0.5, Math.min(2.5, m)) : 1;
+      const nl = base + (q.current || q.voltage ? 1 : 0) + (q.secondary ? 1 : 0);
+      const nm = q.name === undefined || q.name === null ? '' : String(q.name);
+      nodes.push({ key, x: lx, y: ly, r: 40, szf: 1, cfg: q, hs: { at, fm, nl, w: Math.max(key === 'grid' && peakCfg ? 124 : 96, 8.4 * nm.length) * fm } });
+    };
+    const HS = this._hsG;
+    const low = 462; // Grundlinie der unteren Reihe
+    add('grid', 424, low, [HS.mx, HS.my, 0], c.grid, { name: 'Netz', color: '#4c8dbe' }, 1 + (peakCfg ? 1 : 0));
+    add('solar', 290, 36, [HS.X * 0.78, 58, HS.H + HS.R * 0.44], c.solar, { name: 'Solar', color: '#ff9800' }, 0);
+    add('battery', 406, 160, [HS.X + 22, 17, 52], c.battery, { name: 'Batterie', color: '#e91e63' }, 1);
+    const hm = { key: 'home', x: 230, y: low, r: 40, szf: 1, cfg: { name: 'Haus', color: '#1e88e5', ...obj(c.home) }, hs: { at: [HS.hx, HS.Y + 5, 34], fm: 1, nl: 0, w: 96 } };
+    {
+      const m = Number(hm.cfg.font_size);
+      if (!isNaN(m) && m > 0) hm.hs.fm = Math.max(0.5, Math.min(2.5, m));
+      hm.hs.nl = (hm.cfg.current || hm.cfg.voltage ? 1 : 0) + (hm.cfg.secondary ? 1 : 0);
+      hm.hs.w = Math.max(96, 8.4 * String(hm.cfg.name || '').length) * hm.hs.fm;
+    }
+    this._home = hm;
+    nodes.push(hm);
+    add('car', 38, low, [HS.cx + 46, HS.cy + 48, 8], c.car, { name: 'Auto', color: '#26a69a' }, 1);
+    const bot = nodes.filter((n) => n.y === low);
+    return { VW: 560, VH: Math.ceil(Math.max(...bot.map((n) => n.y + 26 * n.hs.fm + 16 * n.hs.fm * Math.max(1, n.hs.nl)))) };
+  }
+
+  // Zeichenflaeche: verschobene Beschriftungen nie abschneiden (die Szene wandert mit)
+  _hseFit(nodes, VW, VH, dragKey) {
+    const m = nodes.filter((n) => n._mv && n.key !== dragKey);
+    if (!m.length) return { VW, VH };
+    const dx = Math.max(0, -Math.min(...m.map((n) => n.x - 8)));
+    const dy = Math.max(0, -Math.min(...m.map((n) => n.y - 32 * n.hs.fm)));
+    if (dx || dy) {
+      nodes.forEach((n) => { n.x += dx; n.y += dy; });
+      this._hsO = { x: this._hsO.x + dx, y: this._hsO.y + dy };
+    }
+    return {
+      VW: Math.max(VW + dx, ...m.map((n) => n.x + n.hs.w + 12)),
+      VH: Math.max(VH + dy, ...m.map((n) => n.y + (26 + 16 * Math.max(1, n.hs.nl)) * n.hs.fm)),
+    };
+  }
+
+  // Masse der Szene an einer Stelle: X/Y Grundflaeche, H Wandhoehe, R Dachhoehe, O Dachueberstand
+  get _hsG() {
+    return { X: 170, Y: 150, H: 95, R: 72, O: 11, hy: 98, hx: 153, wx: 63, cx: -4, cy: 212, mx: 305, my: 52 };
+  }
+
+  // Streckenzug mit leicht gerundeten Ecken
+  _hsePath(pts, r) {
+    const f = (v) => v.toFixed(1);
+    let d = `M${f(pts[0][0])},${f(pts[0][1])}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [a, b, e] = [pts[i - 1], pts[i], pts[i + 1]];
+      const l1 = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const l2 = Math.hypot(e[0] - b[0], e[1] - b[1]);
+      const q = Math.min(r, l1 / 2, l2 / 2);
+      if (!(q > 0.5)) {
+        d += ` L${f(b[0])},${f(b[1])}`;
+        continue;
+      }
+      d += ` L${f(b[0] + ((a[0] - b[0]) / l1) * q)},${f(b[1] + ((a[1] - b[1]) / l1) * q)} Q${f(b[0])},${f(b[1])} ${f(b[0] + ((e[0] - b[0]) / l2) * q)},${f(b[1] + ((e[1] - b[1]) / l2) * q)}`;
+    }
+    const z = pts[pts.length - 1];
+    return d + ` L${f(z[0])},${f(z[1])}`;
+  }
+
+  // Leitungen: alles laeuft ueber den Verteiler an der rechten Wand, das Auto haengt am Haus
+  _hseWires(by, links, lc) {
+    const G = this._hsG;
+    const P = (x, y, z) => this._hseP(x, y, z);
+    const w = G.X + 2;
+    const g = G.Y + 2;
+    const hub = { key: 'hub', x: P(w, G.hy, 56)[0], y: P(w, G.hy, 56)[1], cfg: { color: '#9e9e9e' } };
+    const add = (id, a, b, sum, col, pts) => links.push({ id, a, b, d: this._hsePath(pts, 5), ca: col, cb: col, ci: 'var(--h-wire)', sum: [sum] });
+    const ze = G.H - (G.R * G.O) / (G.X / 2);
+    if (by.solar) {
+      const u = 0.9;
+      add('h_solar', by.solar, hub, 'solar', lc(by.solar), [P(G.X / 2 + u * (G.X / 2 + G.O), G.hy, G.H + G.R - u * (G.H + G.R - ze) + 2), P(G.X + G.O, G.hy, ze), P(w, G.hy, ze - 5), P(w, G.hy, 71)]);
+    }
+    if (by.battery) add('h_battery', by.battery, hub, 'battery', lc(by.battery), [P(w + 6, 50, 56), P(w + 6, G.hy - 12, 56)]);
+    if (by.grid) add('h_grid', hub, by.grid, 'grid', lc(by.grid), [P(w + 4, G.hy - 5, 42), P(w + 4, G.hy - 5, 0), P(G.mx, G.hy - 5, 0), P(G.mx, G.my, 0)]);
+    add('h_home', hub, by.home, 'home', lc(by.home), [P(w + 4, G.hy + 6, 42), P(w + 4, G.hy + 6, 28), P(w, g, 28), P(G.hx, g, 28), P(G.hx, g, 34)]);
+    if (by.car) {
+      const a = P(G.wx, g + 3, 32);
+      const b = P(G.cx + 90, G.cy + 2, 29);
+      const run = this._hsePath([P(G.hx, g, 56), P(G.hx, g, 76), P(G.wx, g, 76), P(G.wx, g, 53)], 5);
+      const f = (v) => v.toFixed(1);
+      links.push({
+        id: 'h_car', a: by.home, b: by.car, ca: lc(by.car), cb: lc(by.car), ci: 'var(--h-wire)', sum: ['car'],
+        d: `${run} L${f(a[0])},${f(a[1])} C${f(a[0] - 1)},${f(a[1] + 34)} ${f(b[0] + 14)},${f(b[1] + 12)} ${f(b[0])},${f(b[1])}`,
+      });
+    }
+  }
+
+  // Einzelwerte (Panels, Batterien, Phasen) nur als Zahlen: fuer Summen, Ladestand und das Leuchten der Module
+  _hseKids(solar, bat, phases) {
+    const put = (list, pre, key) => list.forEach((raw, i) => this._kids.push({ o: typeof raw === 'string' ? { [key]: raw } : { ...raw }, id: pre + i, col: '#888', socRing: false, KC: 0 }));
+    put(solar, 'solar_c', 'power');
+    put(bat, 'bat_c', 'soc');
+    put(phases, 'gph_', 'power');
+  }
+
+  // Die Szene selbst: Haus, Dach mit Modulen, Speicher, Verteiler, Mast und Auto
+  _hseScene(by, kidsN) {
+    const G = this._hsG;
+    const { X, Y, H, R, O } = G;
+    const c = this._c || {};
+    const S = c.house && typeof c.house === 'object' ? c.house : {};
+    const P = (x, y, z) => this._hseP(x, y, z);
+    const s = (pts) => pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    const pg = (pts, cls, at) => `<polygon class="${cls}" points="${s(pts)}"${at ? ' ' + at : ''}/>`;
+    // Quader: sichtbar sind Deckel, linke (y1) und rechte Seite (x1)
+    const box = (x0, x1, y0, y1, z0, z1, k) => pg([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], k + 'l')
+      + pg([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], k + 'r')
+      + pg([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], k + 't');
+    const gl = (x0, x1, z0, z1, cls, at) => pg([P(x0, Y, z0), P(x1, Y, z0), P(x1, Y, z1), P(x0, Y, z1)], cls, at); // auf der Giebelwand
+    const wr = (y0, y1, z0, z1, cls, at) => pg([P(X, y0, z0), P(X, y1, z0), P(X, y1, z1), P(X, y0, z1)], cls, at); // auf der rechten Wand
+    const ln = (a, b, cls) => `<line class="${cls}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`;
+    const top = H + R;
+    const ze = H - (R * O) / (X / 2); // Traufe
+    let o = '';
+    // Boden
+    const m = P(X / 2 + 30, Y / 2 + 40, 0);
+    o += `<defs><radialGradient id="vhg"><stop offset="0" style="stop-color:var(--h-gnd);stop-opacity:0.9"/><stop offset="0.55" style="stop-color:var(--h-gnd);stop-opacity:0.45"/><stop offset="1" style="stop-color:var(--h-gnd);stop-opacity:0"/></radialGradient></defs><ellipse cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" rx="300" ry="168" fill="url(#vhg)"/>`;
+    if (by.car) o += pg([P(-16, Y, 0), P(122, Y, 0), P(122, G.cy + 58, 0), P(-16, G.cy + 58, 0)], 'hdw');
+    o += pg([P(X, 0, 0), P(X + 58, -6, 0), P(X + 58, Y - 16, 0), P(X, Y, 0)], 'hsh');
+    // Garten
+    if (S.garden !== false) {
+      const tree = (x, y, k) => {
+        const b = P(x, y, 0);
+        const t = (px, py, r, cls) => `<circle class="${cls}" cx="${(b[0] + px * k).toFixed(1)}" cy="${(b[1] + py * k).toFixed(1)}" r="${(r * k).toFixed(1)}"/>`;
+        return `<ellipse class="hsh" cx="${(b[0] + 5 * k).toFixed(1)}" cy="${b[1].toFixed(1)}" rx="${17 * k}" ry="${7 * k}"/><rect class="htk" x="${(b[0] - 2.2 * k).toFixed(1)}" y="${(b[1] - 26 * k).toFixed(1)}" width="${4.4 * k}" height="${26 * k}"/>`
+          + t(4, -38, 19, 'htd') + t(-9, -34, 14, 'htd') + t(-3, -45, 17, 'htl');
+      };
+      o += tree(-52, 84, 1.05) + tree(-34, 126, 0.68);
+    }
+    // Waende
+    o += '<g data-hk="home">';
+    o += pg([P(X, 0, 0), P(X, Y, 0), P(X, Y, H), P(X, 0, H)], 'hwr');
+    o += pg([P(0, Y, 0), P(X, Y, 0), P(X, Y, H), P(X / 2, Y, top), P(0, Y, H)], 'hwl');
+    o += wr(0, Y, 0, 6, 'hsk') + gl(0, X, 0, 6, 'hsk');
+    // Fenster und Tuer; die Scheiben (hwi) leuchten mit dem Hausverbrauch
+    const win = (f, a0, a1, z0, z1) => f(a0 - 2.5, a1 + 2.5, z0 - 2.5, z1 + 2.5, 'hfr') + f(a0, a1, z0, z1, 'hwo') + f(a0, a1, z0, z1, 'hwi');
+    o += win(gl, 86, 134, 36, 64) + ln(P(110, Y, 36), P(110, Y, 64), 'hbr');
+    o += win(gl, 64, 92, 98, 120) + ln(P(78, Y, 98), P(78, Y, 120), 'hbr');
+    o += win(wr, 118, 138, 42, 70);
+    o += gl(14, 42, 0, 52, 'hfr') + gl(17, 39, 0, 49, 'hdo') + gl(22, 34, 28, 43, 'hwo') + gl(22, 34, 28, 43, 'hwi');
+    o += '</g>';
+    // Dach: hintere Flaeche, Kamin, vordere Flaeche mit Kanten
+    o += pg([P(X / 2, -O, top), P(X / 2, Y + O, top), P(-O, Y + O, ze), P(-O, -O, ze)], 'hrl');
+    o += box(48, 66, 34, 52, H + 24, top + 20, 'hk') + pg([P(51, 37, top + 20), P(63, 37, top + 20), P(63, 49, top + 20), P(51, 49, top + 20)], 'hsk');
+    o += pg([P(X / 2, -O, top), P(X / 2, Y + O, top), P(X + O, Y + O, ze), P(X + O, -O, ze)], 'hrr');
+    o += pg([P(X + O, -O, ze), P(X + O, Y + O, ze), P(X + O, Y + O, ze - 5), P(X + O, -O, ze - 5)], 'hre');
+    o += pg([P(-O, Y + O, ze), P(X / 2, Y + O, top), P(X + O, Y + O, ze), P(X + O, Y + O, ze - 5), P(X / 2, Y + O, top - 7), P(-O, Y + O, ze - 5)], 'hrg');
+    // Module: so viele wie Panels eingetragen sind (ab 2), sonst house.panels (Standard 8)
+    if (by.solar) {
+      const np = Number(S.panels);
+      const N = kidsN >= 2 ? kidsN : S.panels !== undefined && S.panels !== '' && !isNaN(np) ? Math.max(1, Math.min(24, Math.round(np))) : 8;
+      const rows = N <= 3 ? 1 : N <= 14 ? 2 : 3;
+      const cols = Math.ceil(N / rows);
+      const u0 = rows === 1 ? 0.26 : 0.1;
+      const u1 = rows === 1 ? 0.74 : 0.88;
+      const y0 = 8;
+      const y1 = Y - 8;
+      const at = (u, y) => P(X / 2 + u * (X / 2 + O), y, top - u * (top - ze) + 2);
+      const du = (u1 - u0) / rows;
+      const dy = (y1 - y0) / cols;
+      let q = '';
+      for (let i = 0; i < N; i++) {
+        const r = Math.floor(i / cols);
+        const k = i % cols;
+        // unvollstaendige letzte Reihe mittig setzen
+        const off = r === rows - 1 ? ((rows * cols - N) * dy) / 2 : 0;
+        const a = u0 + r * du + 0.012;
+        const b = u0 + (r + 1) * du - 0.012;
+        const e = y0 + k * dy + off + 1.3;
+        const f = y0 + (k + 1) * dy + off - 1.3;
+        const pts = [at(a, e), at(a, f), at(b, f), at(b, e)];
+        q += pg(pts, 'hpv') + ln(at((a + b) / 2, e), at((a + b) / 2, f), 'hpl') + ln(at(a, (e + f) / 2), at(b, (e + f) / 2), 'hpl') + pg(pts, 'hpg', `id="hpg_${i}" opacity="0"`);
+      }
+      this._hsPv = N;
+      o += `<g data-hk="solar" style="--c:${vawEsc(by.solar.cfg.color)}">${q}</g>`;
+    } else this._hsPv = 0;
+    // Speicher an der rechten Wand, mit Fuellstand
+    if (by.battery) {
+      const bx = X + 22;
+      o += '<g data-hk="battery">' + pg([P(X, 10, 0), P(bx + 14, 10, 0), P(bx + 14, 52, 0), P(X, 52, 0)], 'hsh') + box(X + 2, bx, 14, 50, 2, 64, 'hy')
+        + pg([P(bx, 20, 10), P(bx, 44, 10), P(bx, 44, 56), P(bx, 20, 56)], 'hbs')
+        + pg([P(bx, 20, 10), P(bx, 44, 10), P(bx, 44, 10), P(bx, 20, 10)], 'hbf', 'id="hbf"') + '</g>';
+    }
+    // Verteiler (rechte Wand), Anschluss im Haus (Giebel), Wallbox
+    const bolt = (p, mt, col) => `<path class="hib" transform="matrix(${mt} ${p[0].toFixed(1)} ${p[1].toFixed(1)})" d="M1.6,-7 L-4,1 H-0.4 L-1.6,7 L4,-1 H0.4 Z"${col ? ` style="fill:${vawEsc(col)}"` : ''}/>`;
+    o += box(X, X + 7, G.hy - 12, G.hy + 12, 42, 71, 'hy') + bolt(P(X + 7, G.hy, 56.5), '0.866 -0.5 0 1');
+    o += '<g data-hk="home">' + box(G.hx - 8, G.hx + 8, Y, Y + 4, 34, 56, 'hy') + `<path class="hib" transform="matrix(0.866 0.5 0 1 ${P(G.hx, Y + 4, 45).map((v) => v.toFixed(1)).join(' ')})" d="M0,-6 L6,-0.5 H4 V5 H-4 V-0.5 H-6 Z"/></g>`;
+    if (by.car) o += '<g data-hk="car">' + box(G.wx - 6, G.wx + 6, Y, Y + 5, 32, 53, 'hy') + `<circle id="hwb" class="hwb" cx="${P(G.wx, Y + 5, 46)[0].toFixed(1)}" cy="${P(G.wx, Y + 5, 46)[1].toFixed(1)}" r="2.2"/></g>`;
+    // Mast
+    if (by.grid) {
+      const b = P(G.mx, G.my, 0);
+      const T = (px, py) => `${(b[0] + px).toFixed(1)},${(b[1] - py).toFixed(1)}`;
+      const lv = [0, 24, 46, 66, 84, 100];
+      const hw = (h) => 12 - (h / 100) * 8.5;
+      let z = `M${T(-12, 0)} L${T(-3.5, 100)} L${T(0, 142)} L${T(3.5, 100)} L${T(12, 0)}`;
+      lv.slice(0, -1).forEach((h, i) => {
+        const h2 = lv[i + 1];
+        z += ` M${T(-hw(h), h)} L${T(hw(h2), h2)} M${T(hw(h), h)} L${T(-hw(h2), h2)} M${T(-hw(h2), h2)} L${T(hw(h2), h2)}`;
+      });
+      z += ` M${T(-24, 100)} H${(b[0] + 24).toFixed(1)} L${T(0, 109)} Z M${T(-17, 122)} H${(b[0] + 17).toFixed(1)} L${T(0, 130)} Z`;
+      let ins = '';
+      [[-24, 100], [24, 100], [-17, 122], [17, 122]].forEach(([px, py]) => { z += ` M${T(px, py)} v6`; ins += `<circle cx="${(b[0] + px).toFixed(1)}" cy="${(b[1] - py + 7.5).toFixed(1)}" r="1.9"/>`; });
+      // Freileitung, die nach rechts aus dem Bild laeuft
+      const wire = [[24, 92.5], [17, 114.5], [-24, 92.5], [-17, 114.5]].map(([px, py]) => `<path d="M${T(px, py)} q38,24 82,27"/>`).join('');
+      o += `<g data-hk="grid"><defs><linearGradient id="vhw" gradientUnits="userSpaceOnUse" x1="${b[0].toFixed(0)}" x2="${(b[0] + 84).toFixed(0)}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--h-wire);stop-opacity:0.7"/><stop offset="1" style="stop-color:var(--h-wire);stop-opacity:0"/></linearGradient></defs><ellipse class="hsh" cx="${(b[0] + 6).toFixed(1)}" cy="${b[1].toFixed(1)}" rx="24" ry="8"/><g fill="none" stroke="url(#vhw)" stroke-width="1.1">${wire}</g><path class="hma" d="${z}"/><g class="hmi">${ins}</g><rect x="${(b[0] - 26).toFixed(1)}" y="${(b[1] - 144).toFixed(1)}" width="52" height="146" fill="transparent"/></g>`;
+    }
+    // Auto: Seitenprofil (x/z), ueber die Breite gezogen; Front zeigt nach rechts vorn
+    if (by.car) {
+      const w0 = G.cy;
+      const w1 = G.cy + 48;
+      const Q = (x, y, z) => P(G.cx + x, y, z);
+      const prof = [[1, 11], [0, 27], [5, 33], [19, 47], [30, 50], [54, 49], [62, 46], [80, 33], [103, 28], [111, 21], [112, 11]];
+      const side = (pts, y) => pts.map(([x, z]) => Q(x, y, z));
+      let q = pg([Q(-4, w0 - 2, 0), Q(118, w0 - 2, 0), Q(118, w1 + 5, 0), Q(-4, w1 + 5, 0)], 'hsh');
+      // Deckflaechen: nur die der Kamera zugewandten Streifen
+      for (let i = 0; i < prof.length - 1; i++) {
+        const [xa, za] = prof[i];
+        const [xb, zb] = prof[i + 1];
+        const nx = -(zb - za);
+        const nz = xb - xa;
+        if (nx + nz <= 0) continue;
+        const cls = i === 6 ? 'hcg' : nx > nz * 1.2 ? 'hcr' : 'hct';
+        const inx = i === 6 ? 4 : 0;
+        if (inx) q += pg([Q(xa, w0, za), Q(xa, w1, za), Q(xb, w1, zb), Q(xb, w0, zb)], 'hct');
+        q += pg([Q(xa, w0 + inx, za), Q(xa, w1 - inx, za), Q(xb, w1 - inx, zb), Q(xb, w0 + inx, zb)], cls);
+      }
+      q += pg(side(prof, w1), 'hcl');
+      // Seitenscheiben, Tuerfuge, Radkaesten, Raeder, Licht
+      q += pg(side([[13, 34], [22, 45], [31, 47], [37, 47], [37, 34]], w1), 'hcg') + pg(side([[40, 34], [40, 47], [53, 46.4], [60, 44], [74, 33.5]], w1), 'hcg');
+      q += ln(Q(38.5, w1, 33), Q(38.5, w1, 13), 'hcf') + ln(Q(71, w1, 32), Q(69, w1, 13), 'hcf') + ln(Q(4, w1, 25), Q(100, w1, 24), 'hcf');
+      const disc = (x, z, r, cls) => {
+        const pts = [];
+        for (let k = 0; k < 24; k++) pts.push(Q(x + r * Math.cos((k * Math.PI) / 12), w1 + 0.5, z + r * Math.sin((k * Math.PI) / 12)));
+        return pg(pts, cls);
+      };
+      [23, 89].forEach((x) => { q += disc(x, 10.5, 12, 'hcx') + disc(x, 10, 10, 'hcw') + disc(x, 10, 5.6, 'hci'); });
+      q += pg([Q(109.6, w0 + 3, 23), Q(109.6, w0 + 13, 23), Q(111.6, w0 + 13, 19), Q(111.6, w0 + 3, 19)], 'hcb') + pg([Q(109.6, w1 - 13, 23), Q(109.6, w1 - 3, 23), Q(111.6, w1 - 3, 19), Q(111.6, w1 - 13, 19)], 'hcb');
+      const bc = by.car.cfg.body_color;
+      o += `<g id="hcar" data-hk="car"${bc ? ` style="--h-car:${vawEsc(bc)}"` : ''}>${q}</g>`;
+    }
+    const st = [S.wall_color ? '--h-wall:' + S.wall_color : '', S.roof_color ? '--h-roof:' + S.roof_color : ''].filter(Boolean).join(';');
+    return `<g class="hsc"${st ? ` style="${vawEsc(st)}"` : ''}>${o}</g>`;
+  }
+
+  // Beschriftung mit Fuehrungslinie zum Gegenstand
+  _hseLabel(n, swBtn) {
+    const h = n.hs;
+    const a = this._hseP(...h.at);
+    const f = (v) => v.toFixed(1);
+    const top = n.y - 27 * h.fm;
+    const bot = n.y + (23 + 16 * h.nl) * h.fm;
+    // naechster Punkt am Rand der Beschriftung
+    const inX = a[0] >= n.x - 6 && a[0] <= n.x + h.w;
+    const ex = inX ? Math.max(n.x + 2, a[0]) : a[0] < n.x ? n.x - 8 : n.x + h.w;
+    const ey = inX ? (a[1] < n.y ? top - 3 : bot + 4) : Math.max(top + 8, Math.min(bot - 8, a[1]));
+    const lead = inX || Math.abs(ey - a[1]) < 1
+      ? `M${f(a[0])},${f(a[1])} L${f(ex)},${f(ey)}`
+      : `M${f(a[0])},${f(a[1])} L${f(a[0] + (ex - a[0]) * 0.45)},${f(ey)} H${f(ex)}`;
+    const col = vawEsc(n.cfg.color);
+    if (n.key === 'car' && n.cfg.switch && swBtn) swBtn('car', n.cfg, n.x + h.w - 6, n.y + 2, 24, n.cfg.color);
+    let ls = '';
+    for (let i = 0; i < 4; i++) ls += `<text id="hl_${n.key}_${i}" class="hsl" x="${f(n.x)}" y="${f(n.y + (21 + 16 * (i + 1)) * h.fm)}" style="font-size:${(13.5 * h.fm).toFixed(1)}px"></text>`;
+    const vc = n.cfg.text_color ? `;fill:${vawEsc(n.cfg.text_color)}` : '';
+    return `<g class="node" id="g_${n.key}"><path class="hll" d="${lead}"/><circle class="hla" id="ha_${n.key}" cx="${f(a[0])}" cy="${f(a[1])}" r="3.6" fill="${col}"/>`
+      + `<rect class="hit" x="${f(n.x - 6)}" y="${f(top)}" width="${f(h.w + 8)}" height="${f(bot - top + 4)}" rx="8" fill="transparent"/>`
+      + `<text class="hv" x="${f(n.x)}" y="${f(n.y)}" style="font-size:${(30 * h.fm).toFixed(1)}px${vc}"><tspan id="hv_${n.key}">–</tspan><tspan id="hu_${n.key}" class="hu" dx="3" style="font-size:${(18 * h.fm).toFixed(1)}px"></tspan></text>`
+      + `<text class="hn" x="${f(n.x)}" y="${f(n.y + 20 * h.fm)}" style="font-size:${(16 * h.fm).toFixed(1)}px">${vawEsc(n.cfg.name === undefined || n.cfg.name === null ? '' : n.cfg.name)}</text>${ls}</g>`;
+  }
+
+  // Werte, Leuchten und Fuellstaende der Haus-Ansicht (nach den allgemeinen Berechnungen in _update)
+  _hseUpd(v) {
+    const sr = this.shadowRoot;
+    const c = this._c || {};
+    const S = c.house && typeof c.house === 'object' ? c.house : {};
+    const OPT = this._o || {};
+    const card = sr.querySelector('ha-card');
+    const thr = c.idle_below !== undefined && !isNaN(Number(c.idle_below)) ? Number(c.idle_below) : 1;
+    const on = (p) => p !== null && p !== undefined && !isNaN(p) && Math.abs(p) >= thr;
+    // Helles oder dunkles Design: an der tatsaechlichen Schriftfarbe erkennen
+    const t0 = sr.querySelector('text.hv');
+    if (t0 && card) {
+      const rgb = vawParseColor(getComputedStyle(t0).fill);
+      if (rgb) card.classList.toggle('hlt', 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] < 128);
+    }
+    const set = (n, val, unit, lines) => {
+      this._setTxt(sr.getElementById('hv_' + n.key), val);
+      const u = sr.getElementById('hu_' + n.key);
+      if (u && u.textContent !== unit) u.textContent = unit;
+      const L = lines.filter((x) => x && x.t);
+      for (let i = 0; i < 4; i++) {
+        const e = sr.getElementById(`hl_${n.key}_${i}`);
+        if (!e) continue;
+        const q = L[i] || { t: '' };
+        if (e.textContent !== q.t) e.textContent = q.t;
+        e.style.fill = q.c || '';
+      }
+      const a = sr.getElementById('ha_' + n.key);
+      if (a) a.setAttribute('fill', n._dc || n.cfg.color);
+    };
+    const pw = (p) => {
+      const m = /^(.*) (k?W)$/.exec(this._fmtP(p === undefined ? null : p));
+      return m ? [m[1], m[2]] : ['–', ''];
+    };
+    // Strom und Spannung in einer Zeile, rot bei Grenzwertverletzung
+    const av = (n) => {
+      const a = n.cfg.current ? (n._i === null ? '– A' : Math.abs(n._i) < 10 ? n._i.toFixed(2) + ' A' : n._i.toFixed(1) + ' A') : '';
+      const b = n.cfg.voltage ? (n._v === null ? '– V' : n._v.toFixed(1) + ' V') : '';
+      const hit = OPT.lim ? this._limits(n._v, n._i, null, n.cfg.current_max) : {};
+      return { t: [a, b].filter(Boolean).join(' · '), c: hit.v || hit.i ? this._lim.color : '' };
+    };
+    const sec = (n) => ({ t: n.cfg.secondary ? this._secText(n.cfg.secondary) : '' });
+    const kv = {};
+    (v.kidVals || []).forEach((x) => { kv[x.k.id] = x; });
+    for (const n of this._nodes) {
+      const k = n.key;
+      if (k === 'solar') set(n, ...pw(n._p === null ? null : v.S), [av(n), sec(n)]);
+      else if (k === 'home') set(n, ...pw(n._p === null ? null : v.H), [av(n), sec(n)]);
+      else if (k === 'grid') {
+        const none = n._in === null && n._out === null;
+        const ex = v.Go > v.Gi;
+        const st = on(ex ? v.Go : v.Gi) ? (ex ? 'Einspeisung' : 'Bezug') : '';
+        let pk = null;
+        if (this._peakCfg) {
+          const pc = this._peakCfg;
+          const mx = this._num(pc.max, 'p');
+          const lv = this._num(pc.live, 'p');
+          const fr = mx === null || lv === null ? 0 : mx > 0 ? lv / mx : lv > 0 ? 1 : 0;
+          const wa = (pc.warn_at !== undefined ? Number(pc.warn_at) : 90) / 100;
+          pk = { t: `¼ h ${this._kw(lv)} / ${this._kw(mx, true)}`, c: fr >= 1 ? pc.alert_color || '#e53935' : fr >= wa ? pc.warn_color || '#fbc02d' : '' };
+        }
+        set(n, ...pw(none ? null : ex ? v.Go : v.Gi), [{ t: st }, pk, av(n), sec(n)]);
+      } else if (k === 'battery') {
+        const st = on(v.Bi) && v.Bi > v.Bo ? 'Laden' : on(v.Bo) ? 'Entladen' : 'Bereit';
+        const soc = v.socAll === null || v.socAll === undefined ? '' : Math.round(v.socAll) + ' %';
+        set(n, ...pw(n._in === null && n._out === null ? null : Math.abs(v.Bo - v.Bi)), [{ t: [soc, st].filter(Boolean).join(' · ') }, av(n), sec(n)]);
+        const bf = sr.getElementById('hbf');
+        if (bf) {
+          const G = this._hsG;
+          const z = 10 + 46 * Math.max(0, Math.min(1, (v.socAll || 0) / 100));
+          const P = (y, zz) => this._hseP(G.X + 22, y, zz).map((q) => q.toFixed(1)).join(',');
+          bf.setAttribute('points', [P(20, 10), P(44, 10), P(44, z), P(20, z)].join(' '));
+          bf.style.fill = v.socAll === null || v.socAll === undefined ? 'transparent' : this._socCol(v.socAll);
+          bf.classList.toggle('chg', st === 'Laden');
+        }
+      } else if (k === 'car') {
+        const soc = this._num(n.cfg.soc, 'x');
+        const chg = on(n._p);
+        const ps = n.cfg.plugged && this._hass ? this._hass.states[n.cfg.plugged] : null;
+        const pl = !!ps && ['on', 'connected', 'true', 'plugged', 'plugged_in', 'angesteckt', 'ein'].includes(String(ps.state).toLowerCase());
+        const st = chg ? 'Laden' + (soc !== null ? ' ' + this._fmtP(Math.abs(n._p)) : '') : pl ? 'Angesteckt' : '';
+        const rg = n.cfg.range ? this._secText(n.cfg.range) : '';
+        const head = soc !== null ? [String(Math.round(soc)), '%'] : n.cfg.soc ? ['–', '%'] : pw(n._p === null ? null : Math.abs(n._p));
+        set(n, ...head, [{ t: [st, rg].filter(Boolean).join(' · ') }, av(n), sec(n)]);
+        // Ladekabel nur zeigen, wenn angesteckt (ohne plugged-Sensor: wenn Leistung fliesst)
+        ['l_h_car', 'lb_h_car'].forEach((id) => { const e = sr.getElementById(id); if (e) e.style.display = chg || pl ? '' : 'none'; });
+        const wb = sr.getElementById('hwb');
+        if (wb) wb.style.fill = chg ? n.cfg.color : pl ? '#43a047' : '';
+      }
+    }
+    // Module leuchten mit der Erzeugung: einzeln, wenn Panels eingetragen sind
+    let mx = this._solMax;
+    if (mx !== null && mx !== undefined && isNaN(Number(mx))) mx = this._num(mx, 'p');
+    mx = Number(mx);
+    const N = this._hsPv || 0;
+    const nk = Object.keys(kv).filter((k) => k.indexOf('solar_c') === 0).length;
+    for (let i = 0; i < N; i++) {
+      const e = sr.getElementById('hpg_' + i);
+      if (!e) continue;
+      const own = nk >= 2 ? kv['solar_c' + i] : null;
+      const p = own ? Math.abs(own.p || 0) : v.S;
+      const full = mx > 0 ? (own ? mx / nk : mx) : 0;
+      const q = p < 1 ? 0 : 0.2 + 0.6 * Math.min(1, full ? p / full : this._lx(p));
+      e.setAttribute('opacity', q.toFixed(2));
+    }
+    // Fenster: heller, je mehr das Haus braucht
+    const wl = S.windows === false || !on(v.H) ? 0 : 0.3 + 0.7 * this._lx(v.H);
+    sr.querySelectorAll('.hwi').forEach((e) => { e.style.opacity = wl.toFixed(2); });
   }
 
   // Zoomen und Verschieben (Mausrad mit Strg, Pinch, Ziehen, Kn\u00f6pfe)
@@ -4158,6 +4645,7 @@ class FlowCardVAW extends HTMLElement {
     if (!this._nodes || !this.shadowRoot.querySelector('svg')) return;
     const sr = this.shadowRoot;
     const ENG = !!this._eng;
+    const HSE = !!this._hse;
     if (this._isNight() !== this._bgNight || this._wxKey() !== this._wxShown || (this._rbOn && Date.now() > this._rbUntil)) this._applyBg();
     this._sparkMaybe();
     if (this._spDirty) {
@@ -4448,7 +4936,7 @@ class FlowCardVAW extends HTMLElement {
     for (const n of this._nodes) {
       const t = texts(n);
       // Ger\u00e4te und Zonen ausgrauen, wenn sie (fast) nichts ziehen (im Schaltplan werden sie stattdessen hell)
-      if (n.dev && this._c.dim_idle !== false && !ENG) {
+      if (n.dev && this._c.dim_idle !== false && !ENG && !HSE) {
         const thr = this._c.idle_below !== undefined ? Number(this._c.idle_below) : 1;
         const idle = n._p !== null && n._p !== undefined && Math.abs(n._p) < thr;
         const op = idle ? String(this._c.idle_opacity !== undefined ? this._c.idle_opacity : 0.4) : '1';
@@ -4556,7 +5044,7 @@ class FlowCardVAW extends HTMLElement {
 
     kidVals.forEach((x) => {
       // Unterger\u00e4te ausgrauen, wenn sie (fast) nichts ziehen
-      if (/^(z\d+)?d\d+c\d+$/.test(x.k.id) && this._c.dim_idle !== false && !ENG) {
+      if (/^(z\d+)?d\d+c\d+$/.test(x.k.id) && this._c.dim_idle !== false && !ENG && !HSE) {
         const thr = this._c.idle_below !== undefined ? Number(this._c.idle_below) : 1;
         const idle = x.p !== null && Math.abs(x.p) < thr;
         const kg = sr.getElementById('kg_' + x.k.id);
@@ -4667,8 +5155,15 @@ class FlowCardVAW extends HTMLElement {
     }
 
     // Schaltplan: jede Leitung f\u00fchrt die Summe der Ziele hinter ihr (positiv = in Pfeilrichtung der Leitung)
-    if (ENG) {
-      const FE = { solar: S, battery: Bo - Bi, grid: Go - Gi, home: H };
+    // (die Haus-Ansicht nutzt dieselbe Rechnung: jede Leitung gehoert zu genau einem Gegenstand)
+    if (ENG || HSE) {
+      const FE = { solar: S, battery: Bo - Bi, grid: Go - Gi, home: H, car: by.car && by.car._p !== null ? Math.abs(by.car._p) : null };
+      if (HSE) {
+        // Leitung zum Haus in der Farbe der Quelle, die gerade am meisten liefert
+        const hl = this._links.find((l) => l.id === 'h_home');
+        const q = [[g2h, by.grid], [s2h, by.solar], [b2h, by.battery]].filter((x) => x[1] && x[0] > 0).sort((a, b) => b[0] - a[0])[0];
+        if (hl) hl.ca = hl.cb = q ? q[1]._dc || q[1].cfg.line_color || q[1].cfg.color : by.home.cfg.line_color || by.home.cfg.color;
+      }
       this._nodes.forEach((n) => { if (n.dev) FE[n.key] = n._p === null || n._p === undefined ? null : n._p; });
       kidVals.forEach((x) => { FE[x.k.id] = x.p; });
       this._links.forEach((l) => {
@@ -4774,6 +5269,7 @@ class FlowCardVAW extends HTMLElement {
     }
 
     if (ENG) this._engUpd({ S, Gi, Go, Bo, Bi, H, socAll, kidVals });
+    if (HSE) this._hseUpd({ S, Gi, Go, Bo, Bi, H, socAll, kidVals });
 
     // ---- Infozeile unter der Karte (im Schaltplan: Felder im Schriftfeld) ----
     const infoEl = sr.querySelector('.info');
@@ -5309,7 +5805,7 @@ const VAW_ENG_SYM = {
 };
 // Grundsymbole fuer Verbraucher (engineer.load_symbol)
 const VAW_ENG_LOADS = ['resistor', 'resistor_iec', 'socket', 'plug', 'box'];
-const VAW_LAY_OPTS = [{ value: 'horizontal', label: 'Waagrecht' }, { value: 'vertical', label: 'Senkrecht' }, { value: 'engineer', label: 'Engineer (Schaltplan)' }];
+const VAW_LAY_OPTS = [{ value: 'horizontal', label: 'Waagrecht' }, { value: 'vertical', label: 'Senkrecht' }, { value: 'engineer', label: 'Engineer (Schaltplan)' }, { value: 'house', label: 'Haus (3D-Zeichnung)' }];
 const VAW_LAY_VIEW_OPTS = VAW_LAY_OPTS.concat([{ value: 'orientation', label: 'Je nach Ausrichtung des Fensters' }]);
 const VAW_SCHEMA = [
   vX('', 'Karte: Titel, Layout, Bedienung', [
@@ -5317,8 +5813,8 @@ const VAW_SCHEMA = [
     vG(vE('date', 'Datum-Sensor', 'z. B. sensor.date'), vE('time', 'Uhrzeit-Sensor', 'z. B. sensor.time')),
     vB('time_seconds', 'Uhrzeit mit Sekunden anzeigen'),
     vN('datetime_size', 'Gr\u00f6\u00dfe von Datum und Uhrzeit', '1 = normal, 0.5 bis 4 (in YAML bis 6)', { mode: 'slider', min: 0.5, max: 4, step: 0.1 }),
-  vSel('layout', 'Layout', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht (baut sich nach unten auf)'], ['engineer', 'Engineer (Schaltplan mit Symbolen und Schriftfeld)'], ['orientation', 'Je nach Ausrichtung des Fensters']]),
-    vG(vSel('layout_v', 'Fenster hochkant', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht'], ['engineer', 'Engineer (Schaltplan)']]), vSel('layout_h', 'Fenster quer', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht'], ['engineer', 'Engineer (Schaltplan)']])),
+  vSel('layout', 'Layout', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht (baut sich nach unten auf)'], ['engineer', 'Engineer (Schaltplan mit Symbolen und Schriftfeld)'], ['house', 'Haus (3D-Zeichnung mit Dach, Speicher, Netz und Auto)'], ['orientation', 'Je nach Ausrichtung des Fensters']]),
+    vG(vSel('layout_v', 'Fenster hochkant', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht'], ['engineer', 'Engineer (Schaltplan)'], ['house', 'Haus (3D-Zeichnung)']]), vSel('layout_h', 'Fenster quer', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht'], ['engineer', 'Engineer (Schaltplan)'], ['house', 'Haus (3D-Zeichnung)']])),
     vSel('compact', 'Kompakter Modus', [['off', 'Aus'], ['auto', 'Automatisch bei schmaler Karte'], ['on', 'Immer']]),
     vB('fullscreen_button', 'Vollbild-Knopf anzeigen'),
     vB('zoom', 'Zoomen und Verschieben (Strg + Mausrad, Pinch, Kn\u00f6pfe + / \u2212)'),
@@ -5330,7 +5826,7 @@ const VAW_SCHEMA = [
       layout: vF('Layout dieser Ansicht (leer = wie die Karte)', { select: { mode: 'dropdown', options: VAW_LAY_VIEW_OPTS } }),
       layout_v: vF('… dabei Fenster hochkant', { select: { mode: 'dropdown', options: VAW_LAY_OPTS } }),
       layout_h: vF('… dabei Fenster quer', { select: { mode: 'dropdown', options: VAW_LAY_OPTS } }),
-      show: vF('Nur zeigen (leer = alles): grid, solar, battery, devices, rest, status, status_circles, status_chips, zones, home oder ein Zonen-Name. Nur Status gew\u00e4hlt = ohne Haus und Energiefluss', { select: { multiple: true, custom_value: true, options: [{ value: 'grid', label: 'Netz' }, { value: 'solar', label: 'Solar' }, { value: 'battery', label: 'Batterie' }, { value: 'zones', label: 'Alle Zonen' }, { value: 'devices', label: 'Ger\u00e4te' }, { value: 'rest', label: 'Sammelkreis Rest' }, { value: 'status', label: 'Status: Kreise und Chips' }, { value: 'status_circles', label: 'Status: nur die Kreise unten' }, { value: 'status_chips', label: 'Status: nur die Chips oben' }, { value: 'home', label: 'Haus (bei nur Status: Haus trotzdem zeigen)' }] } }),
+      show: vF('Nur zeigen (leer = alles): grid, solar, battery, devices, rest, status, status_circles, status_chips, zones, home oder ein Zonen-Name. Nur Status gew\u00e4hlt = ohne Haus und Energiefluss', { select: { multiple: true, custom_value: true, options: [{ value: 'grid', label: 'Netz' }, { value: 'solar', label: 'Solar' }, { value: 'battery', label: 'Batterie' }, { value: 'zones', label: 'Alle Zonen' }, { value: 'devices', label: 'Ger\u00e4te' }, { value: 'rest', label: 'Sammelkreis Rest' }, { value: 'status', label: 'Status: Kreise und Chips' }, { value: 'status_circles', label: 'Status: nur die Kreise unten' }, { value: 'status_chips', label: 'Status: nur die Chips oben' }, { value: 'car', label: 'Auto (Haus-Ansicht)' }, { value: 'home', label: 'Haus (bei nur Status: Haus trotzdem zeigen)' }] } }),
     }, 'name'),
     vT('default_view', 'Startansicht (Name; leer = erste)'),
   ]),
@@ -5398,6 +5894,20 @@ const VAW_SCHEMA = [
     vE('power', 'AC-Leistung (W)', 'Leer lassen: Solar + Entladen \u2212 Laden'),
     vT('name', 'Name', 'Standard: Wechselrichter'),
     vB('hide', 'Kein Wechselrichter-Symbol (Quellen direkt an der Schiene)'),
+  ]),
+  vX('car', 'Auto (nur Haus-Ansicht)', [
+    vG(vE('soc', 'Ladestand (%)'), vE('power', 'Ladeleistung (W)', 'Z\u00e4hlt zum Hausverbrauch, wie ein Ger\u00e4t')),
+    vG(vE('plugged', 'Angesteckt', 'Zeigt das Ladekabel auch ohne Leistung'), vE('range', 'Reichweite')),
+    vG(vT('name', 'Name', 'Standard: Auto'), vT('color', 'Farbe der Leitung', 'Farbcode, z. B. #26a69a')),
+    vT('body_color', 'Lackfarbe', 'Farbcode, z. B. #8d97a5'),
+    vG(vE('current', 'Strom (A)'), vE('voltage', 'Spannung (V)')),
+    vG(vE('switch', 'Schalter (Knopf an der Beschriftung)'), vB('switch_confirm', 'Vor dem Schalten nachfragen')),
+  ]),
+  vX('house', 'Haus-Ansicht (Layout Haus)', [
+    vN('panels', 'Anzahl Module am Dach', 'Standard 8. Ab 2 eingetragenen Panels (Solar) gilt deren Anzahl, dann leuchtet jedes einzeln', { min: 1, max: 24, step: 1 }),
+    vB('windows', 'Fenster leuchten mit dem Hausverbrauch'),
+    vB('garden', 'B\u00e4ume zeigen'),
+    vG(vT('wall_color', 'Farbe der W\u00e4nde', 'Leer = passend zum Design'), vT('roof_color', 'Farbe des Dachs', 'Leer = passend zum Design')),
   ]),
   vX('engineer', 'Schaltplan (Layout Engineer)', [
     vB('title_block', 'Schriftfeld unter dem Plan (Titel, Datum, Uhrzeit, in Betrieb, autark, Wetter, Infozeile)'),
@@ -5511,6 +6021,7 @@ function vawLayPick(a) {
     if (t === 'vertical' || t === 'senkrecht' || t === 'v') return 'vertical';
     if (t === 'horizontal' || t === 'waagrecht' || t === 'h') return 'horizontal';
     if (t === 'engineer' || t === 'engineering' || t === 'schaltplan') return 'engineer';
+    if (t === 'house' || t === 'haus') return 'house';
   }
   return null;
 }
@@ -5531,8 +6042,8 @@ function vawLayFromForm(o) {
   if (!o || typeof o !== 'object') return;
   if (o.layout === 'orientation') {
     o.layout = {
-      v: o.layout_v === 'horizontal' || o.layout_v === 'engineer' ? o.layout_v : 'vertical',
-      h: o.layout_h === 'vertical' || o.layout_h === 'engineer' ? o.layout_h : 'horizontal',
+      v: ['horizontal', 'engineer', 'house'].includes(o.layout_v) ? o.layout_v : 'vertical',
+      h: ['vertical', 'engineer', 'house'].includes(o.layout_h) ? o.layout_h : 'horizontal',
     };
   }
   delete o.layout_v;
@@ -5618,6 +6129,9 @@ function vawToForm(cfg) {
   if (d.engineer.grid === undefined) d.engineer.grid = true;
   if (d.engineer.load_symbol === undefined) d.engineer.load_symbol = 'resistor';
   if (d.engineer.weather === false) delete d.engineer.weather;
+  if (d.layout === 'haus') d.layout = 'house';
+  d.house = { ...(d.house && typeof d.house === 'object' ? d.house : {}) };
+  ['windows', 'garden'].forEach((k) => { if (d.house[k] === undefined) d.house[k] = true; });
   // Durchmesser-Schieber zeigen den Standardwert 1 (wird beim Speichern wieder entfernt)
   ['grid', 'solar', 'battery', 'home'].forEach((k) => { if (d[k] && typeof d[k] === 'object') { if (d[k].size === undefined) d[k].size = 1; if (d[k].font_size === undefined) d[k].font_size = 1; } });
   const sz1 = (a) => {
@@ -5721,6 +6235,8 @@ function vawFromForm(data, prev) {
     if (d.engineer.grid === true) delete d.engineer.grid;
     if (d.engineer.load_symbol === 'resistor') delete d.engineer.load_symbol;
   }
+  if (d.house) ['windows', 'garden'].forEach((k) => { if (d.house[k] === true) delete d.house[k]; });
+  if (d.car && d.car.switch_confirm === false) delete d.car.switch_confirm;
   const clean = (o) => {
     if (Array.isArray(o)) {
       const a = o.map(clean).filter((x) => x !== undefined);
@@ -5762,7 +6278,7 @@ class FlowCardVAWEditor extends HTMLElement {
     if (this._form) return;
     const note = document.createElement('div');
     note.style.cssText = 'font-size:12px;opacity:.7;margin:0 0 12px';
-    note.textContent = 'Flow Card Version 1.3.4 \u00b7 Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.';
+    note.textContent = 'Flow Card Version 1.4.0 \u00b7 Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.';
     const form = document.createElement('ha-form');
     form.schema = VAW_SCHEMA;
     form.hass = this._hass;
@@ -5781,13 +6297,13 @@ class FlowCardVAWEditor extends HTMLElement {
 }
 customElements.define('flow-card-vaw-editor', FlowCardVAWEditor);
 
-console.info('%c FLOW-CARD-VAW %c Version 1.3.4 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
+console.info('%c FLOW-CARD-VAW %c Version 1.4.0 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
 customElements.define('flow-card-vaw', FlowCardVAW);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: 'flow-card-vaw',
   name: 'Flow Card (W / A / V)',
-  description: 'Energiefluss mit Leistung, Strom und Spannung (Version 1.3.4)',
+  description: 'Energiefluss mit Leistung, Strom und Spannung (Version 1.4.0)',
   preview: true,
   documentationURL: 'https://github.com/xFirefliesx/flow-card-vaw',
 });
