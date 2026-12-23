@@ -409,7 +409,7 @@ const VAW_CSS = `
         ha-card.hse #hgar.on .hgx { opacity: 0.16; }
         ha-card.hse .hgc { fill: color-mix(in srgb, var(--h-wall), #fff 26%); }
         ha-card.hse.hlt .hgc { fill: color-mix(in srgb, var(--h-wall), #000 22%); }
-        ha-card.hse .hgk { fill: #4f8560; }
+        ha-card.hse .hgk { fill: var(--h-sod); }
         ha-card.hse .hgf { fill: color-mix(in srgb, var(--h-wall), #000 30%); }
         ha-card.hse.hlt .hgf { fill: color-mix(in srgb, var(--h-wall), #000 18%); }
         ha-card.hse .hgz { fill: none; stroke: color-mix(in srgb, var(--h-wall), #fff 34%); stroke-width: 1.6; }
@@ -427,6 +427,39 @@ const VAW_CSS = `
         ha-card.hse .hgn { stroke: #59626f; stroke-width: 2.8; stroke-linecap: round; }
         ha-card.hse .hgj { stroke: #fff3cf; }
         @media (prefers-reduced-motion: reduce) { ha-card.hse .hga.chg .hgy { animation: none; } }
+        ha-card.hse { --h-sod: #4f8560; --h-s1: #e4ecf6; --h-s2: #c3d1e2; --h-s3: #a5b7cc; }
+        ha-card.hse.hlt { --h-s1: #fbfdff; --h-s2: #e3ebf4; --h-s3: #c6d3e1; }
+        ha-card.hse .sesp { --h-grass: #4f7f47; --h-sod: #7cb35f; }
+        ha-card.hse .sesu { --h-grass: #3c7040; --h-sod: #5da35f; }
+        ha-card.hse .seau { --h-grass: #55573a; --h-sod: #8a8648; }
+        ha-card.hse .sewi { --h-grass: #353f34; --h-sod: #6d7a55; }
+        ha-card.hse.hlt .sesp { --h-grass: #a8d59b; }
+        ha-card.hse.hlt .sesu { --h-grass: #93c796; }
+        ha-card.hse.hlt .seau { --h-grass: #c9c08d; }
+        ha-card.hse.hlt .sewi { --h-grass: #b9c3ab; }
+        ha-card.hse .sesn { --h-grass: #b4c4d7; --h-sod: #e4ecf6; --h-gnd: #6f849f; --h-shade: rgba(24, 38, 62, 0.34); }
+        ha-card.hse.hlt .sesn { --h-grass: #eef3f9; --h-sod: #ffffff; --h-gnd: #d3dee9; --h-shade: rgba(60, 84, 120, 0.2); }
+        ha-card.hse .hs1 { fill: var(--h-s1); }
+        ha-card.hse .hs2 { fill: var(--h-s2); }
+        ha-card.hse .hs3 { fill: var(--h-s3); }
+        ha-card.hse .hs4 { stroke: var(--h-s1); }
+        ha-card.hse .hs5 { fill: #dbe9f7; opacity: 0.9; }
+        ha-card.hse.hlt .hs5 { fill: #b9d3ec; }
+        ha-card.hse .hs6 { stroke: var(--h-s2); }
+        ha-card.hse .hs7 { fill: #5f6b7b; }
+        ha-card.hse.hlt .hs7 { fill: #b4bec9; }
+        ha-card.hse .hs8 { fill: #dfe6ee; }
+        ha-card.hse.hlt .hs8 { fill: #8f9bab; }
+        ha-card.hse .hxb .hxg { opacity: 0; transition: opacity 0.8s; }
+        ha-card.hse .hxb .hxc { opacity: 0.55; transition: opacity 0.8s; }
+        ha-card.hse .hsc.xon .hxb .hxg { opacity: 0.28; }
+        ha-card.hse .hsc.xon .hxb .hxc { opacity: 1; }
+        ha-card.hse .hsk2 circle { animation: vaw-smoke 7s ease-in-out infinite alternate; }
+        ha-card.hse .hsk2 circle:nth-child(2) { animation-delay: -2s; }
+        ha-card.hse .hsk2 circle:nth-child(3) { animation-delay: -4s; }
+        ha-card.hse.calm .hsk2 circle { animation: none; }
+        @keyframes vaw-smoke { from { transform: translate(-2px, 1px); } to { transform: translate(3px, -4px); } }
+        @media (prefers-reduced-motion: reduce) { ha-card.hse .hsk2 circle { animation: none; } }
         .tbw { container-type: inline-size; padding: 10px 0 2px; position: relative; z-index: 2; }
         ha-card.hasfs .tbw, ha-card.haszm .tbw { padding-right: 0; }
         ha-card.fs .tbw { align-self: stretch; padding: 10px 2.6vw 2.4vh; }
@@ -3692,6 +3725,8 @@ class FlowCardVAW extends HTMLElement {
     const { c, nodes, peakCfg } = x;
     // Geraete-Darstellung und Raumaufteilung zuerst: davon haengen die Masse ab
     this._hsM = this._hseMode();
+    this._hsSea = this._hseSea();
+    this._hsSk = this._hsSea.key;
     this._hsDev = this._hseDevs();
     this._hsRm = this._hsM.cut ? this._hseRooms(this._hsDev) : null;
     this._hsIcons = '';
@@ -3859,6 +3894,15 @@ class FlowCardVAW extends HTMLElement {
     const ln = (a, b, cls) => `<line class="${cls}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`;
     const top = H + R;
     const ze = H - (R * O) / (X / 2); // Traufe
+    // Module: so viele wie Panels eingetragen sind (ab 2), sonst house.panels (Standard 8)
+    let pv = null;
+    if (by.solar) {
+      const np = Number(S.panels);
+      const N = kidsN >= 2 ? kidsN : S.panels !== undefined && S.panels !== '' && !isNaN(np) ? Math.max(1, Math.min(24, Math.round(np))) : 8;
+      const rows = N <= 3 ? 1 : N <= 14 ? 2 : 3;
+      pv = { N, rows, cols: Math.ceil(N / rows), u0: rows === 1 ? 0.26 : 0.1, u1: rows === 1 ? 0.74 : 0.88 };
+    }
+    const sea = this._hseSeaScene(by, pv);
     let o = '';
     // Boden
     const m = P(X / 2 + 30, Y / 2 + 40, 0);
@@ -3866,7 +3910,8 @@ class FlowCardVAW extends HTMLElement {
     if (by.car && !G.gar) o += pg([P(-16, Y, 0), P(122, Y, 0), P(122, G.cy + 58, 0), P(-16, G.cy + 58, 0)], 'hdw');
     o += pg([P(X, 0, 0), P(X + 58, -6, 0), P(X + 58, Y - 16, 0), P(X, Y, 0)], 'hsh');
     // Garten
-    if (S.garden !== false) {
+    if (sea.trees !== null) o += sea.trees;
+    else if (S.garden !== false) {
       const tree = (x, y, k) => {
         const b = P(x, y, 0);
         const t = (px, py, r, cls) => `<circle class="${cls}" cx="${(b[0] + px * k).toFixed(1)}" cy="${(b[1] + py * k).toFixed(1)}" r="${(r * k).toFixed(1)}"/>`;
@@ -3896,14 +3941,9 @@ class FlowCardVAW extends HTMLElement {
     o += pg([P(X / 2, -O, top), P(X / 2, Y + O, top), P(X + O, Y + O, ze), P(X + O, -O, ze)], 'hrr');
     o += pg([P(X + O, -O, ze), P(X + O, Y + O, ze), P(X + O, Y + O, ze - 5), P(X + O, -O, ze - 5)], 'hre');
     o += pg([P(-O, Y + O, ze), P(X / 2, Y + O, top), P(X + O, Y + O, ze), P(X + O, Y + O, ze - 5), P(X / 2, Y + O, top - 7), P(-O, Y + O, ze - 5)], 'hrg');
-    // Module: so viele wie Panels eingetragen sind (ab 2), sonst house.panels (Standard 8)
-    if (by.solar) {
-      const np = Number(S.panels);
-      const N = kidsN >= 2 ? kidsN : S.panels !== undefined && S.panels !== '' && !isNaN(np) ? Math.max(1, Math.min(24, Math.round(np))) : 8;
-      const rows = N <= 3 ? 1 : N <= 14 ? 2 : 3;
-      const cols = Math.ceil(N / rows);
-      const u0 = rows === 1 ? 0.26 : 0.1;
-      const u1 = rows === 1 ? 0.74 : 0.88;
+    o += sea.roof;
+    if (pv) {
+      const { N, rows, cols, u0, u1 } = pv;
       const y0 = 8;
       const y1 = Y - 8;
       const at = (u, y) => P(X / 2 + u * (X / 2 + O), y, top - u * (top - ze) + 2);
@@ -3939,6 +3979,7 @@ class FlowCardVAW extends HTMLElement {
     else o += '<g data-hk="home">' + box(G.hx - 8, G.hx + 8, Y, Y + 4, 34, 56, 'hy') + `<path class="hib" transform="matrix(0.866 0.5 0 1 ${P(G.hx, Y + 4, 45).map((v) => v.toFixed(1)).join(' ')})" d="M0,-6 L6,-0.5 H4 V5 H-4 V-0.5 H-6 Z"/></g>`;
     if (G.gar) { /* Wallbox steht in der Garage */ } else if (by.car && G.cut) o += '<g data-hk="car">' + box(136, 148, Y + 22, Y + 32, 0, 44, 'hy') + `<circle id="hwb" class="hwb" cx="${P(142, Y + 32, 37)[0].toFixed(1)}" cy="${P(142, Y + 32, 37)[1].toFixed(1)}" r="2.4"/></g>`;
     else if (by.car) o += '<g data-hk="car">' + box(G.wx - 6, G.wx + 6, Y, Y + 5, 32, 53, 'hy') + `<circle id="hwb" class="hwb" cx="${P(G.wx, Y + 5, 46)[0].toFixed(1)}" cy="${P(G.wx, Y + 5, 46)[1].toFixed(1)}" r="2.2"/></g>`;
+    o += sea.prop;
     // Mast
     if (by.grid) {
       const b = P(G.mx, G.my, 0);
@@ -3992,9 +4033,9 @@ class FlowCardVAW extends HTMLElement {
       const bc = by.car.cfg.body_color;
       carSvg = `<g id="hcar" data-hk="car"${bc ? ` style="--h-car:${vawEsc(bc)}"` : ''}>${q}</g>`;
     }
-    o += G.gar ? this._hseGarScene(by, carSvg) : carSvg;
+    o += G.gar ? this._hseGarScene(by, carSvg, sea.slab) : carSvg;
     const st = [S.wall_color ? '--h-wall:' + S.wall_color : '', S.roof_color ? '--h-roof:' + S.roof_color : ''].filter(Boolean).join(';');
-    return `<g class="hsc"${st ? ` style="${vawEsc(st)}"` : ''}>${o}</g>`;
+    return `<g id="hsc" class="hsc${sea.cls}"${st ? ` style="${vawEsc(st)}"` : ''}>${o}</g>`;
   }
 
   // Beschriftung mit Fuehrungslinie zum Gegenstand
@@ -4270,6 +4311,9 @@ class FlowCardVAW extends HTMLElement {
     }
     // Licht im Haus: wie im echten Leben nur, wenn jemand da ist und es draussen dunkel ist
     const wl = this._hseLight() ? '0.95' : '0';
+    // Weihnachtsbeleuchtung: sobald es dunkel ist, auch wenn niemand da ist
+    const xs = this._hsSea && this._hsSea.xmas ? sr.getElementById('hsc') : null;
+    if (xs) xs.classList.toggle('xon', this._hseDark());
     sr.querySelectorAll('.hwi').forEach((e) => { e.style.opacity = wl; });
     this._hseDevUpd(v);
   }
@@ -4758,7 +4802,7 @@ class FlowCardVAW extends HTMLElement {
   }
 
   // Garage unter der Einfahrt: vorne aufgeschnitten, Tor rechts, davor die Rampe. car = Zeichnung des Autos
-  _hseGarScene(by, car) {
+  _hseGarScene(by, car, slab) {
     const G = this._hsG;
     const { x0, x1, y0, y1, dz, rl, dh, back } = G.gar;
     const P = (x, y, z) => this._hseP(x, y, z);
@@ -4780,7 +4824,7 @@ class FlowCardVAW extends HTMLElement {
     let o = `<defs>${gr('vge', '--h-earth')}${gr('vgf', '--h-earth2')}<clipPath id="hgv"><polygon points="${s(cut)}"/><polygon points="${s([Q(x1, a, 0), Q(x1, b, 0), Q(x1, b, dh), Q(x1, a, dh)])}"/></clipPath></defs>`;
     // Wiese, Einfahrt, Rampe mit Stuetzmauer
     o += pg([P(e0, back, 0), P(ex, back, 0), P(ex, y1, 0), P(e0, y1, 0)], 'hgg');
-    o += pg([P(x0, G.Y, 0), P(x1, G.Y, 0), P(x1, y1, 0), P(x0, y1, 0)], 'hgs');
+    o += pg([P(x0, G.Y, 0), P(x1, G.Y, 0), P(x1, y1, 0), P(x0, y1, 0)], 'hgs') + (slab || '');
     o += pg([P(x1, y0, dz), P(rx, y0, 0), P(x1, y0, 0)], 'hgm') + pg([P(x1, y0, dz), P(x1, y1, dz), P(rx, y1, 0), P(rx, y0, 0)], 'hgr');
     for (let i = 1; i < 7; i++) o += ln(P(x1 + (rl * i) / 7, y0 + 4, dz + (H * i) / 7), P(x1 + (rl * i) / 7, y1 - 4, dz + (H * i) / 7), 'hgl');
     // Blick hinein: Boden, Rueckwand, Seitenwand; darueber dieselben Flaechen im Lampenlicht
@@ -4886,6 +4930,318 @@ class FlowCardVAW extends HTMLElement {
     }
     if (o.confirm !== false && !window.confirm(`${o.name || 'Garagentor'} ${q}?`)) return;
     this._swCall(sw, false);
+  }
+
+  // ----- Jahreszeiten, Schnee und Weihnachten (house.seasons, house.snow, house.christmas) -----
+  // Zeitpunkt der Anzeige (Zeitreise beruecksichtigt)
+  _hseNow() {
+    return Date.now() - (this._ttOn && this._ttMin > 0 ? this._ttMin : 0) * 60000;
+  }
+
+  // Was gilt gerade? k = Jahreszeit oder null (abgeschaltet), key = Kennung zum Vergleichen
+  _hseSea() {
+    const c = this._c || {};
+    const S = c.house && typeof c.house === 'object' ? c.house : {};
+    const d = new Date(this._hseNow());
+    const N = { spring: 'spring', 'fr\u00fchling': 'spring', fruehling: 'spring', summer: 'summer', sommer: 'summer', autumn: 'autumn', fall: 'autumn', herbst: 'autumn', winter: 'winter' };
+    let k = null;
+    if (S.seasons !== false) {
+      const lat = this._hass && this._hass.config ? Number(this._hass.config.latitude) : NaN;
+      const m = (d.getMonth() + (lat < 0 ? 6 : 0)) % 12; // Suedhalbkugel: halbes Jahr versetzt
+      k = N[String(S.seasons).toLowerCase()] || ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][m];
+    }
+    const snow = this._hseSnow(S);
+    const md = (d.getMonth() + 1) * 100 + d.getDate();
+    const al = S.christmas === 'always';
+    const xmas = S.christmas !== false && (al || md >= 1201 || md <= 106);
+    const gifts = xmas && (al || md >= 1224 || md <= 106);
+    return { k, snow, xmas, gifts, key: [k, snow, xmas, gifts].join('|') };
+  }
+
+  // Liegt Schnee? house.snow: false, 'always', eine Entitaet (Kontakt oder Schneehoehe) oder von selbst nach dem Wetter
+  _hseSnow(S) {
+    if (S.snow === false) return false;
+    if (S.snow === 'always') return true;
+    const h = this._hass;
+    if (!h) return false;
+    if (typeof S.snow === 'string' && S.snow.indexOf('.') > 0) {
+      const v = h.states[S.snow] ? String(h.states[S.snow].state).trim().toLowerCase() : '';
+      return Number(v) > 0 || ['on', 'true', 'snowy', 'ja', 'yes'].includes(v);
+    }
+    const e = this._hseWx();
+    const st = h.states[e];
+    if (!st) return false;
+    const T = this._hseWxT(st.attributes);
+    if (st.state === 'snowy' && (T === null || T <= 2.5)) return true;
+    const L = this._hsSn && this._hsSn.e === e ? this._hsSn.pts : [];
+    const t = this._hseNow();
+    let v = 0;
+    for (const p of L) {
+      if (p[0] > t) break;
+      v = p[1];
+    }
+    return v >= 0.5;
+  }
+
+  _hseWxT(a) {
+    const v = a && a.temperature !== undefined && a.temperature !== null ? Number(a.temperature) : NaN;
+    return isNaN(v) ? null : /F/.test(a.temperature_unit || '') ? ((v - 32) * 5) / 9 : v;
+  }
+
+  // Schneedecke aus dem Wetter der letzten 5 Tage: waechst, solange es schneit, und taut mit der Temperatur.
+  // Das Mass sind Schneestunden: 5 h Schneefall halten bei 3 Grad etwa 7 h, bei Frost bis zum Tauwetter.
+  _hseSnowLoad() {
+    const h = this._realHass || this._hass;
+    const c = this._c || {};
+    const S = c.house && typeof c.house === 'object' ? c.house : {};
+    const e = this._hseWx();
+    if (!h || typeof h.callWS !== 'function' || S.snow === false || typeof S.snow === 'string' || !h.states[e] || this._hsSnB) return;
+    const now = Date.now();
+    if (this._hsSn && this._hsSn.e === e && now - this._hsSn.t < 1800000) return;
+    const T0 = this._hseWxT(h.states[e].attributes);
+    if (T0 !== null && T0 > 14) {
+      this._hsSn = { e, t: now, pts: [] };
+      return;
+    }
+    this._hsSnB = true;
+    const done = (pts) => {
+      this._hsSnB = false;
+      this._hsSn = { e, t: Date.now(), pts };
+      if (this._hse && this._hass && this.shadowRoot) this._update();
+    };
+    h.callWS({ type: 'history/history_during_period', start_time: new Date(now - 432e6).toISOString(), end_time: new Date(now).toISOString(), entity_ids: [e], include_start_time_state: true, significant_changes_only: false, minimal_response: false, no_attributes: false })
+      .then((res) => {
+        const pts = [];
+        let p = null;
+        let d = 0;
+        const step = (t) => {
+          const dt = Math.max(0, (t - p.t) / 3600000);
+          const T = p.T === null ? 0 : p.T;
+          if (p.s === 'snowy' && T <= 2.5) d += dt;
+          else if (p.s === 'snowy-rainy' && T <= 1.5) d += 0.4 * dt;
+          else if (T > 0.5) d -= dt * ((T - 0.5) * 0.3 + (/^(rainy|pouring|lightning-rainy)$/.test(p.s) ? 0.5 : 0));
+          d = Math.max(0, Math.min(24, d));
+          pts.push([t, d]);
+        };
+        ((res && res[e]) || []).forEach((it) => {
+          const t = it.lu !== undefined ? it.lu * 1000 : it.lc !== undefined ? it.lc * 1000 : Date.parse(it.last_updated || it.last_changed || '');
+          const s = String(it.s !== undefined ? it.s : it.state);
+          if (isNaN(t) || s === 'unavailable' || s === 'unknown') return;
+          if (p) step(t);
+          p = { t, s, T: this._hseWxT(it.a || it.attributes) };
+        });
+        if (p) step(now);
+        done(pts);
+      })
+      .catch(() => done([]));
+  }
+
+  // Zeichnung zur Jahreszeit: trees (hinter dem Haus), roof (vor den Modulen), prop (vor dem Mast), slab (auf der Garage)
+  _hseSeaScene(by, pv) {
+    const Z = this._hsSea;
+    const c = this._c || {};
+    const S = c.house && typeof c.house === 'object' ? c.house : {};
+    const out = { trees: null, roof: '', prop: '', slab: '', cls: '' };
+    const k = Z.snow ? 'winter' : Z.k;
+    if (!k && !Z.xmas) return out;
+    const G = this._hsG;
+    const { X, Y, H, R, O } = G;
+    const top = H + R;
+    const ze = H - (R * O) / (X / 2);
+    const gar = G.gar;
+    const garden = S.garden !== false;
+    out.cls = (k ? ' se' + k.slice(0, 2) : '') + (Z.snow ? ' sesn' : '');
+    const P = (x, y, z) => this._hseP(x, y, z);
+    const f = (v) => v.toFixed(1);
+    const s = (a) => a.map((q) => f(q[0]) + ',' + f(q[1])).join(' ');
+    // Farbe: '.name' ist eine Klasse, sonst ein Farbcode
+    const paint = (v) => (v[0] === '.' ? `class="${v.slice(1)}"` : `fill="${v}"`);
+    const pg = (a, v) => `<polygon ${paint(v)} points="${s(a)}"/>`;
+    const pl = (a, col, w) => `<polyline points="${s(a)}" fill="none" ${col[0] === '.' ? `class="${col.slice(1)}"` : `stroke="${col}"`} stroke-width="${f(w)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const ci = (x, y, r, v) => `<circle ${paint(v)} cx="${f(x)}" cy="${f(y)}" r="${f(r)}"/>`;
+    const el = (x, y, rx, ry, v, a) => `<ellipse ${paint(v)} cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}"${a ? ` transform="rotate(${a} ${f(x)} ${f(y)})"` : ''}/>`;
+    const box = (x0, x1, y0, y1, z0, z1, a, b, t) => pg([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], a) + pg([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], b) + pg([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], t);
+    const at = (u, y) => P(X / 2 + u * (X / 2 + O), y, top - u * (top - ze) + 2);
+    // immer dieselbe Verteilung, damit beim Neuzeichnen nichts springt
+    let seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const mix = (a) => a[Math.floor(rnd() * a.length)];
+    const strew = (n, x0, x1, y0, y1, r, cols) => {
+      let q = '';
+      for (let i = 0; i < n; i++) {
+        const p = P(x0 + rnd() * (x1 - x0), y0 + rnd() * (y1 - y0), 0);
+        q += el(p[0], p[1], r, r * 0.55, mix(cols), Math.round(rnd() * 180));
+      }
+      return q;
+    };
+    const lawn = (n, r, cols) => (gar ? strew(Math.round(n * 0.5), gar.x0 - 17, gar.x0 - 3, gar.back + 3, gar.y1 - 3, r, cols) + strew(n, gar.x1 + 4, gar.x1 + gar.rl + 10, gar.back + 3, gar.y0 - 4, r, cols) : '');
+    // ---- Baeume
+    const [t1, t2] = [[-82, 90], [-66, 134]];
+    const crown = ([x, y], m, a, b, n, r, dots) => {
+      const [bx, bz] = P(x, y, 0);
+      let q = el(bx + 5 * m, bz, 17 * m, 7 * m, '.hsh') + `<rect class="htk" x="${f(bx - 2.2 * m)}" y="${f(bz - 26 * m)}" width="${f(4.4 * m)}" height="${f(26 * m)}"/>`;
+      q += ci(bx + 4 * m, bz - 38 * m, 19 * m, a) + ci(bx - 9 * m, bz - 34 * m, 14 * m, a) + ci(bx - 3 * m, bz - 45 * m, 17 * m, b) + ci(bx + 6 * m, bz - 48 * m, 11 * m, b);
+      for (let i = 0; i < n; i++) {
+        const w = rnd() * 6.283;
+        const l = Math.sqrt(rnd()) * 19;
+        q += ci(bx + (l * Math.cos(w) - 1) * m, bz + (0.9 * l * Math.sin(w) - 41) * m, r * m, mix(dots));
+      }
+      return q;
+    };
+    const bare = ([x, y], m) => {
+      const [bx, bz] = P(x, y, 0);
+      const T = (v) => [bx + v[0] * m, bz + v[1] * m];
+      const br = [[[0, 0], [0, -30], [-2, -58]], [[0, -22], [12, -38], [16, -54]], [[0, -26], [-12, -40], [-19, -50]], [[7, -32], [20, -38]], [[-7, -34], [-10, -52]], [[-1, -42], [7, -56], [7, -63]], [[12, -40], [9, -52]], [[-14, -43], [-24, -42]]];
+      let q = el(bx + 5 * m, bz, 15 * m, 6 * m, '.hsh');
+      br.forEach((l, i) => { q += pl(l.map(T), '#77604f', (i ? 1.9 : 4) * m); });
+      if (Z.snow) br.slice(1).forEach((l) => { q += pl(l.map((v) => T([v[0] - 0.6, v[1] - 1.5])), '.hs4', 1.3 * m); });
+      return q;
+    };
+    const bulb = (x, y, r, col) => `<g class="hxb"><circle class="hxg" cx="${f(x)}" cy="${f(y)}" r="${f(r * 2.5)}" fill="${col}"/><circle class="hxc" cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${col}"/></g>`;
+    const fir = ([x, y], m) => {
+      const [bx, bz] = P(x, y, 0);
+      let q = el(bx + 5 * m, bz, 17 * m, 7 * m, '.hsh') + `<rect class="htk" x="${f(bx - 2.4 * m)}" y="${f(bz - 9 * m)}" width="${f(4.8 * m)}" height="${f(9 * m)}"/>`;
+      [[-7, 20, 22], [-22, 16.5, 20], [-36, 12.5, 18], [-48, 8.5, 15]].forEach(([h0, w, h]) => {
+        const T = (a, b) => [bx + a * m, bz + b * m];
+        q += pg([T(-w, h0), T(0, h0 - h - 4), T(w, h0)], '#2f5d44') + pg([T(0, h0 - h - 4), T(w, h0), T(w * 0.2, h0)], '#264d38');
+        if (Z.snow) q += pl([T(-w, h0 - 0.5), T(-w * 0.45, h0 + 1.4), T(0, h0 - 0.4), T(w * 0.5, h0 + 1.4), T(w, h0 - 0.5)], '.hs4', 2.4 * m);
+      });
+      if (Z.xmas) {
+        const C = ['#ffd54f', '#ff5252', '#64b5f6', '#ffb300', '#81c784'];
+        [[-13, -10], [-3, -13], [9, -11], [-9, -24], [4, -27], [12, -23], [-6, -39], [6, -41], [-1, -52], [1, -33]].forEach(([a, b], i) => { q += bulb(bx + a * m, bz + b * m, 1.8 * m, C[i % 5]); });
+        let d = '';
+        for (let i = 0; i < 10; i++) {
+          const w = -Math.PI / 2 + (i * Math.PI) / 5;
+          const r = (i % 2 ? 2.6 : 6) * m;
+          d += (i ? 'L' : 'M') + f(bx + r * Math.cos(w)) + ',' + f(bz - 69 * m + r * Math.sin(w));
+        }
+        q += `<g class="hxb"><circle class="hxg" cx="${f(bx)}" cy="${f(bz - 69 * m)}" r="${f(10 * m)}" fill="#ffd54f"/><path class="hxc" d="${d}Z" fill="#ffd54f"/></g>`;
+      }
+      return q;
+    };
+    const LC = ['#e07b2a', '#c9502a', '#f0b13a', '#a8452a'];
+    const FL = ['#ffd54f', '#ffffff', '#f48fb1'];
+    if (garden && (k || Z.xmas)) {
+      const old = !k; // Jahreszeiten aus, aber Weihnachten: gewoehnlicher Laubbaum
+      let q = k === 'spring' ? crown(t1, 1.12, '#e79ab8', '#f3b8ce', 34, 1.9, ['#ffffff', '#ffd9e6', '#d77a9d'])
+        : k === 'autumn' ? crown(t1, 1.12, '#b9541f', '#e08a2c', 26, 2, LC)
+          : k === 'winter' ? bare(t1, 1.12)
+            : crown(t1, 1.2, '.htd', '.htl', old ? 0 : 11, 2.4, ['#e53935', '#ef5350']);
+      q += Z.xmas ? fir(t2, 1.02) : k === 'spring' ? crown(t2, 0.76, '#6fa45c', '#8cc074', 16, 1.9, ['#ffffff', '#ffe9f1']) : k === 'autumn' ? crown(t2, 0.76, '#a8452a', '#d9672b', 14, 2, LC) : k === 'winter' ? fir(t2, 0.92) : crown(t2, 0.84, '.htd', '.htl', 0, 0, FL);
+      if (k === 'spring') q += strew(16, -112, -46, 62, 160, 1.3, ['#f6a6c1', '#ffd9e6']);
+      if (k === 'autumn') q += strew(46, -122, -44, 60, 164, 1.9, LC);
+      if (Z.gifts) {
+        const gift = (x, y, w, h, col, rb) => {
+          const m = (a) => `color-mix(in srgb, ${col}, ${a})`;
+          return box(x, x + w, y, y + w, 0, h, col, m('#000 24%'), m('#fff 22%')) + pg([P(x + w * 0.4, y + w, 0), P(x + w * 0.6, y + w, 0), P(x + w * 0.6, y + w, h), P(x + w * 0.4, y + w, h)], rb) + pg([P(x + w * 0.4, y, h), P(x + w * 0.6, y, h), P(x + w * 0.6, y + w, h), P(x + w * 0.4, y + w, h)], rb);
+        };
+        q += gift(-50, 152, 9, 8, '#c62828', '#ffd54f') + gift(-68, 157, 8, 10, '#1565c0', '#ffffff') + gift(-34, 146, 8, 6, '#2e7d32', '#ff8a80');
+      }
+      out.trees = q;
+    }
+    // ---- Schnee am Haus
+    if (Z.snow) {
+      const d = (a) => 'M' + a.map((q) => f(q[0]) + ',' + f(q[1])).join('L') + 'Z';
+      const full = [at(0, -O), at(0, Y + O), at(1, Y + O), at(1, -O)];
+      const hole = pv ? [at(pv.u0 - 0.01, 6), at(pv.u0 - 0.01, Y - 6), at(pv.u1 + 0.01, Y - 6), at(pv.u1 + 0.01, 6)] : null;
+      let q = pg([P(X / 2, -O, top + 2), P(X / 2, Y + O, top + 2), P(-O, Y + O, ze + 2), P(-O, -O, ze + 2)], '.hs2');
+      q += `<path class="hs1" fill-rule="evenodd" d="${d(full)}${hole ? ' ' + d(hole) : ''}"/>`;
+      // Kamin steht wieder vor der hinteren Dachflaeche, mit Haube
+      const cz = (x) => ze + 2 + ((x + O) / (X / 2 + O)) * (top - ze);
+      q += pg([P(48, 52, cz(48)), P(66, 52, cz(66)), P(66, 52, top + 20), P(48, 52, top + 20)], '.hkl') + pg([P(66, 34, cz(66)), P(66, 52, cz(66)), P(66, 52, top + 20), P(66, 34, top + 20)], '.hkr') + box(46, 68, 32, 54, top + 20, top + 25, '.hs2', '.hs3', '.hs1');
+      const a = P(X + O, Y + O, ze - 1);
+      const b = P(X + O, -O, ze - 1);
+      const w = [];
+      for (let i = 0; i <= 22; i++) w.push([a[0] + ((b[0] - a[0]) * i) / 22, a[1] + ((b[1] - a[1]) * i) / 22 + (i % 2 ? 2.4 : 0)]);
+      for (let i = 0; i < 15; i++) {
+        const p = P(X + O, 4 + (i * (Y + 6)) / 15, ze - 4);
+        q += `<path class="hs5" d="M${f(p[0] - 1.3)},${f(p[1])} h2.6 l-1.3,${f(4 + rnd() * 7)} z"/>`;
+      }
+      q += pl(w, '.hs6', 5) + pl([P(-O, Y + O, ze), P(X / 2, Y + O, top + 1), P(X + O, Y + O, ze)], '.hs4', 5.5);
+      out.roof += q;
+      if (by.battery) out.prop += pg([P(X + 1, 13, 64), P(X + 23, 13, 64), P(X + 23, 51, 64), P(X + 1, 51, 64)], '.hs1') + pl([P(X + 1, 51, 63.5), P(X + 23, 51, 63.5), P(X + 23, 13, 63.5)], '.hs4', 4);
+      if (gar) {
+        out.slab += pg([P(gar.x0, Y, 0), P(gar.x1, Y, 0), P(gar.x1, gar.y1, 0), P(gar.x0, gar.y1, 0)], '.hs2');
+        // geraeumter Weg zur Haustuer
+        if (!G.cut) out.slab += pg([P(14, Y, 0), P(42, Y, 0), P(43, gar.y1, 0), P(13, gar.y1, 0)], '.hs7') + pl([P(14, Y, 0), P(13, gar.y1, 0)], '.hs4', 2) + pl([P(42, Y, 0), P(43, gar.y1, 0)], '.hs4', 2);
+      }
+    }
+    if (k === 'winter') {
+      const p = P(57, 43, top + (Z.snow ? 25 : 20));
+      out.roof += '<g class="hsk2">' + [[-2, -9, 5, 0.5], [-8, -20, 7.5, 0.36], [-18, -33, 10, 0.24], [-31, -47, 13, 0.14]].map(([dx, dy, r, o]) => `<circle class="hs8" cx="${f(p[0] + dx)}" cy="${f(p[1] + dy)}" r="${r}" opacity="${o}"/>`).join('') + '</g>';
+    }
+    // ---- ein Detail im Garten, zwischen Speicher und Mast
+    // (beim aufgeschnittenen Haus ist dort weniger Platz: etwas kleiner und weiter vorn)
+    const gx = G.cut ? 283 : (X + 22 + G.mx) / 2 - 1;
+    const gy = G.cut ? 53 : G.hy - 36;
+    const g = P(gx, gy, 0);
+    const put = (q) => { out.prop += G.cut ? `<g transform="translate(${f(g[0] * 0.2)} ${f(g[1] * 0.2)}) scale(0.8)">${q}</g>` : q; };
+    if (garden && k === 'spring') {
+      out.slab += lawn(30, 1.4, FL);
+      let q = pg([P(gx - 28, gy - 18, 0), P(gx + 28, gy - 18, 0), P(gx + 28, gy + 12, 0), P(gx - 28, gy + 12, 0)], '#5d4433') + pg([P(gx - 28, gy + 12, -3), P(gx + 28, gy + 12, -3), P(gx + 28, gy + 12, 0), P(gx - 28, gy + 12, 0)], '#8b7a66') + pg([P(gx + 28, gy - 18, -3), P(gx + 28, gy + 12, -3), P(gx + 28, gy + 12, 0), P(gx + 28, gy - 18, 0)], '#6f6050');
+      for (let j = 0; j < 4; j++) {
+        for (let i = 0; i < 7; i++) {
+          const [x, y] = P(gx - 23.5 + i * 7.8, gy - 14 + j * 7.4, 0);
+          q += pl([[x, y], [x, y - 9]], '#7cb342', 1.3) + pl([[x, y - 2], [x + 3, y - 6]], '#7cb342', 1.2) + `<path d="M${f(x - 2.6)},${f(y - 13.6)} l1.3,1.7 l1.3,-2.2 l1.3,2.2 l1.3,-1.7 q0.6,5 -2.6,5.2 q-3.2,-0.2 -2.6,-5.2z" fill="${['#ef5350', '#ffca28', '#ec407a', '#ab47bc'][(i + j) % 4]}"/>`;
+        }
+      }
+      put(q);
+    }
+    if (garden && k === 'summer') {
+      out.slab += lawn(16, 1.2, ['#ffffff', '#ffe082']);
+      let q = pg([P(gx - 32, gy - 22, 0), P(gx + 32, gy - 22, 0), P(gx + 32, gy + 18, 0), P(gx - 32, gy + 18, 0)], '#8a7560');
+      for (let i = 1; i < 6; i++) q += pl([P(gx - 32, gy - 22 + i * 6.7, 0), P(gx + 32, gy - 22 + i * 6.7, 0)], '#6f5d4c', 0.8);
+      q += box(gx - 21, gx + 18, gy + 1, gy + 14, 3, 7, '#d9dfe6', '#b9c2cc', '#4fc3f7') + pg([P(gx - 21, gy + 1, 7), P(gx - 21, gy + 14, 7), P(gx - 29, gy + 14, 19), P(gx - 29, gy + 1, 19)], '#81d4fa');
+      const u = P(gx + 9, gy - 10, 0);
+      const ring = [...Array(10)].map((_, i) => P(gx + 9 + 21 * Math.cos((i * Math.PI) / 5), gy - 10 + 21 * Math.sin((i * Math.PI) / 5), 38));
+      const t = [u[0], u[1] - 50];
+      const low = (i) => ring[i][1] + ring[(i + 1) % 10][1];
+      q += pl([u, [u[0], u[1] - 46]], '#cfd8dc', 2.2) + [...Array(10).keys()].sort((a, b) => low(a) - low(b)).map((i) => pg([t, ring[i], ring[(i + 1) % 10]], i % 2 ? '#fff7e6' : '#ff7043')).join('') + ci(t[0], t[1], 1.8, '#ffffff');
+      put(q);
+    }
+    if (garden && k === 'autumn') {
+      if (gar) out.slab += strew(36, gar.x0 + 4, gar.x1 - 12, gar.back, gar.y1 - 4, 1.9, LC);
+      out.slab += lawn(40, 1.8, LC);
+      for (let i = 0; i < 16; i++) {
+        const p = at((pv ? pv.u1 : 0.1) + 0.02 + rnd() * (pv ? 0.96 - pv.u1 : 0.85), 4 + rnd() * (Y - 8));
+        out.roof += el(p[0], p[1], 2, 1.1, LC[i % 4]);
+      }
+      const h = P(gx - 16, gy - 4, 0);
+      let q = el(h[0] + 5, h[1], 26, 10, '.hsh');
+      for (let i = 0; i < 110; i++) {
+        const w = rnd() * 6.283;
+        const r = Math.sqrt(rnd());
+        q += el(h[0] + 23 * r * Math.cos(w), h[1] - 15 * (1 - r * r) + 8 * r * Math.sin(w), 3, 1.7, LC[i % 4], Math.round(rnd() * 180));
+      }
+      const pumpkin = (x, y, r) => {
+        const b = P(x, y, 0);
+        return el(b[0] + 5, b[1] + 1, r * 1.3, r * 0.5, '.hsh') + el(b[0] - r * 0.55, b[1] - r * 0.75, r * 0.62, r * 0.8, '#d9691e') + el(b[0] + r * 0.55, b[1] - r * 0.75, r * 0.62, r * 0.8, '#d9691e') + el(b[0], b[1] - r * 0.75, r * 0.6, r * 0.86, '#f08a2e') + pl([[b[0], b[1] - r * 1.5], [b[0] + 1.5, b[1] - r * 1.95]], '#6b8e3a', 2.2);
+      };
+      put(q + pumpkin(gx + 18, gy - 8, 10) + pumpkin(gx + 11, gy + 11, 7));
+    }
+    if (garden && Z.snow) {
+      const [x, y] = g;
+      let q = el(x, y + 2, 19, 7, '.hsh') + ci(x, y - 9, 12, '.hs1') + ci(x + 0.5, y - 26, 8.6, '.hs1') + ci(x + 0.5, y - 38.5, 6.4, '.hs1');
+      q += pl([[x - 7, y - 27], [x - 18, y - 35], [x - 21, y - 34]], '#77604f', 1.5) + pl([[x - 18, y - 35], [x - 19, y - 39]], '#77604f', 1.3) + pl([[x + 8, y - 27], [x + 18, y - 33], [x + 21, y - 38]], '#77604f', 1.5);
+      q += ci(x - 1.6, y - 40, 0.95, '#1b212b') + ci(x + 3, y - 40, 0.95, '#1b212b') + pg([[x + 0.6, y - 38.6], [x + 7.6, y - 37], [x + 0.6, y - 36.6]], '#ff8f00') + [-29, -25, -21].map((v) => ci(x + 1.4, y + v, 1, '#1b212b')).join('');
+      q += pl([[x - 5.6, y - 32.6], [x + 0.5, y - 31], [x + 6.4, y - 32.6]], '#e53935', 3) + pl([[x + 4, y - 32], [x + 6, y - 24]], '#e53935', 2.8) + `<rect x="${f(x - 5)}" y="${f(y - 52)}" width="11" height="8" fill="#2a323d"/>` + pl([[x - 7.6, y - 44.2], [x + 8.6, y - 44.2]], '#2a323d', 2);
+      put(q);
+    }
+    // ---- Weihnachten: Lichterkette am Dach, Kranz an der Tuer
+    if (Z.xmas) {
+      const chain = (a, b, n) => {
+        const L = [];
+        for (let i = 0; i <= n; i++) L.push([a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n + (i % 2 ? 2.6 : 0)]);
+        return pl(L, '#2a323d', 0.8) + L.map((p, i) => bulb(p[0], p[1], 2, i % 2 ? '#ffe9b8' : '#ffd27a')).join('');
+      };
+      const n1 = Math.round(X / 11.3);
+      out.prop += chain(P(-O, Y + O, ze - 9), P(X / 2, Y + O, top - 11), n1) + chain(P(X / 2, Y + O, top - 11), P(X + O, Y + O, ze - 9), n1) + chain(P(X + O, Y + O, ze - 10), P(X + O, -O, ze - 10), 20);
+      if (!G.cut) {
+        const d = P(28, Y, 35.5);
+        out.prop += `<g transform="matrix(0.866 0.5 0 1 ${f(d[0])} ${f(d[1])})"><circle r="7.6" fill="none" stroke="#2f5d44" stroke-width="4"/>` + [0, 60, 120, 180, 240, 300].map((w) => ci(7.6 * Math.cos((w * Math.PI) / 180), 7.6 * Math.sin((w * Math.PI) / 180), 1.3, '#ff5252')).join('') + '<path d="M0,7.6 l-4.5,-2.5 v5z M0,7.6 l4.5,-2.5 v5z" fill="#e53935"/></g>';
+      }
+    }
+    return out;
   }
 
   // Zoomen und Verschieben (Mausrad mit Strg, Pinch, Ziehen, Kn\u00f6pfe)
@@ -6215,7 +6571,9 @@ class FlowCardVAW extends HTMLElement {
     if (ENG) this._engUpd({ S, Gi, Go, Bo, Bi, H, socAll, kidVals });
     if (HSE) {
       // Anzahl der Geraete steht erst mit den Zustaenden fest (Zaehlerstaende fallen weg)
-      if (!this._hsRe && this._hseDevs().length !== (this._hsDev || []).length) {
+      this._hseSnowLoad();
+      // ebenso Jahreszeit, Schnee und Weihnachten
+      if (!this._hsRe && (this._hseDevs().length !== (this._hsDev || []).length || this._hseSea().key !== this._hsSk)) {
         this._hsRe = true;
         try { this._applyCfg(); } finally { this._hsRe = false; }
         return;
@@ -6875,7 +7233,9 @@ const VAW_SCHEMA = [
     vN('panels', 'Anzahl Module am Dach', 'Standard 8. Ab 2 eingetragenen Panels (Solar) gilt deren Anzahl, dann leuchtet jedes einzeln', { min: 1, max: 24, step: 1 }),
     vB('windows', 'Licht im Haus (Fenster leuchten, wenn es draussen dunkel ist)'),
     vG(vE('person', 'Licht nur, wenn zuhause', 'Person, Tracker oder zone.home; leer = immer'), vE('weather', 'Wetter f\u00fcr das Licht', 'Leer = Wetter-Hintergrund der Karte')),
-    vB('garden', 'B\u00e4ume zeigen'),
+    vB('garden', 'Garten zeigen (B\u00e4ume und Details)'),
+    vSel('seasons', 'Jahreszeiten', [['auto', 'Automatisch nach Datum'], ['off', 'Aus'], ['spring', 'Immer Fr\u00fchling'], ['summer', 'Immer Sommer'], ['autumn', 'Immer Herbst'], ['winter', 'Immer Winter']]),
+    vG(vSel('snow', 'Schnee', [['auto', 'Automatisch nach dem Wetter'], ['off', 'Aus'], ['always', 'Immer']]), vSel('christmas', 'Weihnachten', [['auto', '1. Dezember bis 6. J\u00e4nner'], ['off', 'Aus'], ['always', 'Immer']])),
     vB('peak_guard', 'Spitzenw\u00e4chter am Mast (braucht die 15-Minuten-Spitze beim Netz)'),
     vX('garage', 'Tiefgarage mit Tor', [
       vG(vE('entity', 'Zustand des Tors', 'Sensor, Kontakt oder cover (offen, zu, \u00f6ffnet, schlie\u00dft)'), vE('switch', 'Tor bewegen beim Antippen', 'Schalter, Taste, Skript oder cover; leer = nur Verlauf \u00f6ffnen')),
@@ -7110,6 +7470,7 @@ function vawToForm(cfg) {
   ['windows', 'garden', 'peak_guard'].forEach((k) => { if (d.house[k] === undefined) d.house[k] = true; });
   if (d.house.devices === undefined) d.house.devices = 'none';
   if (d.house.picker === undefined) d.house.picker = false;
+  ['seasons', 'snow', 'christmas'].forEach((k) => { const v = d.house[k]; d.house[k] = v === undefined || v === true || v === null || v === '' ? 'auto' : v === false ? 'off' : v; });
   if (typeof d.house.garage === 'string') d.house.garage = { entity: d.house.garage };
   if (d.house.garage && typeof d.house.garage === 'object') d.house.garage = { ...d.house.garage, confirm: d.house.garage.confirm !== false };
   // Durchmesser-Schieber zeigen den Standardwert 1 (wird beim Speichern wieder entfernt)
@@ -7218,6 +7579,7 @@ function vawFromForm(data, prev) {
   if (d.house) ['windows', 'garden', 'peak_guard'].forEach((k) => { if (d.house[k] === true) delete d.house[k]; });
   if (d.house && d.house.devices === 'none') delete d.house.devices;
   if (d.house && d.house.picker === false) delete d.house.picker;
+  if (d.house) ['seasons', 'snow', 'christmas'].forEach((k) => { if (d.house[k] === 'auto') delete d.house[k]; else if (d.house[k] === 'off') d.house[k] = false; });
   if (d.house && d.house.garage && typeof d.house.garage === 'object') {
     if (d.house.garage.confirm === true) delete d.house.garage.confirm;
     if (!d.house.garage.entity && !Object.values(d.house.garage).some((x) => x !== undefined && x !== '')) delete d.house.garage;

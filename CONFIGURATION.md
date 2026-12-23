@@ -503,7 +503,13 @@ Haus-Ansicht (Layout Haus):
     weather: weather.forecast_home   # leer = background_weather. Dunkel ist es ab etwa Sonnenuntergang, tagsüber
                          # bei Gewitter, Starkregen, Hagel und Nebel, sowie bei Wolken, Regen und Schnee, solange
                          # die Sonne tief steht (unter 25°: im Winter ganztags, im Sommer morgens und abends)
-    garden: true         # Bäume zeigen
+    garden: true         # Garten zeigen (Bäume und Details)
+    seasons: true        # Jahreszeiten nach Datum; false = aus, oder fest: spring, summer, autumn, winter
+    snow: true           # Schnee nach dem Wetter (house.weather bzw. background_weather): kommt bei Schneefall bis 2.5 °C und
+                         # bleibt, bis er weggetaut ist (gerechnet aus den letzten 5 Tagen). false = nie, always = immer,
+                         # oder eine Entität: binary_sensor, input_boolean oder Schneehöhe
+    christmas: true      # Lichterkette, Christbaum und Kranz vom 1.12. bis 6.1., Geschenke ab 24.12.; false = nie, always = immer.
+                         # Die Lichter brennen, wenn es draussen dunkel ist
     peak_guard: true     # Spitzenwächter am Mast (braucht grid.peak mit max und live; live = Mittelwert seit Beginn
                          # der Viertelstunde). Grünes Licht auf der Mastspitze, der Ring darüber füllt sich mit dem voraussichtlichen Viertelstundenwert;
                          # gelbes Warndreieck ab warn_at oder wenn es so ein neues Maximum wird, rot in den letzten 5 Minuten davor.
