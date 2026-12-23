@@ -315,13 +315,16 @@ const VAW_CSS = `
         ha-card.hse .hib { fill: #333c49; }
         ha-card.hse .hwb { fill: #7d8796; transition: fill 0.4s; }
         ha-card.hse .hma { fill: none; stroke: var(--h-wire); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
-        ha-card.hse .hmf { stroke-width: 2.4; transition: stroke 0.6s; }
-        ha-card.hse #hmr { transition: height 0.8s, y 0.8s; }
+        ha-card.hse .hmo { opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+        ha-card.hse .hmo path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+        ha-card.hse .hmo .hmb { fill: none; stroke: var(--h-wire); stroke-opacity: 0.35; stroke-width: 2.6; }
+        ha-card.hse .hmo .hmp { stroke-width: 2.6; transition: stroke-dasharray 0.8s; }
+        ha-card.hse .hmo .hmk { stroke-width: 2.4; }
         ha-card.hse .hmw { opacity: 0; transition: opacity 0.5s, fill 0.5s; pointer-events: none; }
         ha-card.hse .hmw rect, ha-card.hse .hmw circle { fill: #1b212b; }
-        ha-card.hse .hmf.chg, ha-card.hse .hmw.chg { animation: vaw-pulse 1.4s ease-in-out infinite; }
-        ha-card.hse.calm .hmf.chg, ha-card.hse.calm .hmw.chg { animation: none; }
-        @media (prefers-reduced-motion: reduce) { ha-card.hse .hmf.chg, ha-card.hse .hmw.chg { animation: none; } }
+        ha-card.hse .hmw.chg { animation: vaw-pulse 1.4s ease-in-out infinite; }
+        ha-card.hse.calm .hmw.chg { animation: none; }
+        @media (prefers-reduced-motion: reduce) { ha-card.hse .hmw.chg { animation: none; } }
         ha-card.hse .hmi { fill: var(--h-wire); }
         ha-card.hse .hsh { fill: var(--h-shade); }
         ha-card.hse .hdw { fill: var(--h-gnd); fill-opacity: 0.85; }
@@ -3885,7 +3888,7 @@ class FlowCardVAW extends HTMLElement {
       [[-24, 100], [24, 100], [-17, 122], [17, 122]].forEach(([px, py]) => { z += ` M${T(px, py)} v6`; ins += `<circle cx="${(b[0] + px).toFixed(1)}" cy="${(b[1] - py + 7.5).toFixed(1)}" r="1.9"/>`; });
       // Freileitung, die nach rechts aus dem Bild laeuft
       const wire = [[24, 92.5], [17, 114.5], [-24, 92.5], [-17, 114.5]].map(([px, py]) => `<path d="M${T(px, py)} q38,24 82,27"/>`).join('');
-      o += `<g data-hk="grid"><defs><linearGradient id="vhw" gradientUnits="userSpaceOnUse" x1="${b[0].toFixed(0)}" x2="${(b[0] + 84).toFixed(0)}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--h-wire);stop-opacity:0.7"/><stop offset="1" style="stop-color:var(--h-wire);stop-opacity:0"/></linearGradient></defs><ellipse class="hsh" cx="${(b[0] + 6).toFixed(1)}" cy="${b[1].toFixed(1)}" rx="24" ry="8"/><g fill="none" stroke="url(#vhw)" stroke-width="1.1">${wire}</g><path class="hma" d="${z}"/><g class="hmi">${ins}</g>${this._peakCfg && S.peak_guard !== false ? `<clipPath id="hmc"><rect id="hmr" x="${(b[0] - 30).toFixed(1)}" y="${(b[1] + 2).toFixed(1)}" width="60" height="0" data-b="${(b[1] + 2).toFixed(1)}"/></clipPath><g clip-path="url(#hmc)"><path class="hma hmf" id="hmf" d="${z}"/></g><g class="hmw" id="hmw" transform="translate(${b[0].toFixed(1)} ${(b[1] - 160).toFixed(1)})"><path d="M0,-11 L12,10 H-12 Z"/><rect x="-1.3" y="-4" width="2.6" height="7.4" rx="1.2"/><circle cy="6.4" r="1.6"/></g>` : ''}<rect x="${(b[0] - 26).toFixed(1)}" y="${(b[1] - 144).toFixed(1)}" width="52" height="146" fill="transparent"/></g>`;
+      o += `<g data-hk="grid"><defs><linearGradient id="vhw" gradientUnits="userSpaceOnUse" x1="${b[0].toFixed(0)}" x2="${(b[0] + 84).toFixed(0)}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--h-wire);stop-opacity:0.7"/><stop offset="1" style="stop-color:var(--h-wire);stop-opacity:0"/></linearGradient></defs><ellipse class="hsh" cx="${(b[0] + 6).toFixed(1)}" cy="${b[1].toFixed(1)}" rx="24" ry="8"/><g fill="none" stroke="url(#vhw)" stroke-width="1.1">${wire}</g><path class="hma" d="${z}"/><g class="hmi">${ins}</g>${this._peakCfg && S.peak_guard !== false ? `<g class="hmo" id="hmo" transform="translate(${b[0].toFixed(1)} ${(b[1] - 160).toFixed(1)})"><circle class="hmb" r="11"/><path class="hmp" id="hmp" pathLength="100" stroke-dasharray="0 100" d="M0,-11 A11,11 0 0 1 0,11 A11,11 0 0 1 0,-11"/><path class="hmk" d="M-4.6,0.2 L-1.4,3.5 L4.8,-3.4"/></g><g class="hmw" id="hmw" transform="translate(${b[0].toFixed(1)} ${(b[1] - 160).toFixed(1)})"><path d="M0,-11 L12,10 H-12 Z"/><rect x="-1.3" y="-4" width="2.6" height="7.4" rx="1.2"/><circle cy="6.4" r="1.6"/></g>` : ''}<rect x="${(b[0] - 26).toFixed(1)}" y="${(b[1] - 144).toFixed(1)}" width="52" height="146" fill="transparent"/></g>`;
     }
     // Auto: Seitenprofil (x/z), ueber die Breite gezogen; Front zeigt nach rechts vorn
     if (by.car) {
@@ -4041,19 +4044,20 @@ class FlowCardVAW extends HTMLElement {
     return { st, col, txt, state, fill: Math.max(0, Math.min(1, F / thr)), F, thr };
   }
 
-  // Der Mast fuellt sich mit dem voraussichtlichen Viertelstundenwert, Mast und Netzkabel nehmen die Warnfarbe an
+  // Ueber dem (immer grauen) Mast: alles in Ordnung = gruener Ring mit Haken, der sich mit dem
+  // voraussichtlichen Viertelstundenwert fuellt; sonst das Warndreieck. Das Netzkabel nimmt die Warnfarbe an
   _hsePylon(pg) {
     const sr = this.shadowRoot;
-    const r = sr.getElementById('hmr');
-    const f = sr.getElementById('hmf');
+    const r = sr.getElementById('hmo');
     const w = sr.getElementById('hmw');
     const pc = this._peakCfg || {};
-    if (r && f) {
-      const h = pg ? 146 * pg.fill : 0;
-      r.setAttribute('height', h.toFixed(1));
-      r.setAttribute('y', (Number(r.getAttribute('data-b')) - h).toFixed(1));
-      f.style.stroke = pg ? pg.col || pc.ok_color || '#43a047' : '';
-      f.classList.toggle('chg', !!pg && pg.st === 2);
+    if (r) {
+      r.style.opacity = pg && !pg.st ? '1' : '0';
+      r.style.stroke = pc.ok_color || '#43a047';
+      const q = sr.getElementById('hmp');
+      const n = pg ? Math.round(100 * pg.fill) : 0;
+      q.style.strokeDasharray = `${n} 100`;
+      q.style.opacity = n > 0 ? '1' : '0';
     }
     if (w) {
       w.style.opacity = pg && pg.st ? '1' : '0';

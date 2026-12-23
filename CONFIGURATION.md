@@ -505,8 +505,8 @@ Haus-Ansicht (Layout Haus):
                          # die Sonne tief steht (unter 25°: im Winter ganztags, im Sommer morgens und abends)
     garden: true         # Bäume zeigen
     peak_guard: true     # Spitzenwächter am Mast (braucht grid.peak mit max und live; live = Mittelwert seit Beginn
-                         # der Viertelstunde). Der Mast füllt sich mit dem voraussichtlichen Viertelstundenwert:
-                         # gelb ab warn_at oder wenn es so ein neues Maximum wird, rot in den letzten 5 Minuten davor.
+                         # der Viertelstunde). Über dem Mast füllt sich ein grüner Ring mit dem voraussichtlichen Viertelstundenwert;
+                         # gelbes Warndreieck ab warn_at oder wenn es so ein neues Maximum wird, rot in den letzten 5 Minuten davor.
                          # "noch 1.5 kW frei" = so viel darf dauerhaft dazu, "geht bis 13:45" = kurz mehr ist in Ordnung,
                          # "0.4 kW zu viel" = so viel muss weg, damit es keine neue Monatsspitze gibt
     wall_color: '#4b5360'  # leer = passend zum hellen bzw. dunklen Design
