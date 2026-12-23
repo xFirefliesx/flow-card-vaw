@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.4.0
+
+House view
+
+- New: `layout: house` draws an isometric house with solar modules, storage, grid pylon and car instead of circles. Labels show power, current and voltage, state of charge, import/export and the 15-minute peak; lines carry the usual animated dots
+- The modules glow with the solar power (each one on its own when `solar.children` lists two or more panels), the storage shows its state of charge as a fill level, and the windows light up like in a real house: someone is home (`house.person`) and it is dark outside, at night or by day in dull weather (`house.weather`)
+- New: `car` with `soc`, `power`, `plugged`, `range`, `switch`, `person` and `body_color` (house view only). The charging cable appears while the car is plugged in or charging. With `person`, the car is hidden while nobody is home, unless it draws power
+- New: `house` with `panels`, `windows`, `person`, `weather`, `garden`, `wall_color`, `roof_color` and `positions`. Labels can be moved with the layout assistant, stored separately from the other layouts
+- Works per card, per view and per window orientation, follows light and dark themes, and is in the visual editor
+- New: `house.devices` shows the devices of all zones in the house view, in three ways: `cutaway` opens the gable wall and puts every device into a room as a small object that lights up while it runs (the house grows up to four floors), `list` shows them top left sorted by consumption, `tiles` puts tiles with switches below the house. `cutaway+tiles` combines both
+- New: `house.picker` adds a button to the card to choose between the three; every browser remembers its choice per view
+- New: peak guard in the house view. With `grid.peak` configured, a green light sits on top of the pylon and a ring with a check mark above it fills up with the expected result of the running quarter hour. It becomes a yellow, then red warning sign, and the grid line takes the same colour. The label says how much power is still free, how much is too much and when a new monthly peak can no longer be avoided. `grid.peak.min` sets a floor (minimum billed power), `house.peak_guard: false` switches it off
+- New: underground garage in the house view (`house.garage`). The car stands below the driveway and the gate really opens and closes. The lamp above the gate is red when closed, green when open and flashes orange while moving; the light inside comes on when the gate opens. Tap the gate to operate it (asks first). When the car is away, its label shows the gate instead
+- New: seasons in the house view. Trees, lawn and a detail in the garden follow the date (southern hemisphere supported). Snow lies on the roof when the weather entity reports snow and stays until it thaws, calculated from the weather of the last 5 days. From 1 December to 6 January there are fairy lights, a decorated tree and a wreath; the lights come on when it is dark. `house.seasons`, `house.snow` and `house.christmas` switch each part off or fix it
+- A view can extend `house` and `car` instead of replacing them, for example `house: {devices: tiles}`
+- The other layouts are unchanged
+
 ## 1.3.4
 
 Status circles

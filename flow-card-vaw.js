@@ -285,6 +285,181 @@ const VAW_CSS = `
         @media (prefers-reduced-motion: reduce) { ha-card.eng path.ew.on { animation: none; } }
         ha-card.eng circle.ej { transition: fill 0.4s; }
         ha-card.eng.la g.node .hit, ha-card.eng.la g.kid .hit { stroke: var(--primary-color, #03a9f4); stroke-dasharray: 4 3; stroke-opacity: 0.7; }
+        ha-card.hse { --h-wall: #4b5360; --h-roof: #2b313b; --h-car: #8d97a5; --h-dev: #c9ced6; --h-glass: #1b212b; --h-wire: #7f8a99; --h-gnd: #39404b; --h-shade: rgba(0, 0, 0, 0.26); --h-k: 32%; }
+        ha-card.hse.hlt { --h-wall: #eceff3; --h-roof: #6d7786; --h-car: #aab3bf; --h-dev: #ffffff; --h-glass: #5d6b7d; --h-wire: #8a95a3; --h-gnd: #ccd3dc; --h-shade: rgba(30, 41, 59, 0.14); --h-k: 13%; }
+        ha-card.hse .hsc polygon { stroke-linejoin: round; }
+        ha-card.hse .hwl { fill: var(--h-wall); }
+        ha-card.hse .hwr { fill: color-mix(in srgb, var(--h-wall), #000 var(--h-k)); }
+        ha-card.hse .hsk { fill: #000; fill-opacity: 0.16; }
+        ha-card.hse .hfr { fill: color-mix(in srgb, var(--h-wall), #fff 34%); }
+        ha-card.hse .hbr { stroke: color-mix(in srgb, var(--h-wall), #fff 34%); stroke-width: 1.8; }
+        ha-card.hse .hwo { fill: var(--h-glass); }
+        ha-card.hse .hwi { fill: #ffd27a; opacity: 0; transition: opacity 0.8s; }
+        ha-card.hse .hdo { fill: color-mix(in srgb, var(--h-roof), #7a5230 45%); }
+        ha-card.hse .hrr { fill: var(--h-roof); }
+        ha-card.hse .hrl { fill: color-mix(in srgb, var(--h-roof), #fff 16%); }
+        ha-card.hse .hre { fill: color-mix(in srgb, var(--h-roof), #fff 26%); }
+        ha-card.hse .hrg { fill: color-mix(in srgb, var(--h-roof), #fff 42%); }
+        ha-card.hse .hkl { fill: color-mix(in srgb, var(--h-wall), #a5583c 38%); }
+        ha-card.hse .hkr { fill: color-mix(in srgb, color-mix(in srgb, var(--h-wall), #a5583c 38%), #000 24%); }
+        ha-card.hse .hkt { fill: color-mix(in srgb, color-mix(in srgb, var(--h-wall), #a5583c 38%), #fff 22%); }
+        ha-card.hse .hpv { fill: #16233d; stroke: #5c6f92; stroke-width: 0.9; }
+        ha-card.hse .hpl { stroke: #5c6f92; stroke-width: 0.45; opacity: 0.7; }
+        ha-card.hse .hpg { fill: color-mix(in srgb, var(--c, #ff9800), #ffe6a3 38%); transition: opacity 0.8s; pointer-events: none; }
+        ha-card.hse .hyt { fill: color-mix(in srgb, var(--h-dev), #fff 40%); }
+        ha-card.hse .hyl { fill: color-mix(in srgb, var(--h-dev), #000 9%); }
+        ha-card.hse .hyr { fill: color-mix(in srgb, var(--h-dev), #000 20%); }
+        ha-card.hse .hbs { fill: #1b212b; }
+        ha-card.hse .hbf { transition: fill 0.6s; }
+        ha-card.hse .hbf.chg { animation: vaw-pulse 1.8s ease-in-out infinite; }
+        ha-card.hse .hib { fill: #333c49; }
+        ha-card.hse .hwb { fill: #7d8796; transition: fill 0.4s; }
+        ha-card.hse .hma { fill: none; stroke: var(--h-wire); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+        ha-card.hse .hmo { opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+        ha-card.hse .hmo .hmb { fill: none; stroke: var(--h-wire); stroke-opacity: 0.35; stroke-width: 2.6; }
+        ha-card.hse .hmo .hmp { fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 2.6; transition: stroke-dasharray 0.8s; }
+        ha-card.hse .hmo .hmg { fill: currentColor; opacity: 0.24; }
+        ha-card.hse .hmo .hmk { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+        ha-card.hse .hmo .hml { fill: #66e06d; fill: color-mix(in srgb, currentColor 62%, #b9ffbd); }
+        ha-card.hse .hmw { opacity: 0; transition: opacity 0.5s, fill 0.5s; pointer-events: none; }
+        ha-card.hse .hmw rect, ha-card.hse .hmw circle { fill: #1b212b; }
+        ha-card.hse .hmw.chg { animation: vaw-pulse 1.4s ease-in-out infinite; }
+        ha-card.hse.calm .hmw.chg { animation: none; }
+        @media (prefers-reduced-motion: reduce) { ha-card.hse .hmw.chg { animation: none; } }
+        ha-card.hse .hmi { fill: var(--h-wire); }
+        ha-card.hse .hsh { fill: var(--h-shade); }
+        ha-card.hse .hdw { fill: var(--h-gnd); fill-opacity: 0.85; }
+        ha-card.hse .htd { fill: #3d6b4c; }
+        ha-card.hse .htl { fill: #4f8560; }
+        ha-card.hse .htk { fill: #6a5140; }
+        ha-card.hse .hcl { fill: var(--h-car); stroke: var(--h-car); stroke-width: 1; }
+        ha-card.hse .hcr { fill: color-mix(in srgb, var(--h-car), #000 22%); stroke: color-mix(in srgb, var(--h-car), #000 22%); stroke-width: 1; }
+        ha-card.hse .hct { fill: color-mix(in srgb, var(--h-car), #fff 32%); stroke: color-mix(in srgb, var(--h-car), #fff 32%); stroke-width: 1; }
+        ha-card.hse .hcg { fill: #1f2733; }
+        ha-card.hse .hcf { stroke: #000; stroke-opacity: 0.28; stroke-width: 0.8; }
+        ha-card.hse .hcx { fill: #0f141b; }
+        ha-card.hse .hcw { fill: #20262f; }
+        ha-card.hse .hci { fill: #b9c1cc; }
+        ha-card.hse .hcb { fill: #fff3cf; }
+        ha-card.hse #hcar { transition: opacity 0.8s; }
+        ha-card.hse g.node text { text-anchor: start; }
+        ha-card.hse .hv { font-weight: 700; font-variant-numeric: tabular-nums; }
+        ha-card.hse .hu { font-weight: 600; }
+        ha-card.hse .hn { fill: var(--secondary-text-color); font-weight: 500; }
+        ha-card.hse .hsl { fill: var(--secondary-text-color); }
+        ha-card.hse .hll { fill: none; stroke: var(--secondary-text-color); stroke-width: 1.2; stroke-opacity: 0.7; }
+        ha-card.hse .hla { stroke: var(--card-background-color, #1c1c1c); stroke-width: 1.4; transition: fill 0.4s; }
+        ha-card.hse path[id^="l_h_"] { stroke-width: 2.8; stroke-linecap: round; }
+        ha-card.hse path[id^="lb_"] { stroke: #000; stroke-width: 5.6; stroke-linecap: round; opacity: 0.22; }
+        ha-card.hse.la g.node .hit { stroke: var(--primary-color, #03a9f4); stroke-dasharray: 4 3; stroke-opacity: 0.7; }
+        ha-card.hse.tap [data-hk] { cursor: pointer; }
+        ha-card.hse.calm .hbf.chg { animation: none; }
+        @media (prefers-reduced-motion: reduce) { ha-card.hse .hbf.chg { animation: none; } }
+        ha-card.hse { --h-slab: color-mix(in srgb, var(--h-wall), #fff 12%); --h-slabt: #ffffff; }
+        ha-card.hse.hlt { --h-slab: #c3cbd5; --h-slabt: #1f2933; }
+        ha-card.hse .hsb { fill: var(--h-slab); }
+        ha-card.hse .hsc text.hsv { fill: var(--h-slabt); font-size: 11.8px; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
+        ha-card.hse .hsc text.hsv.off { opacity: 0.55; font-weight: 500; }
+        ha-card.hse .hdl { opacity: 0; transition: opacity 0.6s; }
+        ha-card.hse .hrk { fill: #080c12; opacity: 0; transition: opacity 0.8s; pointer-events: none; }
+        ha-card.hse .hrk1 { fill-opacity: 0.5; }
+        ha-card.hse .hrk2 { fill-opacity: 0.42; }
+        ha-card.hse .hli { transition: transform 0.6s ease, opacity 0.4s; }
+        ha-card.hse ha-icon.hdi { transition: top 0.6s ease, opacity 0.4s; }
+        ha-card.hse svg text.hln { font-size: 14px; text-anchor: start; }
+        ha-card.hse svg text.hlv { font-size: 14px; font-weight: 700; text-anchor: end; font-variant-numeric: tabular-nums; }
+        ha-card.hse .hlt { fill: var(--primary-text-color); fill-opacity: 0.12; }
+        ha-card.hse .hbu { fill: none; stroke: var(--h-wire); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: 0.75; }
+        ha-card.hse .htr { fill: var(--primary-text-color); fill-opacity: 0.06; stroke: var(--primary-text-color); stroke-opacity: 0.14; stroke-width: 1.3; transition: stroke 0.4s, stroke-opacity 0.4s; }
+        ha-card.hse .htg.on .htr { stroke: var(--c); stroke-opacity: 0.8; }
+        ha-card.hse .htc { fill: var(--c); fill-opacity: 0.09; }
+        ha-card.hse .htg.on .htc { fill-opacity: 0.22; }
+        ha-card.hse svg text.htn { font-size: 13px; text-anchor: start; fill: var(--secondary-text-color); }
+        ha-card.hse svg text.htv { font-size: 18px; font-weight: 700; text-anchor: start; font-variant-numeric: tabular-nums; }
+        ha-card.hse .htg:not(.on) text.htv { fill: var(--secondary-text-color); font-weight: 500; }
+        ha-card.hse svg text.htw { font-size: 13px; font-weight: 600; text-anchor: middle; font-variant-numeric: tabular-nums; }
+        ha-card.hse.tap [data-hd] { cursor: pointer; }
+        .hpk { position: absolute; top: 4px; right: 8px; z-index: 5; }
+        .hpk ha-icon { position: static; transform: none; pointer-events: none; --mdc-icon-size: 18px; }
+        .hpb { width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; display: flex; align-items: center; justify-content: center; background: rgba(127, 127, 127, 0.22); color: var(--primary-text-color); cursor: pointer; }
+        .hpm { display: none; position: absolute; top: 38px; right: 0; min-width: 208px; padding: 6px; border-radius: 14px; background: var(--card-background-color, #1c1c1c); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
+        .hpk.open .hpm { display: block; }
+        .hpk.open .hpb, .hpm button.on { background: var(--primary-color, #03a9f4); color: #fff; }
+        .hpm button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--primary-text-color); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+        ha-card.hse { --h-earth: #5a4636; --h-earth2: #3d2f24; --h-grass: #26382d; }
+        ha-card.hse.hlt { --h-earth: #a98d73; --h-earth2: #8b725b; --h-grass: #a9cbb0; }
+        ha-card.hse .hgg { fill: var(--h-grass); }
+        ha-card.hse .hgs { fill: color-mix(in srgb, var(--h-gnd), #fff 6%); }
+        ha-card.hse .hgm { fill: color-mix(in srgb, var(--h-wall), #fff 10%); }
+        ha-card.hse.hlt .hgm { fill: color-mix(in srgb, var(--h-wall), #000 10%); }
+        ha-card.hse .hgr { fill: #2b313a; }
+        ha-card.hse.hlt .hgr { fill: #8b95a2; }
+        ha-card.hse .hgl { stroke: #59626f; stroke-width: 1; opacity: 0.7; }
+        ha-card.hse.hlt .hgl { stroke: #c3cad3; }
+        ha-card.hse .hqf { fill: #262c35; }
+        ha-card.hse .hqb { fill: color-mix(in srgb, #4b5360, #000 16%); }
+        ha-card.hse .hqw { fill: color-mix(in srgb, #4b5360, #000 34%); }
+        ha-card.hse .hgb { fill: #c3c9d2; }
+        ha-card.hse .hnf { fill: #6b6250; }
+        ha-card.hse .hnb { fill: color-mix(in srgb, #4b5360, #ffcf7a 42%); }
+        ha-card.hse .hnw { fill: color-mix(in srgb, #4b5360, #ffb84d 26%); }
+        ha-card.hse .hgi { opacity: 0; transition: opacity 0.8s; pointer-events: none; }
+        ha-card.hse #hgar.on .hgi { opacity: 1; }
+        ha-card.hse .hgx { fill: #ffcf7a; }
+        ha-card.hse #hgar.on .hgx { opacity: 0.16; }
+        ha-card.hse .hgc { fill: color-mix(in srgb, var(--h-wall), #fff 26%); }
+        ha-card.hse.hlt .hgc { fill: color-mix(in srgb, var(--h-wall), #000 22%); }
+        ha-card.hse .hgk { fill: var(--h-sod); }
+        ha-card.hse .hgf { fill: color-mix(in srgb, var(--h-wall), #000 30%); }
+        ha-card.hse.hlt .hgf { fill: color-mix(in srgb, var(--h-wall), #000 18%); }
+        ha-card.hse .hgz { fill: none; stroke: color-mix(in srgb, var(--h-wall), #fff 34%); stroke-width: 1.6; }
+        ha-card.hse .hgp { fill: #b3bbc7; }
+        ha-card.hse .hgq { fill: #6d7785; }
+        ha-card.hse .hgw { fill: #2a323d; transition: fill 0.8s; }
+        ha-card.hse #hgar.on #hgd .hgw { fill: #ffd98f; }
+        ha-card.hse .hgh { fill: transparent; }
+        ha-card.hse [data-hg] { cursor: pointer; }
+        ha-card.hse .hga { transition: fill 0.4s; }
+        ha-card.hse .hga.off .hgy { opacity: 0; }
+        ha-card.hse .hga.chg .hgy { animation: vaw-pulse 1s ease-in-out infinite; }
+        ha-card.hse.calm .hga.chg .hgy { animation: none; }
+        ha-card.hse .hgu { stroke: #fff; stroke-opacity: 0.35; stroke-width: 0.8; }
+        ha-card.hse .hgn { stroke: #59626f; stroke-width: 2.8; stroke-linecap: round; }
+        ha-card.hse .hgj { stroke: #fff3cf; }
+        @media (prefers-reduced-motion: reduce) { ha-card.hse .hga.chg .hgy { animation: none; } }
+        ha-card.hse { --h-sod: #4f8560; --h-s1: #e4ecf6; --h-s2: #c3d1e2; --h-s3: #a5b7cc; }
+        ha-card.hse.hlt { --h-s1: #fbfdff; --h-s2: #e3ebf4; --h-s3: #c6d3e1; }
+        ha-card.hse .sesp { --h-grass: #4f7f47; --h-sod: #7cb35f; }
+        ha-card.hse .sesu { --h-grass: #3c7040; --h-sod: #5da35f; }
+        ha-card.hse .seau { --h-grass: #55573a; --h-sod: #8a8648; }
+        ha-card.hse .sewi { --h-grass: #353f34; --h-sod: #6d7a55; }
+        ha-card.hse.hlt .sesp { --h-grass: #a8d59b; }
+        ha-card.hse.hlt .sesu { --h-grass: #93c796; }
+        ha-card.hse.hlt .seau { --h-grass: #c9c08d; }
+        ha-card.hse.hlt .sewi { --h-grass: #b9c3ab; }
+        ha-card.hse .sesn { --h-grass: #b4c4d7; --h-sod: #e4ecf6; --h-gnd: #6f849f; --h-shade: rgba(24, 38, 62, 0.34); }
+        ha-card.hse.hlt .sesn { --h-grass: #eef3f9; --h-sod: #ffffff; --h-gnd: #d3dee9; --h-shade: rgba(60, 84, 120, 0.2); }
+        ha-card.hse .hs1 { fill: var(--h-s1); }
+        ha-card.hse .hs2 { fill: var(--h-s2); }
+        ha-card.hse .hs3 { fill: var(--h-s3); }
+        ha-card.hse .hs4 { stroke: var(--h-s1); }
+        ha-card.hse .hs5 { fill: #dbe9f7; opacity: 0.9; }
+        ha-card.hse.hlt .hs5 { fill: #b9d3ec; }
+        ha-card.hse .hs6 { stroke: var(--h-s2); }
+        ha-card.hse .hs7 { fill: #5f6b7b; }
+        ha-card.hse.hlt .hs7 { fill: #b4bec9; }
+        ha-card.hse .hs8 { fill: #dfe6ee; }
+        ha-card.hse.hlt .hs8 { fill: #8f9bab; }
+        ha-card.hse .hxb .hxg { opacity: 0; transition: opacity 0.8s; }
+        ha-card.hse .hxb .hxc { opacity: 0.55; transition: opacity 0.8s; }
+        ha-card.hse .hsc.xon .hxb .hxg { opacity: 0.28; }
+        ha-card.hse .hsc.xon .hxb .hxc { opacity: 1; }
+        ha-card.hse .hsk2 circle { animation: vaw-smoke 7s ease-in-out infinite alternate; }
+        ha-card.hse .hsk2 circle:nth-child(2) { animation-delay: -2s; }
+        ha-card.hse .hsk2 circle:nth-child(3) { animation-delay: -4s; }
+        ha-card.hse.calm .hsk2 circle { animation: none; }
+        @keyframes vaw-smoke { from { transform: translate(-2px, 1px); } to { transform: translate(3px, -4px); } }
+        @media (prefers-reduced-motion: reduce) { ha-card.hse .hsk2 circle { animation: none; } }
         .tbw { container-type: inline-size; padding: 10px 0 2px; position: relative; z-index: 2; }
         ha-card.hasfs .tbw, ha-card.haszm .tbw { padding-right: 0; }
         ha-card.fs .tbw { align-self: stretch; padding: 10px 2.6vw 2.4vh; }
@@ -374,6 +549,7 @@ class FlowCardVAW extends HTMLElement {
   // portrait/hochkant bzw. landscape/quer. Fehlt eine Seite, gilt der naheliegende
   // Standard: hochkant senkrecht, quer waagrecht.
   // Dritte Art: 'engineer' zeichnet einen Schaltplan mit Symbolen statt Kreisen.
+  // Vierte Art: 'house' zeichnet ein raeumliches Haus mit Modulen, Speicher, Netz und Auto.
   _layout(orient) {
     const c = this._c || {};
     const o = orient || this._orient();
@@ -382,6 +558,7 @@ class FlowCardVAW extends HTMLElement {
       if (t === 'vertical' || t === 'senkrecht') return 'vertical';
       if (t === 'horizontal' || t === 'waagrecht') return 'horizontal';
       if (t === 'engineer' || t === 'engineering' || t === 'schaltplan') return 'engineer';
+      if (t === 'house' || t === 'haus') return 'house';
       return null;
     };
     const auto = () => (o === 'v' ? 'vertical' : 'horizontal');
@@ -407,10 +584,10 @@ class FlowCardVAW extends HTMLElement {
     return String((legacy ? '' : c0.layout_id) || c0.title || 'karte') + '|' + (v && v.name ? v.name : '');
   }
 
-  // Der Schaltplan (engineer) hat eigene Positionen, getrennt von den Kreis-Layouts
+  // Schaltplan (engineer) und Haus-Ansicht (house) haben eigene Positionen, getrennt von den Kreis-Layouts
   _posKey(orient, legacy) {
     const o = orient || this._orient();
-    return this._posKeyBase(legacy) + '|' + o + (this._layout(o) === 'engineer' ? '|eng' : '');
+    return this._posKeyBase(legacy) + '|' + o + ({ engineer: '|eng', house: '|house' + (this._layout(o) === 'house' && this._hseMode().cut ? '-cut' : '') }[this._layout(o)] || '');
   }
 
   // Teilt sich eine andere eingehaengte Karte denselben Speicherplatz (beide ohne Titel und layout_id)?
@@ -579,6 +756,8 @@ class FlowCardVAW extends HTMLElement {
       Object.keys(v).forEach((k) => {
         if (k === 'name' || k === 'icon' || k === 'show' || k === 'hide') return;
         if (v[k] === null) delete base[k];
+        // house und car einer Ansicht ergaenzen die allgemeinen Angaben, statt sie zu ersetzen
+        else if ((k === 'house' || k === 'car') && base[k] && typeof base[k] === 'object' && v[k] && typeof v[k] === 'object') base[k] = { ...base[k], ...v[k] };
         else base[k] = v[k];
       });
       // show: nur diese Teile zeigen (grid, solar, battery, devices, rest, status, status_circles, status_chips, zones oder Zonen-Namen, home); hide: diese ausblenden. Das Haus bleibt als Mitte sichtbar, ausser show nennt nur Status-Teile oder hide enthaelt home: dann nur die Status-Anzeige.
@@ -592,7 +771,7 @@ class FlowCardVAW extends HTMLElement {
           if (!sh.length) return true;
           return sh.includes(key) || !!(n && sh.includes(n));
         };
-        ['grid', 'solar', 'battery', 'devices'].forEach((k) => { if (!vis(k)) delete base[k]; });
+        ['grid', 'solar', 'battery', 'devices', 'car'].forEach((k) => { if (!vis(k)) delete base[k]; });
         // Sammelkreis "Rest" gehört zu den Geräten: ohne sie fällt er weg, außer er steht selbst in show
         if (base.rest !== undefined && !(sh.length && sh.includes('rest')) && (hi.includes('rest') || !vis('devices'))) delete base.rest;
         // Status: ganz (status) oder getrennt - nur die Kreise unten (status_circles), nur die Chips in Kopf- und Infozeile (status_chips)
@@ -630,8 +809,11 @@ class FlowCardVAW extends HTMLElement {
     const T = VAW_THEMES[c0.theme];
     this._c = T ? Object.assign({}, T, c0) : c0;
     // Schaltplan: feste Positionen stehen unter engineer.positions (die Kreis-Positionen passen dort nicht)
-    const engL = this._layout() === 'engineer';
-    const p = engL ? this._c.engineer && this._c.engineer.positions : this._c.positions;
+    // ebenso die Haus-Ansicht unter house.positions
+    const lay0 = this._layout();
+    const engL = lay0 === 'engineer' || lay0 === 'house';
+    // (das aufgeschnittene Haus hat andere Masse und deshalb eigene: positions_cutaway)
+    const p = engL ? this._c[lay0] && this._c[lay0][lay0 === 'house' && this._hseMode().cut ? 'positions_cutaway' : 'positions'] : this._c.positions;
     this._pos = {};
     if (p && typeof p === 'object') Object.keys(p).forEach((k) => { if (p[k] && typeof p[k] === 'object') this._pos[k] = vawPosEntry(p[k]); });
     // im Layout-Assistenten verschobene Positionen (pro Benutzer in Home Assistant und im Browser gespeichert) haben Vorrang
@@ -895,6 +1077,8 @@ class FlowCardVAW extends HTMLElement {
       else if (o && typeof o === 'object') Object.keys(o).forEach((k) => walk(o[k]));
     };
     walk(this._c);
+    // Haus-Ansicht: das Licht haengt am Wetter von damals
+    if (this._hse && h && h.states[this._hseWx()]) set[this._hseWx()] = 1;
     return Object.keys(set);
   }
 
@@ -946,6 +1130,7 @@ class FlowCardVAW extends HTMLElement {
           ids.forEach((id) => {
             const it = res && res[id] && res[id][0];
             const v = it ? (it.s !== undefined ? it.s : it.state) : undefined;
+            if (id.indexOf('weather.') === 0 && !v) return; // kein Verlauf: aktuelles Wetter behalten
             over[id] = v === undefined || v === null ? 'unavailable' : v;
           });
           this._ttOver = over;
@@ -1325,7 +1510,11 @@ class FlowCardVAW extends HTMLElement {
     // Schaltplan (layout: engineer): Symbole, Sammelschienen und Schriftfeld statt Kreisen
     const ENG = this._layout() === 'engineer';
     this._eng = ENG;
-    if (ENG) {
+    // Haus-Ansicht (layout: house): gezeichnetes Haus mit Beschriftungen statt Kreisen
+    const HSE = this._layout() === 'house';
+    this._hse = HSE;
+    const SCH = ENG || HSE; // eigene Zeichnung statt der Kreise
+    if (SCH) {
       OPT.lineW = false;
       OPT.lgrad = false;
     }
@@ -1364,6 +1553,10 @@ class FlowCardVAW extends HTMLElement {
     if (ENG) {
       const nz = Array.isArray(c.zones) ? Math.min(6, c.zones.length) : 0;
       const dim = this._engPlace({ c, nodes, devs, zones: groups.slice(0, nz), kidListOf, kidsCfg, batKidsCfg: (Array.isArray(bc.children) ? bc.children : []).slice(0, 10).map((x) => (typeof x === 'string' ? { soc: x } : { ...x })), gridPhCfg, peakCfg, gridMeter });
+      VW = dim.VW;
+      VH = dim.VH;
+    } else if (HSE) {
+      const dim = this._hsePlace({ c, nodes, peakCfg });
       VW = dim.VW;
       VH = dim.VH;
     } else if (!vert) {
@@ -1517,7 +1710,7 @@ class FlowCardVAW extends HTMLElement {
       }
       VH = Math.max(bottom, 400) + yoff;
     }
-    if (!ENG) {
+    if (!SCH) {
       const seen = new Set();
       let grow = 0;
       const szOf = (n) => {
@@ -1546,7 +1739,7 @@ class FlowCardVAW extends HTMLElement {
         VH += dyT;
       }
     }
-    nodes.forEach((n) => { n.four = !ENG && (n.key === 'grid' || (n.key === 'battery' && bFour)); });
+    nodes.forEach((n) => { n.four = !SCH && (n.key === 'grid' || (n.key === 'battery' && bFour)); });
     this._nodes = nodes;
 
     const gridNode = nodes.find((n) => n.key === 'grid');
@@ -1587,7 +1780,8 @@ class FlowCardVAW extends HTMLElement {
         }
       });
       // verschobene Kreise nie abschneiden: Zeichenfl\u00e4che erweitern und ggf. alles nach rechts/unten schieben
-      const mvd = nodes.filter((n) => n._mv && n.key !== dragKey);
+      const mvd = HSE ? [] : nodes.filter((n) => n._mv && n.key !== dragKey);
+      if (HSE) ({ VW, VH } = this._hseFit(nodes, VW, VH, dragKey));
       if (mvd.length) {
         const rr = (n) => (n.r || 40);
         let x0 = Math.min(...mvd.map((n) => n.x - rr(n) - 70));
@@ -1613,6 +1807,7 @@ class FlowCardVAW extends HTMLElement {
         });
         VW += S.x;
         VH += S.y;
+        if (HSE) this._hsO = { x: this._hsO.x + S.x, y: this._hsO.y + S.y };
       }
     }
     // ---- Verbindungen ----
@@ -1751,6 +1946,8 @@ class FlowCardVAW extends HTMLElement {
     };
     if (ENG) {
       this._engWires(nodes, by, links);
+    } else if (HSE) {
+      this._hseWires(by, links, lc);
     } else if (!vert) {
       L('grid_home', 'grid', 'home', straight);
       L('solar_home', 'solar', 'home', (a, bb) => vh(a.x + 14, a.y, bb.x, bb.y - 14));
@@ -1778,7 +1975,7 @@ class FlowCardVAW extends HTMLElement {
     this._kidBox = null;
     this._peakKid = null;
     const makeKids = (parent, list, prefix, mode, main, opt = {}) => {
-      if (ENG || !parent || !list.length) return;
+      if (SCH || !parent || !list.length) return;
       const k = list.length;
       const rB = Math.round((opt.r || parent.kidR || (main === 'm' ? 33 : k <= 6 ? 26 : 20)) * (parent.kidR ? 1 : SZ));
       const kd = opt.dist !== undefined ? opt.dist : parent.kidDist; // Abstand zum Elternkreis
@@ -1924,6 +2121,7 @@ class FlowCardVAW extends HTMLElement {
     });
     // Schaltplan: Panels, einzelne Batterien, Spitze und Untergeräte als kleine Symbole mit eigenen Leitungen
     if (ENG) kidSvg = this._engKids(nodes, by, links, dragKey, swBtn);
+    if (HSE) this._hseKids(by.solar ? kidsCfg : [], by.battery && Array.isArray(bc.children) ? bc.children.slice(0, 10) : [], by.grid ? gridPhCfg : []);
     // verschobene kleine Kreise nie abschneiden: links/oben alles verschieben (zweiter Durchlauf), rechts/unten erweitern
     {
       const S0 = this._kShift || { x: 0, y: 0 };
@@ -2097,8 +2295,8 @@ class FlowCardVAW extends HTMLElement {
       }
       const A = l.a && l.a.r !== undefined ? l.a : (this._kAbs && this._kAbs[l.a.key]) || null;
       const B = l.b && l.b.r !== undefined ? l.b : (this._kAbs && this._kAbs[l.b.key]) || null;
-      if (ENG) {
-        // Schaltplan: Leitungen folgen immer den Symbolen, keine eigenen Griffe
+      if (SCH) {
+        // Schaltplan und Haus: Leitungen folgen immer der Zeichnung, keine eigenen Griffe
       } else if (q && q.c1 && q.c2 && A && B) {
         l.d = route2(A, B, q.c1, q.c2);
       } else if (q && (q.x || q.y) && pa && pb) {
@@ -2110,7 +2308,7 @@ class FlowCardVAW extends HTMLElement {
           l.d = `M${pa.x.toFixed(1)},${pa.y.toFixed(1)} Q${cx2.toFixed(1)},${cy2.toFixed(1)} ${pb.x.toFixed(1)},${pb.y.toFixed(1)}`;
         }
       }
-      if (this._la && !ENG) {
+      if (this._la && !SCH) {
         // Griffe sitzen auf den beiden rechten Winkeln; hat die Bahn keine oder nur eine Ecke,
         // werden zwei Punkte auf der Strecke genommen, damit sich beide ziehen lassen
         const cs = pathCorners(l.d);
@@ -2143,7 +2341,7 @@ class FlowCardVAW extends HTMLElement {
     let frameSvg = '';
     let zfSvg = '';
     this._zfAbs = {};
-    nodes.filter((n) => !ENG && /^z\d+$/.test(n.key)).forEach((zn) => {
+    nodes.filter((n) => !SCH && /^z\d+$/.test(n.key)).forEach((zn) => {
       const on = zn.cfg && (zn.cfg.frame === true || (c.zone_frames === true && zn.cfg.frame !== false));
       if (!on) return;
       const grp = [zn].concat(nodes.filter((n) => n.key.indexOf(zn.key + 'd') === 0 && /^z\d+d\d+$/.test(n.key)));
@@ -2245,6 +2443,7 @@ class FlowCardVAW extends HTMLElement {
         dots += `<path id="p_${l.id}" d="${l.d}" fill="none" stroke="none"/>${mks}`;
         continue;
       }
+      if (HSE) paths += `<path id="lb_${l.id}" d="${l.d}" fill="none"/>`;
       paths += `<path id="l_${l.id}" d="${l.d}" fill="none" stroke="${l.ca}" stroke-width="2" opacity="0.3"/>`;
       // Partikel nach Quelle: Funken bei Solar/Batterie, Tropfen sonst
       const mkk = OPT.mk === 'particles' ? (['solar', 'battery'].includes(l.a.key) || ['solar', 'battery'].includes(l.b.key) ? 'spark' : 'drop') : OPT.mk;
@@ -2254,7 +2453,7 @@ class FlowCardVAW extends HTMLElement {
       let mks = '';
       for (let i = 0; i < OPT.ndot; i++) {
         const sf = i ? '_' + i : '';
-        const mkEl = mkk === 'dot' ? `<circle id="dot_${l.id}${sf}" r="4.5"` : part ? `<g id="dot_${l.id}${sf}"` : `<path id="dot_${l.id}${sf}" d="${vawMk(mkk, 5)}"`;
+        const mkEl = mkk === 'dot' ? `<circle id="dot_${l.id}${sf}" r="${HSE ? 3.8 : 4.5}"` : part ? `<g id="dot_${l.id}${sf}"` : `<path id="dot_${l.id}${sf}" d="${vawMk(mkk, 5)}"`;
         const body = part ? `<g transform="scale(1.7)">${mkk === 'spark' ? vawSpark(i) : vawDrop()}</g>` : '';
         mks += `${mkEl} fill="${l.ca}" visibility="hidden"><animateMotion id="am_${l.id}${sf}" dur="3s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"${mkk === 'dot' ? '' : ' rotate="auto"'}><mpath href="#p_${l.id}"/></animateMotion>${body}</${mkEnd}>`;
       }
@@ -2266,7 +2465,7 @@ class FlowCardVAW extends HTMLElement {
     let circles = '';
     let icons = '';
     // Linien als Punktfolgen: Namen neben den Kreisen sollen keine Linie ber\u00fchren
-    const lnPts = ENG ? [] : links.map((l) => vawPathPts(l.d)).filter((pp) => pp.length).map((pp) => {
+    const lnPts = SCH ? [] : links.map((l) => vawPathPts(l.d)).filter((pp) => pp.length).map((pp) => {
       let x0 = 1e9;
       let y0 = 1e9;
       let x1 = -1e9;
@@ -2276,7 +2475,8 @@ class FlowCardVAW extends HTMLElement {
     });
     const lnHit = (x0, y0, x1, y1) => lnPts.some((L) => !(L.x1 < x0 || L.x0 > x1 || L.y1 < y0 || L.y0 > y1) && L.pp.some(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1));
     if (ENG) circles = this._engJunctionSvg() + nodes.map((n) => this._engSymSvg(n, false, swBtn)).join('');
-    for (const n of ENG ? [] : nodes) {
+    if (HSE) circles = nodes.map((n) => this._hseLabel(n, swBtn)).join('');
+    for (const n of SCH ? [] : nodes) {
       const col = n.cfg.color;
       const s = n.dev ? (n.r <= 34 ? 0.7 : 0.85) : 1;
       const lbl = '';
@@ -2443,8 +2643,10 @@ class FlowCardVAW extends HTMLElement {
       const nd = nodes.find((n) => String(n.cfg.name).toLowerCase() === String(o.at).toLowerCase() || n.key === o.at);
       if (!nd) return;
       const rb = nd.r >= 40 ? 13 : 11;
-      const bx = nd.x - nd.r * 0.74;
-      const by0 = nd.y - nd.r * 0.68;
+      // Haus-Ansicht: Abzeichen am Gegenstand selbst, nicht auf der Beschriftung
+      const ap = HSE ? this._hseP(...nd.hs.at) : null;
+      const bx = ap ? ap[0] - 18 : nd.x - nd.r * 0.74;
+      const by0 = ap ? ap[1] - 14 : nd.y - nd.r * 0.68;
       this._stb.push({ i });
       stbSvg += `<g class="stb" id="stb_${i}" data-st="${i}:-1"><circle cx="${bx.toFixed(1)}" cy="${by0.toFixed(1)}" r="${rb + 4}" fill="transparent"/><circle cx="${bx.toFixed(1)}" cy="${by0.toFixed(1)}" r="${rb}" fill="var(--card-background-color, #fff)"/><circle id="stbk_${i}" cx="${bx.toFixed(1)}" cy="${by0.toFixed(1)}" r="${rb}" fill="none" stroke="#888" stroke-width="2.5"/><g id="stbc_${i}" visibility="hidden"><circle cx="${(bx - rb * 0.75).toFixed(1)}" cy="${(by0 - rb * 0.75).toFixed(1)}" r="7" fill="#e53935"/><text id="stbn_${i}" x="${(bx - rb * 0.75).toFixed(1)}" y="${(by0 - rb * 0.75 + 3).toFixed(1)}" style="font-size:9px;font-weight:600;fill:#fff">0</text></g></g>`;
       stbIcons += `<ha-icon id="stbi_${i}" icon="mdi:door-closed" style="left:${(bx / VW) * 100}%;top:${(by0 / VH) * 100}%;color:#888;--mdc-icon-size:${(((rb + 1) / VW) * 100).toFixed(3)}cqw"></ha-icon>`;
@@ -2493,7 +2695,7 @@ class FlowCardVAW extends HTMLElement {
       const P = this._pos || {};
       const ks = Object.keys(P).filter((k) => vawPosUsed(P[k]));
       const vn = viewsL.length > 1 && viewsL[this._vi] ? '# in Ansicht "' + (viewsL[this._vi].name || this._vi + 1) + '" (unter views) einfuegen\n' : '';
-      const ind = ENG ? '    ' : '  ';
+      const ind = SCH ? '    ' : '  ';
       const one = (k) => {
         const q = P[k];
         if (Array.isArray(q.c1) && Array.isArray(q.c2)) return `${ind}${k}: {c1: [${q.c1[0]}, ${q.c1[1]}], c2: [${q.c2[0]}, ${q.c2[1]}]}`;
@@ -2501,14 +2703,14 @@ class FlowCardVAW extends HTMLElement {
         return `${ind}${k}: {x: ${q.x || 0}, y: ${q.y || 0}${wh}}`;
       };
       // Schaltplan: eigene Positionen unter engineer.positions
-      if (ENG) return vn + 'engineer:\n' + (ks.length ? '  positions:\n' + ks.map(one).join('\n') : '  positions: {}');
+      if (SCH) return vn + (ENG ? 'engineer' : 'house') + ':\n' + (ks.length ? '  positions' + (HSE && this._hsM.cut ? '_cutaway' : '') + ':\n' + ks.map(one).join('\n') : '  positions: {}');
       return vn + (ks.length ? 'positions:\n' + ks.map(one).join('\n') : 'positions: {}');
     };
     this._laYamlText = laYaml;
     // Positionen gelten je Fenster-Ausrichtung: Knopf, der sie in die andere uebernimmt
     const laOth = this._orient() === 'v' ? 'quer' : 'hochkant';
     const laHtml = (c.layout_assistant === true ? `<div class="labtn${this._la ? ' on' : ''}" data-act="la" title="Layout bearbeiten"><ha-icon icon="mdi:cursor-move"></ha-icon></div>` : '')
-      + (this._la ? `${this._laTxt ? `<textarea class="lat" readonly>${esc(laYaml())}</textarea>` : ''}<div class="labar"><span>${ENG ? 'Symbole ziehen' : 'Kreise ziehen'}${this._posShared() ? ' · <b class="lawarn">Eine andere Karte nutzt denselben Speicherplatz: layout_id setzen</b>' : ''}</span><button data-act="lagrid">Raster ${this._laGrid === false ? 'aus' : 'an'}</button><button data-act="laflip" title="Diese Anordnung auch f\u00fcr ${laOth} \u00fcbernehmen">${this._laFlip ? '\u00dcbernommen' : 'f\u00fcr ' + laOth + ' \u00fcbernehmen'}</button><button data-act="laundo"${this._laU && this._laU.length ? '' : ' disabled'} title="Letzten Schritt zur\u00fccknehmen">R\u00fcckg\u00e4ngig</button><button data-act="lareset" title="Alle Positionen dieser Ansicht und Ausrichtung verwerfen">Zur\u00fccksetzen</button><button data-act="lacopy">YAML</button><button data-act="ladone">Fertig</button></div>` : '');
+      + (this._la ? `${this._laTxt ? `<textarea class="lat" readonly>${esc(laYaml())}</textarea>` : ''}<div class="labar"><span>${ENG ? 'Symbole ziehen' : HSE ? 'Beschriftungen ziehen' : 'Kreise ziehen'}${this._posShared() ? ' · <b class="lawarn">Eine andere Karte nutzt denselben Speicherplatz: layout_id setzen</b>' : ''}</span><button data-act="lagrid">Raster ${this._laGrid === false ? 'aus' : 'an'}</button><button data-act="laflip" title="Diese Anordnung auch f\u00fcr ${laOth} \u00fcbernehmen">${this._laFlip ? '\u00dcbernommen' : 'f\u00fcr ' + laOth + ' \u00fcbernehmen'}</button><button data-act="laundo"${this._laU && this._laU.length ? '' : ' disabled'} title="Letzten Schritt zur\u00fccknehmen">R\u00fcckg\u00e4ngig</button><button data-act="lareset" title="Alle Positionen dieser Ansicht und Ausrichtung verwerfen">Zur\u00fccksetzen</button><button data-act="lacopy">YAML</button><button data-act="ladone">Fertig</button></div>` : '');
     const ttHrs = this._ttHours();
     const ttHtml = c.time_travel === true
       ? (this._ttOn
@@ -2529,6 +2731,21 @@ class FlowCardVAW extends HTMLElement {
     this._stVW = VW;
     this._stVH = VH;
     this._stSH = SH;
+    // Haus-Ansicht: Szene und Geraete (Symbole liegen als HTML ueber der Zeichnung)
+    let hseSvg = '';
+    let hseDev = '';
+    let hsePk = '';
+    if (HSE && !SO) {
+      this._hsVW = VW;
+      this._hsVH = VH;
+      this._hsIcons = '';
+      this._hsLs = null;
+      hseSvg = this._hseScene(by, kidsCfg.length);
+      if (this._hsM.list) hseDev += this._hseList();
+      if (this._hsM.tiles) hseDev += this._hseTiles(swBtn);
+      icons += this._hsIcons;
+      hsePk = this._hsePicker();
+    }
     const extraH = (hdr ? (TB ? 48 : 64) : 0) + (TB ? 40 + tbRows * 84 : infoOn ? 46 : 0) + (tabsHtml ? 40 : 0);
     // Im Vollbild haengt die Breite der Zeichenflaeche am Seitenverhaeltnis und der Inhalt ist
     // mittig gesetzt: aendert es sich beim Ziehen, wandert alles senkrecht. Also festhalten.
@@ -2540,14 +2757,14 @@ class FlowCardVAW extends HTMLElement {
     if (sheet && this.shadowRoot.adoptedStyleSheets[0] !== sheet) this.shadowRoot.adoptedStyleSheets = [sheet];
     this.shadowRoot.innerHTML = `
       ${sheet ? '' : '<style>' + VAW_CSS + '</style>'}
-      <ha-card class="${c.fullscreen_button === false ? '' : 'hasfs'}${OPT.zoom ? ' haszm' : ''}${hdr || infoOn ? ' hasx' : ''}${this._la ? ' la' : ''}${c.layout_assistant === true ? ' hasla' : ''}${c.time_travel === true ? ' hastb' : ''}${c.time_travel === true && this._ttOn ? ' hastt' : ''}${this._ttOn ? ' tton' : ''}${OPT.grad && !ENG ? ' grad' : ''}${OPT.glow && !ENG ? ' glow' : ''}${OPT.tap ? ' tap' : ''}${ENG ? ' eng' : ''}${OPT.ns !== 1 ? ' nsc' : ''}" style="--ar:${arUse.toFixed(4)};--extra:${extraH}px;--ns:${OPT.ns};--vaw-lim:${this._lim.color};--calm-dim:${c.calm && c.calm.dim !== undefined && !isNaN(Number(c.calm.dim)) ? Math.max(0.2, Math.min(1, Number(c.calm.dim))) : 0.75}">
+      <ha-card class="${c.fullscreen_button === false ? '' : 'hasfs'}${OPT.zoom ? ' haszm' : ''}${hdr || infoOn ? ' hasx' : ''}${this._la ? ' la' : ''}${c.layout_assistant === true ? ' hasla' : ''}${c.time_travel === true ? ' hastb' : ''}${c.time_travel === true && this._ttOn ? ' hastt' : ''}${this._ttOn ? ' tton' : ''}${OPT.grad && !SCH ? ' grad' : ''}${OPT.glow && !SCH ? ' glow' : ''}${OPT.tap ? ' tap' : ''}${ENG ? ' eng' : ''}${HSE ? ' hse' : ''}${OPT.ns !== 1 ? ' nsc' : ''}" style="--ar:${arUse.toFixed(4)};--extra:${extraH}px;--ns:${OPT.ns};--vaw-lim:${this._lim.color};--calm-dim:${c.calm && c.calm.dim !== undefined && !isNaN(Number(c.calm.dim)) ? Math.max(0.2, Math.min(1, Number(c.calm.dim))) : 0.75}">
         ${hdr}
         ${tabsHtml}
         <div class="wrap${OPT.zoom ? ' zm' : ''}">
           <div class="zi">
-            <svg viewBox="0 0 ${VW} ${VH}">${defsSvg}${ENG && !SO ? this._engSheetSvg(VW, VH) : ''}${gridSvg}${SO ? '<g style="display:none">' : ''}${frameSvg}${paths}${dots}${circles}${kidSvg}${llSvg}${SO ? '' : stSvg}${swSvg}${stbSvg}${zfSvg}${lnhSvg}${SO ? '</g>' + stSvg : ''}${swSvgSt}${guideSvg}</svg>
+            <svg viewBox="0 0 ${VW} ${VH}">${defsSvg}${ENG && !SO ? this._engSheetSvg(VW, VH) : ''}${hseSvg}${gridSvg}${SO ? '<g style="display:none">' : ''}${frameSvg}${paths}${dots}${circles}${hseDev}${kidSvg}${llSvg}${SO ? '' : stSvg}${swSvg}${stbSvg}${zfSvg}${lnhSvg}${SO ? '</g>' + stSvg : ''}${swSvgSt}${guideSvg}</svg>
             ${SO ? '<div style="display:none">' + icons + stbIcons + '</div>' + stIcons : icons + stIcons + stbIcons}
-          </div>
+          </div>${hsePk}
         </div>
         ${OPT.zoom ? `<div class="zbtns${c.fullscreen_button === false ? ' nofs' : ''}"><div class="zb zr" data-z="r" title="Zoom zur\u00fccksetzen"><ha-icon icon="mdi:fit-to-screen-outline"></ha-icon></div><div class="zb" data-z="-" title="Verkleinern"><ha-icon icon="mdi:magnify-minus-outline"></ha-icon></div><div class="zb" data-z="+" title="Vergr\u00f6\u00dfern"><ha-icon icon="mdi:magnify-plus-outline"></ha-icon></div></div>` : ''}
         ${TB ? tbHtml : infoOn ? '<div class="info"></div>' : ''}
@@ -2840,20 +3057,55 @@ class FlowCardVAW extends HTMLElement {
           this._stClick(sg.getAttribute('data-st'));
           return;
         }
+        // Haus-Ansicht: Garagentor schalten
+        if (e.target.closest && e.target.closest('[data-hg]')) {
+          e.stopPropagation();
+          this._hseGarTap();
+          return;
+        }
         if (!OPT.tap) return;
+        // Haus-Ansicht: Antippen des Gegenstands wirkt wie auf seine Beschriftung
+        const hd = e.target.closest ? e.target.closest('[data-hd]') : null;
+        if (hd) {
+          const [di, ki] = hd.getAttribute('data-hd').split('.');
+          const dv = (this._hsDev || [])[Number(di)];
+          const de = dv ? this._tapEntity(ki === undefined ? (dv.o.power ? dv.o : dv.ch[0]) : dv.ch[Number(ki)]) : null;
+          if (de) this._moreInfo(de);
+          return;
+        }
+        const hk = e.target.closest ? e.target.closest('[data-hk]') : null;
+        if (hk) {
+          const hn = this._nodes.find((n) => n.key === hk.getAttribute('data-hk'));
+          const he = hn ? this._tapEntity(hn.cfg) : null;
+          if (he) this._moreInfo(he);
+          return;
+        }
         const g = e.target.closest ? e.target.closest('g.node, g.kid') : null;
         if (!g) return;
         let ent = null;
         if (g.classList.contains('node')) {
           const idx = Array.prototype.indexOf.call(svgEl.querySelectorAll('g.node'), g);
           const nd = this._nodes[idx];
-          if (nd) ent = this._tapEntity(nd.cfg);
+          if (nd) ent = nd.key === 'car' && this._hsGo && this._hsGr ? this._hsGr.entity : this._tapEntity(nd.cfg);
         } else {
           const kid = (this._kids || []).find((k) => 'kg_' + k.id === g.id);
           if (kid) ent = this._tapEntity(kid.o);
         }
         if (ent) this._moreInfo(ent);
       });
+    }
+    // Haus-Ansicht: Geraete-Darstellung waehlen
+    const hpk = this.shadowRoot.querySelector('.hpk');
+    if (hpk) {
+      hpk.querySelector('.hpb').addEventListener('click', (e) => { e.stopPropagation(); hpk.classList.toggle('open'); });
+      hpk.querySelectorAll('[data-hp]').forEach((b) => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const k = this._posKeyBase();
+        (this._hsPick = this._hsPick || {})[k] = b.getAttribute('data-hp');
+        try { localStorage.setItem('flow-card-vaw-house:' + k, this._hsPick[k]); } catch (er) { /* gilt dann bis zum Neuladen */ }
+        this._applyCfg();
+      }));
+      this.shadowRoot.querySelector('ha-card').addEventListener('click', () => hpk.classList.remove('open'));
     }
     const infoEl0 = this.shadowRoot.querySelector('.info');
     if (infoEl0) {
@@ -3459,6 +3711,1537 @@ class FlowCardVAW extends HTMLElement {
         if (el && el.textContent !== txt[id]) el.textContent = txt[id];
       });
     }
+  }
+
+  // ================= Haus-Ansicht (layout: house) =================
+  // Raumkoordinaten: x nach rechts vorn, y nach links vorn, z nach oben (Ursprung = hintere Hausecke)
+  _hseP(x, y, z) {
+    const o = this._hsO || { x: 0, y: 0 };
+    return [o.x + (x - y) * 0.866, o.y + (x + y) * 0.5 - z];
+  }
+
+  // Beschriftungen samt Ankerpunkt am Gegenstand. n.x/n.y = linker Rand und Grundlinie des Wertes.
+  _hsePlace(x) {
+    const { c, nodes, peakCfg } = x;
+    // Geraete-Darstellung und Raumaufteilung zuerst: davon haengen die Masse ab
+    this._hsM = this._hseMode();
+    this._hsSea = this._hseSea();
+    this._hsSk = this._hsSea.key;
+    this._hsDev = this._hseDevs();
+    this._hsRm = this._hsM.cut ? this._hseRooms(this._hsDev) : null;
+    this._hsIcons = '';
+    this._hsGr = this._hseGarage();
+    const GAR = !!this._hsGr;
+    const CUT = this._hsM.cut;
+    // lange Liste: das Haus rutscht nach unten, damit nichts ueberdeckt wird
+    const up = this._hsM.list ? Math.max(0, Math.min(11, this._hseRows().length) - 7) * 24 + (CUT ? 66 : 0) : 0;
+    this._hsO = CUT ? { x: 224 + (GAR ? 10 : 0), y: 278 + 63 * (this._hsRm.ns - 2) + up } : { x: 256 + (GAR ? 14 : 0), y: 236 + up };
+    const obj = (o) => (o && typeof o === 'object' ? o : {});
+    const add = (key, lx, ly, at, cfg, def, base) => {
+      if (!cfg) return;
+      const q = { ...def, ...obj(cfg) };
+      const m = Number(q.font_size);
+      const fm = !isNaN(m) && m > 0 ? Math.max(0.5, Math.min(2.5, m)) : 1;
+      const nl = base + (q.current || q.voltage || q.temperature ? 1 : 0) + (q.secondary ? 1 : 0);
+      const nm = q.name === undefined || q.name === null ? '' : String(q.name);
+      nodes.push({ key, x: lx, y: ly, r: 40, szf: 1, cfg: q, hs: { at, fm, nl, w: Math.max(key === 'grid' && peakCfg ? 124 : 96, 8.4 * nm.length) * fm } });
+    };
+    const HS = this._hsG;
+    const low = (CUT ? this._hsO.y + 240 : 462 + up) + (GAR ? 86 : 0); // Grundlinie der unteren Reihe
+    add('grid', CUT ? 440 : 424, low, [HS.mx, HS.my, 0], c.grid, { name: 'Netz', color: '#4c8dbe' }, 1 + (peakCfg ? 1 : 0) + (peakCfg && !(c.house && c.house.peak_guard === false) ? 1 : 0));
+    add('solar', CUT ? 316 : GAR ? 304 : 290, 36 + up, [HS.X * 0.78, 58, HS.H + HS.R * 0.44], c.solar, { name: 'Solar', color: '#ff9800' }, 0);
+    add('battery', CUT ? 420 : GAR ? 422 : 406, (CUT ? 172 : 160) + up, [HS.X + 22, 17, 52], c.battery, { name: 'Batterie', color: '#e91e63' }, 1);
+    const hm = { key: 'home', x: CUT ? 246 : 230, y: low, r: 40, szf: 1, cfg: { name: 'Haus', color: '#1e88e5', ...obj(c.home) }, hs: { at: CUT ? [HS.X + 2, HS.Y - 12, 24] : [HS.hx, HS.Y + 5, 34], fm: 1, nl: 0, w: 96 } };
+    {
+      const m = Number(hm.cfg.font_size);
+      if (!isNaN(m) && m > 0) hm.hs.fm = Math.max(0.5, Math.min(2.5, m));
+      hm.hs.nl = (hm.cfg.current || hm.cfg.voltage || hm.cfg.temperature ? 1 : 0) + (hm.cfg.secondary ? 1 : 0);
+      hm.hs.w = Math.max(96, 8.4 * String(hm.cfg.name || '').length) * hm.hs.fm;
+    }
+    this._home = hm;
+    nodes.push(hm);
+    add('car', 38, low, GAR ? [HS.gar.x0 + 38, HS.gar.y1 + 2, HS.gar.dz + 8] : [HS.cx + 46, HS.cy + 48, 8], c.car, { name: 'Auto', color: '#26a69a' }, GAR ? 2 : 1);
+    const bot = nodes.filter((n) => n.y === low);
+    let VH = Math.ceil(Math.max(...bot.map((n) => n.y + 26 * n.hs.fm + 16 * n.hs.fm * Math.max(1, n.hs.nl))));
+    this._hsTl = null;
+    if (this._hsM.tiles) {
+      const y = VH + 32;
+      const T = this._hseTilePlan(y);
+      this._hsTl = { ...T, y, cx: CUT ? 398 : 384, y1: VH };
+      VH = y + T.h + 12;
+    }
+    return { VW: 560, VH };
+  }
+
+  // Zeichenflaeche: verschobene Beschriftungen nie abschneiden (die Szene wandert mit)
+  _hseFit(nodes, VW, VH, dragKey) {
+    const m = nodes.filter((n) => n._mv && n.key !== dragKey);
+    if (!m.length) return { VW, VH };
+    const dx = Math.max(0, -Math.min(...m.map((n) => n.x - 8)));
+    const dy = Math.max(0, -Math.min(...m.map((n) => n.y - 32 * n.hs.fm)));
+    if (dx || dy) {
+      nodes.forEach((n) => { n.x += dx; n.y += dy; });
+      this._hsO = { x: this._hsO.x + dx, y: this._hsO.y + dy };
+    }
+    return {
+      VW: Math.max(VW + dx, ...m.map((n) => n.x + n.hs.w + 12)),
+      VH: Math.max(VH + dy, ...m.map((n) => n.y + (26 + 16 * Math.max(1, n.hs.nl)) * n.hs.fm)),
+    };
+  }
+
+  // Masse der Szene an einer Stelle: X/Y Grundflaeche, H Wandhoehe, R Dachhoehe, O Dachueberstand
+  get _hsG() {
+    // aufgeschnittenes Haus: breiterer Giebel, je Stockwerk 63 hoeher
+    const cut = !!(this._hsM && this._hsM.cut);
+    const G = cut ? { X: 226, Y: 140, H: 63 * (this._hsRm ? this._hsRm.ns : 2) + 14, R: 84, O: 11, hy: 84, hx: 212, wx: 142, cx: 8, cy: 206, mx: 338, my: 56, cut: true }
+      : { X: 170, Y: 150, H: 95, R: 72, O: 11, hy: 98, hx: 153, wx: 63, cx: -4, cy: 212, mx: 305, my: 52 };
+    // Tiefgarage: Raum ums Auto (dz = Boden unter der Einfahrt, rl = Laenge der Rampe, dh = Torhoehe)
+    if (this._hsGr) {
+      if (cut) G.cx += 24;
+      G.gar = { x0: G.cx - 14, x1: G.cx + 126, y0: G.cy - 6, y1: G.cy + 56, dz: -72, rl: 100, dh: 54, back: G.Y + 26 };
+    }
+    return G;
+  }
+
+  // Streckenzug mit leicht gerundeten Ecken
+  _hsePath(pts, r) {
+    const f = (v) => v.toFixed(1);
+    let d = `M${f(pts[0][0])},${f(pts[0][1])}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [a, b, e] = [pts[i - 1], pts[i], pts[i + 1]];
+      const l1 = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const l2 = Math.hypot(e[0] - b[0], e[1] - b[1]);
+      const q = Math.min(r, l1 / 2, l2 / 2);
+      if (!(q > 0.5)) {
+        d += ` L${f(b[0])},${f(b[1])}`;
+        continue;
+      }
+      d += ` L${f(b[0] + ((a[0] - b[0]) / l1) * q)},${f(b[1] + ((a[1] - b[1]) / l1) * q)} Q${f(b[0])},${f(b[1])} ${f(b[0] + ((e[0] - b[0]) / l2) * q)},${f(b[1] + ((e[1] - b[1]) / l2) * q)}`;
+    }
+    const z = pts[pts.length - 1];
+    return d + ` L${f(z[0])},${f(z[1])}`;
+  }
+
+  // Leitungen: alles laeuft ueber den Verteiler an der rechten Wand, das Auto haengt am Haus
+  _hseWires(by, links, lc) {
+    const G = this._hsG;
+    const P = (x, y, z) => this._hseP(x, y, z);
+    const w = G.X + 2;
+    const g = G.Y + 2;
+    const hub = { key: 'hub', x: P(w, G.hy, 56)[0], y: P(w, G.hy, 56)[1], cfg: { color: '#9e9e9e' } };
+    const add = (id, a, b, sum, col, pts) => links.push({ id, a, b, d: this._hsePath(pts, 5), ca: col, cb: col, ci: 'var(--h-wire)', sum: [sum] });
+    const ze = G.H - (G.R * G.O) / (G.X / 2);
+    if (by.solar) {
+      const u = 0.9;
+      add('h_solar', by.solar, hub, 'solar', lc(by.solar), [P(G.X / 2 + u * (G.X / 2 + G.O), G.hy, G.H + G.R - u * (G.H + G.R - ze) + 2), P(G.X + G.O, G.hy, ze), P(w, G.hy, ze - 5), P(w, G.hy, 71)]);
+    }
+    if (by.battery) add('h_battery', by.battery, hub, 'battery', lc(by.battery), [P(w + 6, 50, 56), P(w + 6, G.hy - 12, 56)]);
+    if (by.grid) add('h_grid', hub, by.grid, 'grid', lc(by.grid), [P(w + 4, G.hy - 5, 42), P(w + 4, G.hy - 5, 0), P(G.mx, G.hy - 5, 0), P(G.mx, G.my, 0)]);
+    add('h_home', hub, by.home, 'home', lc(by.home), G.cut ? [P(w + 4, G.hy + 6, 42), P(w + 4, G.hy + 6, 24), P(w, G.Y - 12, 24)] : [P(w + 4, G.hy + 6, 42), P(w + 4, G.hy + 6, 28), P(w, g, 28), P(G.hx, g, 28), P(G.hx, g, 34)]);
+    if (this._hsTl) {
+      // Kabel vom Haus zu den Kacheln, zwischen den Beschriftungen von Haus und Netz hindurch
+      const T = this._hsTl;
+      const b = P(G.X, G.Y + 1, 4);
+      const bus = T.y - 14;
+      links.push({ id: 'h_tiles', a: by.home, b: { key: 'tiles', x: T.cx, y: bus, cfg: { color: by.home.cfg.color } }, ca: lc(by.home), cb: lc(by.home), ci: 'var(--h-wire)', sum: ['devs'], d: this._hsePath([b, [T.cx, b[1] + (T.cx - b[0]) * 0.577], [T.cx, bus]], 16) });
+    }
+    if (by.car && G.gar) {
+      // unter der Einfahrt durch zur Wallbox in der Tiefgarage
+      const R = G.gar;
+      const wx = R.x1 - 15.5;
+      const run = this._hsePath([...(G.cut ? [P(w, G.Y - 12, 24), P(w, G.Y - 12, 0), P(w, G.Y + 14, 0), P(wx, G.Y + 14, 0)] : [P(G.hx, g, 34), P(G.hx, g, 0), P(wx, g, 0)]), P(wx, R.y1, 0), P(wx, R.y1, -30)], 5);
+      const q = (x, y, z) => P(x, y, z).map((v) => v.toFixed(1)).join(',');
+      links.push({
+        id: 'h_car', a: by.home, b: by.car, ca: lc(by.car), cb: lc(by.car), ci: 'var(--h-wire)', sum: ['car'],
+        d: `${run} C${q(wx + 2, R.y1, -54)} ${q(G.cx + 102, R.y1, -54)} ${q(G.cx + 100, G.cy + 50, R.dz + 27)}`,
+      });
+    } else if (by.car) {
+      // ohne Giebelwand steht die Wallbox als Saeule neben der Einfahrt
+      const a = G.cut ? P(136, g + 28, 34) : P(G.wx, g + 3, 32);
+      const b = P(G.cx + 90, G.cy + 2, 29);
+      const run = this._hsePath(G.cut ? [P(w, G.Y - 12, 24), P(w, G.Y - 12, 0), P(w, g + 16, 0), P(142, g + 16, 0), P(142, g + 24, 0), P(142, g + 26, 30)] : [P(G.hx, g, 56), P(G.hx, g, 76), P(G.wx, g, 76), P(G.wx, g, 53)], 5);
+      const f = (v) => v.toFixed(1);
+      links.push({
+        id: 'h_car', a: by.home, b: by.car, ca: lc(by.car), cb: lc(by.car), ci: 'var(--h-wire)', sum: ['car'],
+        d: `${run} L${f(a[0])},${f(a[1])} C${f(a[0] - 1)},${f(a[1] + 34)} ${f(b[0] + 14)},${f(b[1] + 12)} ${f(b[0])},${f(b[1])}`,
+      });
+    }
+  }
+
+  // Einzelwerte (Panels, Batterien, Phasen) nur als Zahlen: fuer Summen, Ladestand und das Leuchten der Module
+  _hseKids(solar, bat, phases) {
+    const put = (list, pre, key) => list.forEach((raw, i) => this._kids.push({ o: typeof raw === 'string' ? { [key]: raw } : { ...raw }, id: pre + i, col: '#888', socRing: false, KC: 0 }));
+    put(solar, 'solar_c', 'power');
+    put(bat, 'bat_c', 'soc');
+    put(phases, 'gph_', 'power');
+  }
+
+  // Die Szene selbst: Haus, Dach mit Modulen, Speicher, Verteiler, Mast und Auto
+  _hseScene(by, kidsN) {
+    const G = this._hsG;
+    const { X, Y, H, R, O } = G;
+    const c = this._c || {};
+    const S = c.house && typeof c.house === 'object' ? c.house : {};
+    const P = (x, y, z) => this._hseP(x, y, z);
+    const s = (pts) => pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    const pg = (pts, cls, at) => `<polygon class="${cls}" points="${s(pts)}"${at ? ' ' + at : ''}/>`;
+    // Quader: sichtbar sind Deckel, linke (y1) und rechte Seite (x1)
+    const box = (x0, x1, y0, y1, z0, z1, k) => pg([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], k + 'l')
+      + pg([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], k + 'r')
+      + pg([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], k + 't');
+    const gl = (x0, x1, z0, z1, cls, at) => pg([P(x0, Y, z0), P(x1, Y, z0), P(x1, Y, z1), P(x0, Y, z1)], cls, at); // auf der Giebelwand
+    const wr = (y0, y1, z0, z1, cls, at) => pg([P(X, y0, z0), P(X, y1, z0), P(X, y1, z1), P(X, y0, z1)], cls, at); // auf der rechten Wand
+    const ln = (a, b, cls) => `<line class="${cls}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`;
+    const top = H + R;
+    const ze = H - (R * O) / (X / 2); // Traufe
+    // Module: so viele wie Panels eingetragen sind (ab 2), sonst house.panels (Standard 8)
+    let pv = null;
+    if (by.solar) {
+      const np = Number(S.panels);
+      const N = kidsN >= 2 ? kidsN : S.panels !== undefined && S.panels !== '' && !isNaN(np) ? Math.max(1, Math.min(24, Math.round(np))) : 8;
+      const rows = N <= 3 ? 1 : N <= 14 ? 2 : 3;
+      pv = { N, rows, cols: Math.ceil(N / rows), u0: rows === 1 ? 0.26 : 0.1, u1: rows === 1 ? 0.74 : 0.88 };
+    }
+    const sea = this._hseSeaScene(by, pv);
+    let o = '';
+    // Boden
+    const m = P(X / 2 + 30, Y / 2 + 40, 0);
+    o += `<defs><radialGradient id="vhg"><stop offset="0" style="stop-color:var(--h-gnd);stop-opacity:0.9"/><stop offset="0.55" style="stop-color:var(--h-gnd);stop-opacity:0.45"/><stop offset="1" style="stop-color:var(--h-gnd);stop-opacity:0"/></radialGradient></defs><ellipse cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" rx="300" ry="168" fill="url(#vhg)"/>`;
+    if (by.car && !G.gar) o += pg([P(-16, Y, 0), P(122, Y, 0), P(122, G.cy + 58, 0), P(-16, G.cy + 58, 0)], 'hdw');
+    o += pg([P(X, 0, 0), P(X + 58, -6, 0), P(X + 58, Y - 16, 0), P(X, Y, 0)], 'hsh');
+    // Garten
+    if (sea.trees !== null) o += sea.trees;
+    else if (S.garden !== false) {
+      const tree = (x, y, k) => {
+        const b = P(x, y, 0);
+        const t = (px, py, r, cls) => `<circle class="${cls}" cx="${(b[0] + px * k).toFixed(1)}" cy="${(b[1] + py * k).toFixed(1)}" r="${(r * k).toFixed(1)}"/>`;
+        return `<ellipse class="hsh" cx="${(b[0] + 5 * k).toFixed(1)}" cy="${b[1].toFixed(1)}" rx="${17 * k}" ry="${7 * k}"/><rect class="htk" x="${(b[0] - 2.2 * k).toFixed(1)}" y="${(b[1] - 26 * k).toFixed(1)}" width="${4.4 * k}" height="${26 * k}"/>`
+          + t(4, -38, 19, 'htd') + t(-9, -34, 14, 'htd') + t(-3, -45, 17, 'htl');
+      };
+      o += tree(-52, 84, 1.05) + tree(-34, 126, 0.68);
+    }
+    // Waende
+    if (G.cut) o += this._hseCutaway({ P, s, pg, gl, wr });
+    else {
+    o += '<g data-hk="home">';
+    o += pg([P(X, 0, 0), P(X, Y, 0), P(X, Y, H), P(X, 0, H)], 'hwr');
+    o += pg([P(0, Y, 0), P(X, Y, 0), P(X, Y, H), P(X / 2, Y, top), P(0, Y, H)], 'hwl');
+    o += wr(0, Y, 0, 6, 'hsk') + gl(0, X, 0, 6, 'hsk');
+    // Fenster und Tuer; die Scheiben (hwi) leuchten mit dem Hausverbrauch
+    const win = (f, a0, a1, z0, z1) => f(a0 - 2.5, a1 + 2.5, z0 - 2.5, z1 + 2.5, 'hfr') + f(a0, a1, z0, z1, 'hwo') + f(a0, a1, z0, z1, 'hwi');
+    o += win(gl, 86, 134, 36, 64) + ln(P(110, Y, 36), P(110, Y, 64), 'hbr');
+    o += win(gl, 64, 92, 98, 120) + ln(P(78, Y, 98), P(78, Y, 120), 'hbr');
+    o += win(wr, 118, 138, 42, 70);
+    o += gl(14, 42, 0, 52, 'hfr') + gl(17, 39, 0, 49, 'hdo') + gl(22, 34, 28, 43, 'hwo') + gl(22, 34, 28, 43, 'hwi');
+    o += '</g>';
+    }
+    // Dach: hintere Flaeche, Kamin, vordere Flaeche mit Kanten
+    o += pg([P(X / 2, -O, top), P(X / 2, Y + O, top), P(-O, Y + O, ze), P(-O, -O, ze)], 'hrl');
+    o += box(48, 66, 34, 52, H + 24, top + 20, 'hk') + pg([P(51, 37, top + 20), P(63, 37, top + 20), P(63, 49, top + 20), P(51, 49, top + 20)], 'hsk');
+    o += pg([P(X / 2, -O, top), P(X / 2, Y + O, top), P(X + O, Y + O, ze), P(X + O, -O, ze)], 'hrr');
+    o += pg([P(X + O, -O, ze), P(X + O, Y + O, ze), P(X + O, Y + O, ze - 5), P(X + O, -O, ze - 5)], 'hre');
+    o += pg([P(-O, Y + O, ze), P(X / 2, Y + O, top), P(X + O, Y + O, ze), P(X + O, Y + O, ze - 5), P(X / 2, Y + O, top - 7), P(-O, Y + O, ze - 5)], 'hrg');
+    o += sea.roof;
+    if (pv) {
+      const { N, rows, cols, u0, u1 } = pv;
+      const y0 = 8;
+      const y1 = Y - 8;
+      const at = (u, y) => P(X / 2 + u * (X / 2 + O), y, top - u * (top - ze) + 2);
+      const du = (u1 - u0) / rows;
+      const dy = (y1 - y0) / cols;
+      let q = '';
+      for (let i = 0; i < N; i++) {
+        const r = Math.floor(i / cols);
+        const k = i % cols;
+        // unvollstaendige letzte Reihe mittig setzen
+        const off = r === rows - 1 ? ((rows * cols - N) * dy) / 2 : 0;
+        const a = u0 + r * du + 0.012;
+        const b = u0 + (r + 1) * du - 0.012;
+        const e = y0 + k * dy + off + 1.3;
+        const f = y0 + (k + 1) * dy + off - 1.3;
+        const pts = [at(a, e), at(a, f), at(b, f), at(b, e)];
+        q += pg(pts, 'hpv') + ln(at((a + b) / 2, e), at((a + b) / 2, f), 'hpl') + ln(at(a, (e + f) / 2), at(b, (e + f) / 2), 'hpl') + pg(pts, 'hpg', `id="hpg_${i}" opacity="0"`);
+      }
+      this._hsPv = N;
+      o += `<g data-hk="solar" style="--c:${vawEsc(by.solar.cfg.color)}">${q}</g>`;
+    } else this._hsPv = 0;
+    // Speicher an der rechten Wand, mit Fuellstand
+    if (by.battery) {
+      const bx = X + 22;
+      o += '<g data-hk="battery">' + pg([P(X, 10, 0), P(bx + 14, 10, 0), P(bx + 14, 52, 0), P(X, 52, 0)], 'hsh') + box(X + 2, bx, 14, 50, 2, 64, 'hy')
+        + pg([P(bx, 20, 10), P(bx, 44, 10), P(bx, 44, 56), P(bx, 20, 56)], 'hbs')
+        + pg([P(bx, 20, 10), P(bx, 44, 10), P(bx, 44, 10), P(bx, 20, 10)], 'hbf', 'id="hbf"') + '</g>';
+    }
+    // Verteiler (rechte Wand), Anschluss im Haus (Giebel), Wallbox
+    const bolt = (p, mt, col) => `<path class="hib" transform="matrix(${mt} ${p[0].toFixed(1)} ${p[1].toFixed(1)})" d="M1.6,-7 L-4,1 H-0.4 L-1.6,7 L4,-1 H0.4 Z"${col ? ` style="fill:${vawEsc(col)}"` : ''}/>`;
+    o += box(X, X + 7, G.hy - 12, G.hy + 12, 42, 71, 'hy') + bolt(P(X + 7, G.hy, 56.5), '0.866 -0.5 0 1');
+    if (G.cut) o += '<g data-hk="home">' + wr(Y - 20, Y - 4, 13, 35, 'hyr') + `<path class="hib" transform="matrix(0.866 -0.5 0 1 ${P(X, Y - 12, 24).map((v) => v.toFixed(1)).join(' ')})" d="M0,-6 L6,-0.5 H4 V5 H-4 V-0.5 H-6 Z"/></g>`;
+    else o += '<g data-hk="home">' + box(G.hx - 8, G.hx + 8, Y, Y + 4, 34, 56, 'hy') + `<path class="hib" transform="matrix(0.866 0.5 0 1 ${P(G.hx, Y + 4, 45).map((v) => v.toFixed(1)).join(' ')})" d="M0,-6 L6,-0.5 H4 V5 H-4 V-0.5 H-6 Z"/></g>`;
+    if (G.gar) { /* Wallbox steht in der Garage */ } else if (by.car && G.cut) o += '<g data-hk="car">' + box(136, 148, Y + 22, Y + 32, 0, 44, 'hy') + `<circle id="hwb" class="hwb" cx="${P(142, Y + 32, 37)[0].toFixed(1)}" cy="${P(142, Y + 32, 37)[1].toFixed(1)}" r="2.4"/></g>`;
+    else if (by.car) o += '<g data-hk="car">' + box(G.wx - 6, G.wx + 6, Y, Y + 5, 32, 53, 'hy') + `<circle id="hwb" class="hwb" cx="${P(G.wx, Y + 5, 46)[0].toFixed(1)}" cy="${P(G.wx, Y + 5, 46)[1].toFixed(1)}" r="2.2"/></g>`;
+    o += sea.prop;
+    // Mast
+    if (by.grid) {
+      const b = P(G.mx, G.my, 0);
+      const T = (px, py) => `${(b[0] + px).toFixed(1)},${(b[1] - py).toFixed(1)}`;
+      const lv = [0, 24, 46, 66, 84, 100];
+      const hw = (h) => 12 - (h / 100) * 8.5;
+      let z = `M${T(-12, 0)} L${T(-3.5, 100)} L${T(0, 142)} L${T(3.5, 100)} L${T(12, 0)}`;
+      lv.slice(0, -1).forEach((h, i) => {
+        const h2 = lv[i + 1];
+        z += ` M${T(-hw(h), h)} L${T(hw(h2), h2)} M${T(hw(h), h)} L${T(-hw(h2), h2)} M${T(-hw(h2), h2)} L${T(hw(h2), h2)}`;
+      });
+      z += ` M${T(-24, 100)} H${(b[0] + 24).toFixed(1)} L${T(0, 109)} Z M${T(-17, 122)} H${(b[0] + 17).toFixed(1)} L${T(0, 130)} Z`;
+      let ins = '';
+      [[-24, 100], [24, 100], [-17, 122], [17, 122]].forEach(([px, py]) => { z += ` M${T(px, py)} v6`; ins += `<circle cx="${(b[0] + px).toFixed(1)}" cy="${(b[1] - py + 7.5).toFixed(1)}" r="1.9"/>`; });
+      // Freileitung, die nach rechts aus dem Bild laeuft
+      const wire = [[24, 92.5], [17, 114.5], [-24, 92.5], [-17, 114.5]].map(([px, py]) => `<path d="M${T(px, py)} q38,24 82,27"/>`).join('');
+      o += `<g data-hk="grid"><defs><linearGradient id="vhw" gradientUnits="userSpaceOnUse" x1="${b[0].toFixed(0)}" x2="${(b[0] + 84).toFixed(0)}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--h-wire);stop-opacity:0.7"/><stop offset="1" style="stop-color:var(--h-wire);stop-opacity:0"/></linearGradient></defs><ellipse class="hsh" cx="${(b[0] + 6).toFixed(1)}" cy="${b[1].toFixed(1)}" rx="24" ry="8"/><g fill="none" stroke="url(#vhw)" stroke-width="1.1">${wire}</g><path class="hma" d="${z}"/><g class="hmi">${ins}</g>${this._peakCfg && S.peak_guard !== false ? `<g class="hmo" id="hmo" transform="translate(${b[0].toFixed(1)} ${(b[1] - 173).toFixed(1)})"><circle class="hmb" r="11"/><path class="hmp" id="hmp" pathLength="100" stroke-dasharray="0 100" d="M0,-11 A11,11 0 0 1 0,11 A11,11 0 0 1 0,-11"/><path class="hmk" d="M-4.6,0.2 L-1.4,3.5 L4.8,-3.4"/><g transform="translate(0 26)"><circle class="hmg" r="8.4"/><circle class="hmg" r="5.8"/><circle class="hml" r="3.4"/></g></g><g class="hmw" id="hmw" transform="translate(${b[0].toFixed(1)} ${(b[1] - 160).toFixed(1)})"><path d="M0,-11 L12,10 H-12 Z"/><rect x="-1.3" y="-4" width="2.6" height="7.4" rx="1.2"/><circle cy="6.4" r="1.6"/></g>` : ''}<rect x="${(b[0] - 26).toFixed(1)}" y="${(b[1] - 144).toFixed(1)}" width="52" height="146" fill="transparent"/></g>`;
+    }
+    let carSvg = '';
+    // Auto: Seitenprofil (x/z), ueber die Breite gezogen; Front zeigt nach rechts vorn
+    if (by.car) {
+      const w0 = G.cy;
+      const w1 = G.cy + 48;
+      const Q = (x, y, z) => P(G.cx + x, y, z);
+      const prof = [[1, 11], [0, 27], [5, 33], [19, 47], [30, 50], [54, 49], [62, 46], [80, 33], [103, 28], [111, 21], [112, 11]];
+      const side = (pts, y) => pts.map(([x, z]) => Q(x, y, z));
+      let q = pg([Q(-4, w0 - 2, 0), Q(118, w0 - 2, 0), Q(118, w1 + 5, 0), Q(-4, w1 + 5, 0)], 'hsh');
+      // Deckflaechen: nur die der Kamera zugewandten Streifen
+      for (let i = 0; i < prof.length - 1; i++) {
+        const [xa, za] = prof[i];
+        const [xb, zb] = prof[i + 1];
+        const nx = -(zb - za);
+        const nz = xb - xa;
+        if (nx + nz <= 0) continue;
+        const cls = i === 6 ? 'hcg' : nx > nz * 1.2 ? 'hcr' : 'hct';
+        const inx = i === 6 ? 4 : 0;
+        if (inx) q += pg([Q(xa, w0, za), Q(xa, w1, za), Q(xb, w1, zb), Q(xb, w0, zb)], 'hct');
+        q += pg([Q(xa, w0 + inx, za), Q(xa, w1 - inx, za), Q(xb, w1 - inx, zb), Q(xb, w0 + inx, zb)], cls);
+      }
+      q += pg(side(prof, w1), 'hcl');
+      // Seitenscheiben, Tuerfuge, Radkaesten, Raeder, Licht
+      q += pg(side([[13, 34], [22, 45], [31, 47], [37, 47], [37, 34]], w1), 'hcg') + pg(side([[40, 34], [40, 47], [53, 46.4], [60, 44], [74, 33.5]], w1), 'hcg');
+      q += ln(Q(38.5, w1, 33), Q(38.5, w1, 13), 'hcf') + ln(Q(71, w1, 32), Q(69, w1, 13), 'hcf') + ln(Q(4, w1, 25), Q(100, w1, 24), 'hcf');
+      const disc = (x, z, r, cls) => {
+        const pts = [];
+        for (let k = 0; k < 24; k++) pts.push(Q(x + r * Math.cos((k * Math.PI) / 12), w1 + 0.5, z + r * Math.sin((k * Math.PI) / 12)));
+        return pg(pts, cls);
+      };
+      [23, 89].forEach((x) => { q += disc(x, 10.5, 12, 'hcx') + disc(x, 10, 10, 'hcw') + disc(x, 10, 5.6, 'hci'); });
+      q += pg([Q(109.6, w0 + 3, 23), Q(109.6, w0 + 13, 23), Q(111.6, w0 + 13, 19), Q(111.6, w0 + 3, 19)], 'hcb') + pg([Q(109.6, w1 - 13, 23), Q(109.6, w1 - 3, 23), Q(111.6, w1 - 3, 19), Q(111.6, w1 - 13, 19)], 'hcb');
+      const bc = by.car.cfg.body_color;
+      carSvg = `<g id="hcar" data-hk="car"${bc ? ` style="--h-car:${vawEsc(bc)}"` : ''}>${q}</g>`;
+    }
+    o += G.gar ? this._hseGarScene(by, carSvg, sea.slab) : carSvg;
+    const st = [S.wall_color ? '--h-wall:' + S.wall_color : '', S.roof_color ? '--h-roof:' + S.roof_color : ''].filter(Boolean).join(';');
+    return `<g id="hsc" class="hsc${sea.cls}"${st ? ` style="${vawEsc(st)}"` : ''}>${o}</g>`;
+  }
+
+  // Beschriftung mit Fuehrungslinie zum Gegenstand
+  _hseLabel(n, swBtn) {
+    const h = n.hs;
+    const a = this._hseP(...h.at);
+    const f = (v) => v.toFixed(1);
+    const top = n.y - 27 * h.fm;
+    const bot = n.y + (23 + 16 * h.nl) * h.fm;
+    // naechster Punkt am Rand der Beschriftung
+    const inX = a[0] >= n.x - 6 && a[0] <= n.x + h.w;
+    const ex = inX ? Math.max(n.x + 2, a[0]) : a[0] < n.x ? n.x - 8 : n.x + h.w;
+    const ey = inX ? (a[1] < n.y ? top - 3 : bot + 4) : Math.max(top + 8, Math.min(bot - 8, a[1]));
+    const lead = inX || Math.abs(ey - a[1]) < 1
+      ? `M${f(a[0])},${f(a[1])} L${f(ex)},${f(ey)}`
+      : `M${f(a[0])},${f(a[1])} L${f(a[0] + (ex - a[0]) * 0.45)},${f(ey)} H${f(ex)}`;
+    const col = vawEsc(n.cfg.color);
+    if (n.key === 'car' && n.cfg.switch && swBtn) swBtn('car', n.cfg, n.x + h.w - 6, n.y + 2, 24, n.cfg.color);
+    let ls = '';
+    for (let i = 0; i < 4; i++) ls += `<text id="hl_${n.key}_${i}" class="hsl" x="${f(n.x)}" y="${f(n.y + (21 + 16 * (i + 1)) * h.fm)}" style="font-size:${(13.5 * h.fm).toFixed(1)}px"></text>`;
+    const vc = n.cfg.text_color ? `;fill:${vawEsc(n.cfg.text_color)}` : '';
+    return `<g class="node" id="g_${n.key}"><path class="hll" d="${lead}"/><circle class="hla" id="ha_${n.key}" cx="${f(a[0])}" cy="${f(a[1])}" r="3.6" fill="${col}"/>`
+      + `<rect class="hit" x="${f(n.x - 6)}" y="${f(top)}" width="${f(h.w + 8)}" height="${f(bot - top + 4)}" rx="8" fill="transparent"/>`
+      + `<text class="hv" x="${f(n.x)}" y="${f(n.y)}" style="font-size:${(30 * h.fm).toFixed(1)}px${vc}"><tspan id="hv_${n.key}">–</tspan><tspan id="hu_${n.key}" class="hu" dx="3" style="font-size:${(18 * h.fm).toFixed(1)}px"></tspan></text>`
+      + `<text class="hn" x="${f(n.x)}" y="${f(n.y + 20 * h.fm)}" style="font-size:${(16 * h.fm).toFixed(1)}px">${vawEsc(n.cfg.name === undefined || n.cfg.name === null ? '' : n.cfg.name)}</text>${ls}</g>`;
+  }
+
+  // Wetter fuer das Licht im Haus: house.weather, sonst der Wetter-Hintergrund der Karte
+  _hseWx() {
+    const c = this._c || {};
+    return String((c.house && c.house.weather) || c.background_weather || '');
+  }
+
+  // Ist jemand da? Eine Angabe oder eine Liste (einer genuegt); ohne Angabe gilt immer jemand als da
+  _hseHome(spec) {
+    const h = this._hass;
+    const ps = (Array.isArray(spec) ? spec : [spec]).filter((x) => typeof x === 'string' && x);
+    if (!ps.length) return true;
+    return ps.some((e) => {
+      const v = h && h.states[e] ? String(h.states[e].state).trim().toLowerCase() : '';
+      return e.indexOf('zone.') === 0 ? Number(v) > 0 : ['home', 'on', 'true', 'zuhause', 'zu hause'].includes(v);
+    });
+  }
+
+  // Brennt Licht? Jemand zuhause (house.person: Person, Tracker, Zone, binary_sensor oder Liste; ohne
+  // Angabe gilt immer jemand als da) UND dunkel: Sonne unten, oder tagsueber truebes Wetter.
+  // Schweres Wetter und Nebel machen immer dunkel, Wolken, Regen und Schnee nur bei tiefer Sonne:
+  // im Winter also den ganzen Tag, im Sommer nur morgens und abends.
+  _hseLight() {
+    const c = this._c || {};
+    const S = c.house && typeof c.house === 'object' ? c.house : {};
+    return S.windows !== false && !!this._hass && this._hseHome(S.person) && this._hseDark();
+  }
+
+  // Ist es draussen dunkel?
+  _hseDark() {
+    const h = this._hass;
+    if (!h) return false;
+    const val = (e) => (h.states[e] ? String(h.states[e].state).trim().toLowerCase() : '');
+    // Sonnenhoehe selbst rechnen: stimmt so auch in der Zeitreise
+    const g = h.config || {};
+    const back = this._ttOn && this._ttMin > 0 ? this._ttMin : 0;
+    const el = typeof g.latitude === 'number' && typeof g.longitude === 'number' ? vawSunEl(Date.now() - back * 60000, g.latitude, g.longitude) : null;
+    if (el !== null ? el < 2 : val('sun.sun') === 'below_horizon') return true;
+    const wx = val(this._hseWx());
+    if (['pouring', 'lightning', 'lightning-rainy', 'hail', 'fog'].includes(wx)) return true;
+    return ['cloudy', 'rainy', 'snowy', 'snowy-rainy', 'exceptional'].includes(wx) && (el === null || el < 25);
+  }
+
+  // Spitzenwaechter: Wo endet die laufende Viertelstunde, wenn der Bezug so bleibt? Grenze ist das Monatsmaximum
+  // (grid.peak.max), mindestens aber grid.peak.min. grid.peak.live ist der Mittelwert seit Beginn der Viertelstunde.
+  _hsePeak(Gi) {
+    const c = this._c || {};
+    const pc = this._peakCfg;
+    if (!pc || (c.house && c.house.peak_guard === false)) return null;
+    const mn = pc.min === undefined || pc.min === '' ? 0 : isNaN(Number(pc.min)) ? this._num(pc.min, 'p') || 0 : Number(pc.min) * 1000;
+    const thr = Math.max(this._num(pc.max, 'p') || 0, mn);
+    if (!(thr > 0)) return null;
+    const back = this._ttOn && this._ttMin > 0 ? this._ttMin : 0;
+    const now = new Date(Date.now() - back * 60000);
+    const lv = this._num(pc.live, 'p');
+    // ohne Live-Wert (kurz nach dem Viertelstundenwechsel) zaehlt nur der jetzige Bezug
+    const el = lv === null ? 0 : (now.getMinutes() % 15) + now.getSeconds() / 60;
+    const rem = Math.max(0.02, 15 - el);
+    const P = Math.max(0, Gi || 0);
+    const used = Math.max(0, lv || 0) * el; // bisher bezogen, in Watt-Minuten
+    const left = thr * 15 - used; // so viel passt noch in diese Viertelstunde
+    const F = (used + P * rem) / 15; // voraussichtliches Ergebnis
+    const over = left <= 0;
+    const hit = over || F >= thr;
+    const t = P > 0 ? left / P : Infinity; // Minuten, bis die Spitze nicht mehr zu verhindern ist
+    const wa = (pc.warn_at !== undefined && !isNaN(Number(pc.warn_at)) ? Number(pc.warn_at) : 90) / 100;
+    let st = over || (hit && t <= 5) ? 2 : hit || F >= thr * wa ? 1 : 0;
+    // Entwarnung erst nach 10 s, damit die Farbe an der Grenze nicht flackert
+    if (!back) {
+      const ms = Date.now();
+      const o = this._hsPk;
+      if (o && st < o.st && ms - o.at < 10000) st = o.st;
+      else this._hsPk = { st, at: ms };
+    }
+    const kw = (w) => (w / 1000).toFixed(1) + ' kW';
+    const col = st === 2 ? pc.alert_color || '#e53935' : st === 1 ? pc.warn_color || '#fbc02d' : '';
+    let txt;
+    let state = '';
+    if (over) {
+      state = 'Neue Monatsspitze';
+      txt = 'mindestens ' + kw(used / 15);
+    } else if (hit) {
+      state = `Spitze in ${Math.max(1, Math.floor(t))} min`;
+      txt = kw(Math.max(100, Math.ceil((P - left / rem) / 100) * 100)) + ' zu viel';
+    } else if (P > thr) {
+      // mehr als das Maximum, die Viertelstunde geht sich trotzdem aus
+      const e = new Date(now.getTime() + (15 - (now.getMinutes() % 15)) * 60000);
+      txt = `geht bis ${String(e.getHours()).padStart(2, '0')}:${String(e.getMinutes()).padStart(2, '0')}`;
+    } else txt = `noch ${kw(Math.floor((thr - P) / 100) * 100)} frei`;
+    return { st, col, txt, state, fill: Math.max(0, Math.min(1, F / thr)), F, thr };
+  }
+
+  // Ueber dem (immer grauen) Mast: alles in Ordnung = gruenes Licht auf der Spitze, darueber ein Ring mit Haken; der Ring fuellt sich mit dem
+  // voraussichtlichen Viertelstundenwert fuellt; sonst das Warndreieck. Das Netzkabel nimmt die Warnfarbe an
+  _hsePylon(pg) {
+    const sr = this.shadowRoot;
+    const r = sr.getElementById('hmo');
+    const w = sr.getElementById('hmw');
+    const pc = this._peakCfg || {};
+    if (r) {
+      r.style.opacity = pg && !pg.st ? '1' : '0';
+      r.style.color = pc.ok_color || '#43a047';
+      const q = sr.getElementById('hmp');
+      const n = pg ? Math.round(100 * pg.fill) : 0;
+      q.style.strokeDasharray = `${n} 100`;
+      q.style.opacity = n > 0 ? '1' : '0';
+    }
+    if (w) {
+      w.style.opacity = pg && pg.st ? '1' : '0';
+      w.style.fill = pg ? pg.col : '';
+      w.classList.toggle('chg', !!pg && pg.st === 2);
+    }
+    const col = pg && pg.st ? pg.col : '';
+    const l = sr.getElementById('l_h_grid');
+    if (l) l.style.stroke = col;
+    sr.querySelectorAll('[id^="dot_h_grid"]').forEach((e) => { e.style.fill = col; });
+    const a = sr.getElementById('ha_grid');
+    if (a) a.style.fill = col;
+  }
+
+  // Werte, Leuchten und Fuellstaende der Haus-Ansicht (nach den allgemeinen Berechnungen in _update)
+  _hseUpd(v) {
+    const sr = this.shadowRoot;
+    const c = this._c || {};
+    const S = c.house && typeof c.house === 'object' ? c.house : {};
+    const OPT = this._o || {};
+    const card = sr.querySelector('ha-card');
+    const thr = c.idle_below !== undefined && !isNaN(Number(c.idle_below)) ? Number(c.idle_below) : 1;
+    const on = (p) => p !== null && p !== undefined && !isNaN(p) && Math.abs(p) >= thr;
+    // Helles oder dunkles Design: an der tatsaechlichen Schriftfarbe erkennen
+    const t0 = sr.querySelector('text.hv');
+    if (t0 && card) {
+      const rgb = vawParseColor(getComputedStyle(t0).fill);
+      if (rgb) card.classList.toggle('hlt', 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] < 128);
+    }
+    const set = (n, val, unit, lines) => {
+      this._setTxt(sr.getElementById('hv_' + n.key), val);
+      const u = sr.getElementById('hu_' + n.key);
+      if (u && u.textContent !== unit) u.textContent = unit;
+      const L = lines.filter((x) => x && x.t);
+      for (let i = 0; i < 4; i++) {
+        const e = sr.getElementById(`hl_${n.key}_${i}`);
+        if (!e) continue;
+        const q = L[i] || { t: '' };
+        if (e.textContent !== q.t) e.textContent = q.t;
+        e.style.fill = q.c || '';
+      }
+      const a = sr.getElementById('ha_' + n.key);
+      if (a) a.setAttribute('fill', n._dc || n.cfg.color);
+    };
+    const pw = (p) => {
+      const m = /^(.*) (k?W)$/.exec(this._fmtP(p === undefined ? null : p));
+      return m ? [m[1], m[2]] : ['–', ''];
+    };
+    // Strom, Spannung und Temperatur in einer Zeile, rot bei Grenzwertverletzung
+    const av = (n) => {
+      const a = n.cfg.current ? (n._i === null ? '– A' : Math.abs(n._i) < 10 ? n._i.toFixed(2) + ' A' : n._i.toFixed(1) + ' A') : '';
+      const b = n.cfg.voltage ? (n._v === null ? '– V' : n._v.toFixed(1) + ' V') : '';
+      const hit = OPT.lim ? this._limits(n._v, n._i, null, n.cfg.current_max) : {};
+      const tp = n.cfg.temperature ? this._temp(n.cfg.temperature) : '';
+      return { t: [a, b, tp].filter(Boolean).join(' · '), c: hit.v || hit.i ? this._lim.color : '' };
+    };
+    const sec = (n) => ({ t: n.cfg.secondary ? this._secText(n.cfg.secondary) : '' });
+    const kv = {};
+    (v.kidVals || []).forEach((x) => { kv[x.k.id] = x; });
+    const gar = this._hseGarUpd();
+    for (const n of this._nodes) {
+      const k = n.key;
+      if (k === 'solar') set(n, ...pw(n._p === null ? null : v.S), [av(n), sec(n)]);
+      else if (k === 'home') set(n, ...pw(n._p === null ? null : v.H), [av(n), sec(n)]);
+      else if (k === 'grid') {
+        const none = n._in === null && n._out === null;
+        const ex = v.Go > v.Gi;
+        const st = on(ex ? v.Go : v.Gi) ? (ex ? 'Einspeisung' : 'Bezug') : '';
+        let pk = null;
+        let pg = null;
+        if (this._peakCfg) {
+          const pc = this._peakCfg;
+          const mx = this._num(pc.max, 'p');
+          const lv = this._num(pc.live, 'p');
+          const fr = mx === null || lv === null ? 0 : mx > 0 ? lv / mx : lv > 0 ? 1 : 0;
+          const wa = (pc.warn_at !== undefined ? Number(pc.warn_at) : 90) / 100;
+          pg = this._hsePeak(v.Gi);
+          pk = { t: `¼ h ${this._kw(lv)} / ${this._kw(mx, true)}`, c: pg ? pg.col : fr >= 1 ? pc.alert_color || '#e53935' : fr >= wa ? pc.warn_color || '#fbc02d' : '' };
+        }
+        set(n, ...pw(none ? null : ex ? v.Go : v.Gi), [pg && pg.state ? { t: pg.state, c: pg.col } : { t: st }, pg ? { t: pg.txt, c: pg.col } : null, pk, av(n), sec(n)]);
+        this._hsePylon(pg);
+      } else if (k === 'battery') {
+        const st = on(v.Bi) && v.Bi > v.Bo ? 'Laden' : on(v.Bo) ? 'Entladen' : 'Bereit';
+        const soc = v.socAll === null || v.socAll === undefined ? '' : Math.round(v.socAll) + ' %';
+        set(n, ...pw(n._in === null && n._out === null ? null : Math.abs(v.Bo - v.Bi)), [{ t: [soc, st].filter(Boolean).join(' · ') }, av(n), sec(n)]);
+        const bf = sr.getElementById('hbf');
+        if (bf) {
+          const G = this._hsG;
+          const z = 10 + 46 * Math.max(0, Math.min(1, (v.socAll || 0) / 100));
+          const P = (y, zz) => this._hseP(G.X + 22, y, zz).map((q) => q.toFixed(1)).join(',');
+          bf.setAttribute('points', [P(20, 10), P(44, 10), P(44, z), P(20, z)].join(' '));
+          bf.style.fill = v.socAll === null || v.socAll === undefined ? 'transparent' : this._socCol(v.socAll);
+          bf.classList.toggle('chg', st === 'Laden');
+        }
+      } else if (k === 'car') {
+        const gn = String((this._hsGr && this._hsGr.name) || 'Garage');
+        const soc = this._num(n.cfg.soc, 'x');
+        // Unter 50 W wird nicht geladen: so viel zieht ein angestecktes, volles Auto im Leerlauf
+        const chg = on(n._p) && Math.abs(n._p) >= 50;
+        const ps = n.cfg.plugged && this._hass ? this._hass.states[n.cfg.plugged] : null;
+        const pl = on(n._p) || !!ps && ['on', 'connected', 'true', 'plugged', 'plugged_in', 'angesteckt', 'ein'].includes(String(ps.state).toLowerCase());
+        const st = chg ? 'Laden' + (soc !== null ? ' ' + this._fmtP(Math.abs(n._p)) : '') : pl ? 'Angesteckt' : '';
+        const rg = n.cfg.range ? this._secText(n.cfg.range) : '';
+        const head = soc !== null ? [String(Math.round(soc)), '%'] : n.cfg.soc ? ['–', '%'] : pw(n._p === null ? null : Math.abs(n._p));
+        // Ladekabel nur zeigen, wenn angesteckt (ohne plugged-Sensor: wenn Leistung fliesst)
+        ['l_h_car', 'lb_h_car'].forEach((id) => { const e = sr.getElementById(id); if (e) e.style.display = chg || pl ? '' : 'none'; });
+        // car.person: Auto samt Beschriftung ausblenden, wenn niemand da ist und die Ladeleistung null ist
+        // (im Layout-Assistenten bleibt es sichtbar, damit sich die Beschriftung verschieben laesst)
+        const here = !!this._la || on(n._p) || this._hseHome(n.cfg.person);
+        // Tiefgarage: Tor in einer eigenen Zeile; ist das Auto weg, gehoert die Beschriftung der Garage
+        this._hsGo = !!gar && !here;
+        if (this._hsGo) set(n, gar.word, '', [{ t: 'Auto unterwegs' }]);
+        else set(n, ...head, [{ t: [st, rg].filter(Boolean).join(' · ') }, gar ? { t: `${gn} ${gar.word}`, c: gar.line } : null, av(n), sec(n)]);
+        if (gar) this._setTxt(sr.querySelector('#g_car .hn'), this._hsGo ? gn : n.cfg.name === undefined || n.cfg.name === null ? '' : String(n.cfg.name));
+        ['hcar', gar ? '' : 'g_car', 'sw_car', 'l_h_car', 'lb_h_car', 'dot_h_car', 'dot_h_car_1', 'dot_h_car_2'].forEach((id) => {
+          const e = id ? sr.getElementById(id) : null;
+          if (!e) return;
+          e.style.opacity = here ? '' : '0';
+          e.style.pointerEvents = here ? '' : 'none';
+        });
+        const wb = sr.getElementById('hwb');
+        if (wb) wb.style.fill = !here ? '' : chg ? n.cfg.color : pl ? '#43a047' : '';
+      }
+    }
+    // Module leuchten mit der Erzeugung: einzeln, wenn Panels eingetragen sind
+    let mx = this._solMax;
+    if (mx !== null && mx !== undefined && isNaN(Number(mx))) mx = this._num(mx, 'p');
+    mx = Number(mx);
+    const N = this._hsPv || 0;
+    // liefert kein einziges Panel einen Wert, leuchten alle nach der Gesamtleistung
+    const pk = Object.keys(kv).filter((k) => k.indexOf('solar_c') === 0);
+    const nk = pk.some((k) => kv[k].p !== null) ? pk.length : 0;
+    for (let i = 0; i < N; i++) {
+      const e = sr.getElementById('hpg_' + i);
+      if (!e) continue;
+      const own = nk >= 2 ? kv['solar_c' + i] : null;
+      const p = own ? Math.abs(own.p || 0) : v.S;
+      const full = mx > 0 ? (own ? mx / nk : mx) : 0;
+      const q = p < 1 ? 0 : 0.2 + 0.6 * Math.min(1, full ? p / full : this._lx(p));
+      e.setAttribute('opacity', q.toFixed(2));
+    }
+    // Licht im Haus: wie im echten Leben nur, wenn jemand da ist und es draussen dunkel ist
+    const wl = this._hseLight() ? '0.95' : '0';
+    // Weihnachtsbeleuchtung: sobald es dunkel ist, auch wenn niemand da ist
+    const xs = this._hsSea && this._hsSea.xmas ? sr.getElementById('hsc') : null;
+    if (xs) xs.classList.toggle('xon', this._hseDark());
+    sr.querySelectorAll('.hwi').forEach((e) => { e.style.opacity = wl; });
+    this._hseDevUpd(v);
+  }
+
+  // ----- Geraete in der Haus-Ansicht -----
+  // house.devices: cutaway (aufgeschnittenes Haus), list (Liste im Eck), tiles (Kacheln darunter),
+  // auch verbunden (cutaway+tiles), oder none. house.picker: Auswahl direkt auf der Karte (je Browser gemerkt).
+  _hseMode() {
+    const c = this._c || {};
+    const S = c.house && typeof c.house === 'object' ? c.house : {};
+    const parse = (x) => {
+      const t = (Array.isArray(x) ? x.join('+') : String(x || '')).toLowerCase();
+      return { cut: /cut|schnitt/.test(t), list: /list/.test(t), tiles: /tile|kachel/.test(t) };
+    };
+    let m = parse(S.devices);
+    if (S.picker === true) {
+      // je Ansicht gemerkt
+      const k = this._posKeyBase();
+      if (!this._hsPick) this._hsPick = {};
+      if (this._hsPick[k] === undefined) {
+        try { this._hsPick[k] = localStorage.getItem('flow-card-vaw-house:' + k); } catch (e) { this._hsPick[k] = null; }
+      }
+      const p = this._hsPick[k];
+      if (p) m = parse(p);
+      else if (!m.cut && !m.list && !m.tiles) m.cut = true;
+    }
+    return this._hseDevs().length ? m : { cut: false, list: false, tiles: false };
+  }
+
+  // Alle Verbraucher aus zones und devices. Ausgelassen: no_link, Zaehlerstaende und das Auto (steht schon da)
+  _hseDevs() {
+    const c = this._c || {};
+    const out = [];
+    const carP = c.car && typeof c.car === 'object' ? c.car.power : null;
+    const use = (raw) => {
+      const o = typeof raw === 'string' ? { power: raw } : raw;
+      if (!o || typeof o !== 'object' || o.no_link === true) return;
+      const ch = (Array.isArray(o.children) ? o.children : []).map((x) => (typeof x === 'string' ? { power: x } : x)).filter((x) => x && x.power && !this._isEnergy(x.power, x.meter));
+      if (!o.power && !ch.length) return;
+      if (o.power && (o.power === carP || this._isEnergy(o.power, o.meter))) return;
+      const st = o.power && this._hass ? this._hass.states[o.power] : null;
+      const i = out.length;
+      out.push({
+        o, ch, i,
+        name: String(o.name || (st && st.attributes && st.attributes.friendly_name) || 'Ger\u00e4t ' + (i + 1)),
+        icon: o.icon || 'mdi:power-plug',
+        color: o.color || PALETTE[i % PALETTE.length],
+      });
+    };
+    (Array.isArray(c.zones) ? c.zones : []).forEach((z) => {
+      if (!z || typeof z !== 'object' || z.no_link === true) return;
+      if (Array.isArray(z.devices) && z.devices.length) z.devices.forEach(use);
+      else use(z);
+    });
+    (Array.isArray(c.devices) ? c.devices : []).forEach(use);
+    return out;
+  }
+
+  // Leistung je Geraet (ohne eigenen Sensor: Summe der Untergeraete)
+  _hseDevVals() {
+    const p = (this._hsDev || []).map((d) => {
+      const own = d.o.power ? this._num(d.o.power, 'p') : null;
+      if (own !== null) return own;
+      const k = d.ch.map((x) => this._num(x.power, 'p')).filter((x) => x !== null);
+      return k.length ? k.reduce((a, b) => a + b, 0) : null;
+    });
+    return { p, sum: p.reduce((a, b) => a + Math.max(0, b || 0), 0) };
+  }
+
+  // Welcher Gegenstand steht im Zimmer? Zuerst entscheidet der Name, dann das Symbol (symbol: legt es fest)
+  _hseType(name, icon, sym) {
+    const T = [
+      ['washer', /waschm|washing|washer/], ['dryer', /trockner|tumble|dryer/], ['dish', /geschirr|sp(\u00fc|ue)lm|dishw/],
+      ['fridge', /k(\u00fc|ue)hl|gefrier|fridge|freez|refriger/], ['stove', /herd|backofen|\bofen|kochfeld|stove|oven|cooktop|mikrow|microwave/],
+      ['coffee', /kaffee|coffee|wasserkocher|kettle|toaster|espresso/], ['monitor', /monitor(?!ing)/], ['desk', /schreibtisch|desk\b/],
+      ['server', /server|\bnas\b|\brack/], ['net', /netzw|router|wlan|wifi|access-point|internet|fritz|switch-network|\blan\b/],
+      ['ac', /klima|air-cond|\bhvac|ventilator|\bfan\b/], ['pc', /computer|\bpc\b|desktop|laptop/],
+      ['tv', /fernseh|\btv\b|television|playstation|xbox|konsole|hifi|soundbar/],
+      ['heat', /heiz|boiler|w(\u00e4|ae)rmep|heat|radiator|warmwasser/], ['printer', /drucker|printer/], ['lamp', /licht|lampe|\blamp|light|bulb/],
+      // Raumnamen zuletzt: "Klima B\u00fcro" ist ein Klimager\u00e4t
+      ['desk', /\bb(\u00fc|ue)ro|office|arbeitszimmer/], ['tv', /wohnzimmer|wohnwand/],
+    ];
+    const s = String(sym || '').toLowerCase();
+    if (T.some((t) => t[0] === s) || s === 'box') return s;
+    for (const x of [name, String(icon || '').replace(/^mdi:/, '')]) {
+      const t = String(x || '').toLowerCase();
+      const hit = T.find((q) => q[1].test(t));
+      if (hit) return hit[0];
+    }
+    return 'box';
+  }
+
+  // Raeume einteilen: jedes Geraet bekommt einen Platz, das Haus waechst bei Bedarf um Stockwerke (2 bis 4)
+  _hseRooms(devs) {
+    const W = { tv: 76, desk: 116, monitor: 48, ac: 46 };
+    const slots = [];
+    devs.forEach((d) => {
+      let type = this._hseType(d.name, d.icon, d.o.symbol);
+      const kt = d.ch.map((k) => this._hseType(k.name, k.icon, k.symbol));
+      // PC mit eigenen Monitoren ist ein Schreibtisch
+      if (type === 'pc' && (kt.includes('monitor') || /tower-monitor/.test(d.icon))) type = 'desk';
+      const s = { d, type, w: W[type] || 42, floor: d.o.floor };
+      slots.push(s);
+      if (type !== 'desk') return;
+      s.mon = kt.indexOf('monitor');
+      s.pc = kt.indexOf('pc');
+      // weitere Untergeraete des Schreibtischs (z. B. Server) stehen daneben
+      d.ch.forEach((k, j) => {
+        if (j !== s.mon && j !== s.pc) slots.push({ d, kid: j, type: kt[j] === 'desk' ? 'pc' : kt[j], w: W[kt[j]] || 42, floor: k.floor !== undefined ? k.floor : d.o.floor });
+      });
+    });
+    const CAP = 206;
+    const G0 = ['washer', 'dryer', 'dish', 'fridge', 'stove', 'coffee', 'tv', 'heat'];
+    const fill = (ns) => {
+      const free = [];
+      for (let f = 0; f < ns; f++) free.push(CAP);
+      let top = 2; // Dachboden: hoechstens zwei kleine Dinge
+      const more = [];
+      slots.forEach((s) => {
+        const fl = s.floor;
+        const want = fl === 'attic' || fl === 'dach' ? 'a' : fl !== undefined && !isNaN(Number(fl)) ? Math.max(0, Math.min(ns - 1, Number(fl))) : s.type === 'net' ? 'a' : G0.includes(s.type) ? 0 : 1;
+        if (want === 'a' && top > 0 && s.w <= 46) {
+          top--;
+          s.f = 'a';
+          return;
+        }
+        const w0 = want === 'a' ? ns - 1 : want;
+        const order = [];
+        for (let k = 0; k < ns; k++) order.push(k);
+        order.sort((a, b) => Math.abs(a - w0) - Math.abs(b - w0) || b - a);
+        const f = order.find((k) => free[k] >= s.w);
+        if (f === undefined) more.push(s);
+        else {
+          free[f] -= s.w;
+          s.f = f;
+        }
+      });
+      return { free, more };
+    };
+    let ns = 2;
+    let r = fill(ns);
+    while (r.more.length && ns < 4) r = fill(++ns);
+    return { ns, slots: slots.filter((s) => !r.more.includes(s)), more: new Set(r.more.map((s) => s.d.i)).size };
+  }
+
+  // Das offene Haus: Stockwerke mit Moebeln und Geraeten hinter der weggenommenen Giebelwand
+  _hseCutaway(h) {
+    const { P, s, pg, gl, wr } = h;
+    const { X, Y, H, R } = this._hsG;
+    const RM = this._hsRm;
+    const top = H + R;
+    const D = 30; // Tiefe der Zimmer
+    const Yb = Y - D;
+    const pz = (pts, fill, op, at) => `<polygon points="${s(pts)}" fill="${fill}"${op !== undefined ? ` fill-opacity="${op}"` : ''}${at || ''}/>`;
+    // Quader hinter der Schnittebene: d1 = Rueckseite, d0 = Vorderseite
+    const bx = (x0, x1, d1, d0, z0, z1, l, r, t) => {
+      const y0 = Y - d1;
+      const y1 = Y - d0;
+      return pz([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], l) + pz([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], r) + pz([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], t);
+    };
+    const fy = (d, x0, x1, z0, z1, f, op) => pz([P(x0, Y - d, z0), P(x1, Y - d, z0), P(x1, Y - d, z1), P(x0, Y - d, z1)], f, op);
+    const ring = (x, d, z, r, f, st, sw) => {
+      const q = [];
+      for (let k = 0; k < 24; k++) q.push(P(x + r * Math.cos((k * Math.PI) / 12), Y - d, z + r * Math.sin((k * Math.PI) / 12)));
+      return `<polygon points="${s(q)}" fill="${f}"${st ? ` stroke="${st}" stroke-width="${sw}"` : ''}/>`;
+    };
+    const line = (a, b, col, w) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+    const WH = ['#dfe4ea', '#b7c0cb', '#f5f7f9'];
+    const DK = ['#2f3742', '#222831', '#4a5563'];
+    const WD = ['#9a7855', '#6d543c', '#c29b72'];
+    let ico = '';
+    // Moebelstueck: [Koerper, Leuchten, zusaetzliche Leuchtgruppen]; x = linker Rand, z = Boden
+    const OBJ = {
+      washer: (x, z, col) => [bx(x, x + 29, 20, 3, z, z + 30, ...WH) + ring(x + 14.5, 2.8, z + 13, 9.4, '#39424f', '#9aa4b1', 2.6) + fy(2.8, x + 3, x + 11, z + 25, z + 28, '#9aa4b1'), ring(x + 14.5, 2.6, z + 13, 7.6, col) + fy(2.6, x + 22, x + 26, z + 25, z + 28, '#7cff9b'), 29],
+      dryer: (x, z, col) => [bx(x, x + 29, 20, 3, z, z + 30, ...WH) + ring(x + 14.5, 2.8, z + 13, 9.4, '#cfd6de', '#8a94a2', 2.6) + fy(2.8, x + 3, x + 26, z + 25, z + 28, '#aab3bf'), ring(x + 14.5, 2.6, z + 13, 6, col) + fy(2.6, x + 22, x + 26, z + 25, z + 28, '#7cff9b'), 29],
+      dish: (x, z, col) => [bx(x, x + 29, 20, 3, z, z + 30, ...WH) + fy(2.8, x, x + 29, z + 24, z + 25, '#8a94a2') + fy(2.8, x + 7, x + 22, z + 20, z + 21.6, '#707b8a'), fy(2.6, x + 3, x + 26, z + 26, z + 28, col), 29],
+      fridge: (x, z, col) => [bx(x, x + 27, 19, 3, z, z + 42, ...WH) + fy(2.8, x, x + 27, z + 26, z + 27, '#8a94a2') + fy(2.6, x + 3, x + 5, z + 29.5, z + 38, '#707b8a') + fy(2.6, x + 3, x + 5, z + 11, z + 23, '#707b8a'), fy(2.5, x + 17, x + 23, z + 33, z + 37, col), 27],
+      stove: (x, z, col) => [bx(x, x + 29, 20, 3, z, z + 27, WH[0], WH[1], '#20262f') + fy(2.8, x + 4, x + 25, z + 5, z + 17, '#20262f') + fy(2.8, x + 3, x + 26, z + 21, z + 24, '#707b8a'), fy(2.6, x + 6, x + 23, z + 6.5, z + 15.5, '#ff9a3d') + fy(2.6, x + 21, x + 24, z + 21.6, z + 23.4, col), 29],
+      coffee: (x, z, col) => [bx(x, x + 34, 19, 4, z, z + 21, '#7b8796', '#606b79', '#d9d3c7') + bx(x + 9, x + 23, 15, 6, z + 21, z + 38, ...DK), fy(5.8, x + 11, x + 21, z + 32, z + 35, col) + fy(5.8, x + 14, x + 18, z + 22, z + 26, '#ffe7b0'), 34],
+      tv: (x, z, col) => [bx(x, x + 70, 17, 3, z, z + 8, ...WD) + bx(x + 5, x + 65, 11, 8, z + 11, z + 38, '#171c23', '#0f1319', '#39424f') + fy(7.8, x + 7, x + 63, z + 13, z + 36, '#232a34'), fy(7.7, x + 7, x + 63, z + 13, z + 36, col) + fy(7.6, x + 7, x + 63, z + 24, z + 36, '#ffffff', 0.18) + fy(7.6, x + 7, x + 63, z + 13, z + 20, '#141821', 0.45) + ring(x + 47, 7.5, z + 28, 4.2, '#fff1c9'), 70],
+      server: (x, z, col) => [bx(x, x + 23, 17, 3, z, z + 34, '#3a4452', '#29313c', '#566273') + [3.5, 11, 18.5, 26].map((k) => fy(2.8, x + 2.5, x + 20.5, z + k, z + k + 5.4, '#1b212b')).join(''), [3.5, 11, 18.5, 26].map((k) => fy(2.6, x + 4, x + 6.6, z + k + 1.6, z + k + 3.8, col) + fy(2.6, x + 8.5, x + 11, z + k + 1.6, z + k + 3.8, '#7cff9b')).join(''), 23],
+      pc: (x, z, col) => [bx(x, x + 14, 17, 3, z, z + 25, ...DK) + ring(x + 7, 2.8, z + 9, 4.8, '#1b212b', '#5a6675', 1.3), fy(2.7, x + 3, x + 11, z + 19, z + 21, col) + ring(x + 7, 2.6, z + 9, 4.8, '#1b212b', col, 1.6), 14],
+      monitor: (x, z) => [bx(x, x + 40, 18, 3, z, z + 15, ...WD) + bx(x + 17, x + 23, 13, 9, z + 15, z + 19, ...DK) + bx(x + 3, x + 37, 12, 9, z + 18, z + 37, '#20262f', '#171c23', '#39424f'), fy(8.8, x + 4.6, x + 35.4, z + 19.6, z + 35.4, '#7ecbff') + fy(8.6, x + 7, x + 20, z + 30, z + 32, '#ffffff', 0.9), 40],
+      ac: (x, z, col) => [bx(x - 24, x + 14, D, D - 7, z + 7, z + 18, ...WH) + fy(D - 7.2, x - 20, x + 10, z + 9, z + 10.6, '#8a94a2'), fy(D - 7.3, x + 4, x + 9, z + 13, z + 15, col) + [-16, -7, 2].map((k) => line(P(x + k, Y - D + 9, z + 4), P(x + k - 5, Y - D + 13, z - 7), '#8fd8ff', 1.6)).join(''), 38],
+      net: (x, z, col) => [bx(x, x + 34, 18, 4, z, z + 10, ...DK) + [4, 30].map((k) => line(P(x + k, Y - 15, z + 10), P(x + k, Y - 15, z + 29), '#5a6675', 2.6)).join(''), [5, 11, 17, 23].map((k, j) => fy(3.8, x + k, x + k + 3.4, z + 3.5, z + 7, j === 2 ? '#7cff9b' : col)).join(''), 34],
+      heat: (x, z, col) => [bx(x, x + 24, 18, 4, z, z + 41, ...WH) + ring(x + 12, 3.8, z + 30, 5, '#f5f7f9', '#8a94a2', 1.4) + fy(3.8, x + 6, x + 18, z + 7, z + 17, '#20262f'), fy(3.6, x + 7.5, x + 16.5, z + 8, z + 16, '#ff9a3d') + ring(x + 12, 3.6, z + 30, 3, col), 24],
+      printer: (x, z, col) => [bx(x, x + 32, 18, 3, z, z + 13, ...WD) + bx(x + 3, x + 29, 15, 5, z + 13, z + 17, ...DK) + [4, 28].map((k) => line(P(x + k, Y - 6, z + 17), P(x + k, Y - 6, z + 39), '#4a5563', 2.4)).join('') + line(P(x + 4, Y - 6, z + 39), P(x + 28, Y - 6, z + 39), '#4a5563', 2.4) + line(P(x + 4, Y - 6, z + 29), P(x + 28, Y - 6, z + 29), '#8a94a2', 1.8), bx(x + 12, x + 20, 12, 8, z + 17, z + 24, col, col, '#ffffff') + fy(4.8, x + 6, x + 12, z + 14, z + 16, '#7cff9b'), 32],
+      lamp: (x, z, col) => [line(P(x + 9, Y - 10, z), P(x + 9, Y - 10, z + 30), '#8a94a2', 2) + pz([P(x, Y - 10, z + 26), P(x + 18, Y - 10, z + 26), P(x + 14, Y - 10, z + 39), P(x + 4, Y - 10, z + 39)], '#707b8a'), pz([P(x, Y - 10, z + 26), P(x + 18, Y - 10, z + 26), P(x + 14, Y - 10, z + 39), P(x + 4, Y - 10, z + 39)], '#ffe7b0') + ring(x + 9, 9.8, z + 25, 2.4, col), 18],
+      box: (x, z, col, d) => {
+        const m = P(x + 14, Y - 3, z + 13);
+        ico += this._hseIcon(d.icon, m[0], m[1], 15, '#333c49', '', ';transform:translate(-50%,-50%) matrix(0.866,0.5,0,1,0,0)');
+        return [bx(x, x + 28, 19, 3, z, z + 25, ...WH), fy(2.6, x + 3, x + 25, z + 21, z + 23, col), 28];
+      },
+    };
+    // Schreibtisch: Monitore und Computer leuchten nach ihren eigenen Untergeraeten, sonst mit dem Tisch
+    const desk = (x, z, col, sl, key) => {
+      const body = bx(x + 4, x + 8, 18, 3, z, z + 13, ...WD) + bx(x + 84, x + 88, 18, 3, z, z + 13, ...WD) + bx(x, x + 92, 19, 2, z + 13, z + 16, ...WD)
+        + [[8, 42], [47, 81]].map((m) => bx(x + (m[0] + m[1]) / 2 - 3, x + (m[0] + m[1]) / 2 + 3, 13, 9, z + 16, z + 20, ...DK) + bx(x + m[0], x + m[1], 12, 9, z + 19, z + 38, '#20262f', '#171c23', '#39424f')).join('');
+      const scr = [[8, 42], [47, 81]].map((m) => fy(8.8, x + m[0] + 1.6, x + m[1] - 1.6, z + 20.6, z + 36.4, '#7ecbff') + fy(8.6, x + m[0] + 4, x + m[0] + 15, z + 31, z + 33, '#ffffff', 0.9) + fy(8.6, x + m[0] + 4, x + m[0] + 23, z + 26, z + 28, '#ffffff', 0.6)).join('');
+      const pc = OBJ.pc(x + 97, z, sl.pc >= 0 ? sl.d.ch[sl.pc].color || '#26c6da' : '#26c6da');
+      const wrap = (k, t) => (k >= 0 ? `<g data-hd="${sl.d.i}.${k}">${t}</g>` : t);
+      return [
+        body + wrap(sl.pc, pc[0]),
+        wrap(sl.mon, `<g class="hdl" id="hdl_${sl.mon >= 0 ? sl.d.i + '_' + sl.mon : key + '_m'}">${scr}</g>`) + wrap(sl.pc, `<g class="hdl" id="hdl_${sl.pc >= 0 ? sl.d.i + '_' + sl.pc : key + '_p'}">${pc[1]}</g>`),
+        111,
+      ];
+    };
+    let defs = '';
+    let out = '';
+    let lbl = '';
+    const plant = (x, z) => bx(x, x + 9, 13, 5, z, z + 9, '#b5704a', '#8a5236', '#c98660') + [[-4, 21], [1, 27], [6, 28], [12, 22]].map((q) => line(P(x + 4.5, Y - 9, z + 9), P(x + q[0], Y - 9, z + q[1]), '#4f8560', 3)).join('');
+    const counter = (x, z) => bx(x, x + 41, 19, 5, z, z + 22, '#7b8796', '#606b79', '#d9d3c7') + fy(4.8, x + 20, x + 21, z + 2, z + 20, '#4a5563') + fy(4.8, x + 14, x + 17, z + 16, z + 17.4, '#4a5563') + fy(4.8, x + 24, x + 27, z + 16, z + 17.4, '#4a5563');
+    const rooms = [];
+    for (let f = 0; f < RM.ns; f++) rooms.push({ f, z: 13 + 63 * f, x0: 10, x1: 216, pal: f === 0 ? ['#6c6057', '#8a7d71', '#86745d'] : f % 2 ? ['#46607e', '#5f7c9d', '#77634e'] : ['#4f6b5c', '#6b8a78', '#7d6a55'] });
+    rooms.push({ f: 'a', z: H - 1, x0: 52, x1: 160, pal: ['#7d705c', '#94866f', '#665b4c'] });
+    rooms.forEach((rm) => {
+      const id = 'hrm' + rm.f;
+      const z = rm.z;
+      const open = rm.f === 'a' ? [P(5, Y, z), P(X, Y, z), P(X / 2, Y, top), P(5, Y, z + 2)] : [P(5, Y, z), P(X, Y, z), P(X, Y, z + 50), P(5, Y, z + 50)];
+      defs += `<clipPath id="${id}"><polygon points="${s(open)}"/></clipPath>`;
+      const its = RM.slots.filter((q) => q.f === rm.f);
+      const used = its.reduce((a, q) => a + q.w, 0);
+      let rem = rm.x1 - rm.x0 - used;
+      // Zierrat, wo Platz bleibt
+      let deco = null;
+      if (rm.f === 0 && rem >= 46) deco = 'counter';
+      else if (rm.f !== 'a' && rem >= 34) deco = 'plant';
+      const dw = deco === 'counter' ? 41 : deco === 'plant' ? 16 : 0;
+      rem -= dw;
+      const gap = rem / (its.length + (dw ? 2 : 1));
+      let x = rm.x0 + gap;
+      const dAt = deco === 'counter' ? its.filter((q) => q.type !== 'tv').length : its.length;
+      let body = '';
+      let halo = '';
+      let lit = '';
+      const decoSvg = () => {
+        body += deco === 'counter' ? counter(x, z) : plant(x + 4, z);
+        x += dw + gap;
+      };
+      // Wohnzimmer steht im Erdgeschoss immer rechts
+      const sorted = rm.f === 0 ? its.filter((q) => q.type !== 'tv').concat(its.filter((q) => q.type === 'tv')) : its;
+      sorted.forEach((q, n) => {
+        if (deco && n === dAt) decoSvg();
+        const kid = q.kid !== undefined ? q.d.ch[q.kid] : null;
+        const key = kid ? q.d.i + '_' + q.kid : String(q.d.i);
+        const col = vawEsc(kid ? kid.color || q.d.color : q.d.color);
+        const ow = { washer: 29, dryer: 29, dish: 29, fridge: 27, stove: 29, coffee: 34, tv: 70, server: 23, pc: 14, monitor: 40, ac: 38, net: 34, heat: 24, printer: 32, lamp: 18, box: 28, desk: 111 }[q.type];
+        const ox = q.type === 'ac' ? x + q.w / 2 + 2 : x + (q.w - ow) / 2;
+        const r = q.type === 'desk' ? desk(ox, z, col, q, key) : OBJ[q.type](ox, z, col, kid ? { icon: kid.icon || 'mdi:power-plug' } : q.d);
+        const tap = `data-hd="${q.d.i}${kid ? '.' + q.kid : ''}"`;
+        const mid = P(x + q.w / 2, Y - 12, z + 20);
+        defs += `<radialGradient id="hgl_${key}"><stop offset="0" style="stop-color:${col};stop-opacity:0.62"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></radialGradient>`;
+        halo += `<ellipse class="hdl" id="hdh_${key}" cx="${mid[0].toFixed(1)}" cy="${mid[1].toFixed(1)}" rx="${(q.w * 0.62 + 10).toFixed(1)}" ry="${Math.min(46, q.w * 0.42 + 14).toFixed(1)}" fill="url(#hgl_${key})"/>`;
+        body += `<g ${tap}>${r[0]}</g>`;
+        lit += `<g ${tap}>${q.type === 'desk' ? r[1] : `<g class="hdl" id="hdl_${key}">${r[1]}</g>`}</g>`;
+        // Wert auf der Deckenkante unter dem Geraet, darueber ein farbiger Streifen, wenn es laeuft
+        const m = P(x + q.w / 2, Y, z - 10.4);
+        lbl += gl(x + 5, x + q.w - 5, z - 1.8, z + 0.4, 'hdl', `id="hdb_${key}" style="fill:${col}" ${tap}`)
+          + `<text class="hsv" id="hdv_${key}" ${tap} transform="matrix(0.866 0.5 0 1 ${m[0].toFixed(1)} ${m[1].toFixed(1)})"></text>`;
+        x += q.w + gap;
+      });
+      if (deco && sorted.length <= dAt) decoSvg();
+      if (rm.f === 'a') {
+        const bxs = (a) => bx(a, a + 20, 20, 6, z, z + 12, '#a87f52', '#8a6640', '#c49a6b');
+        if (its.length < 2) body = bxs(48) + body + bxs(160);
+      }
+      const shell = pz([P(0, Yb, z), P(0, Y, z), P(0, Y, z + 90), P(0, Yb, z + 90)], rm.pal[0]) + fy(D, 0, X + 80, z, z + 90, rm.pal[1]) + pz([P(0, Yb, z), P(X, Yb, z), P(X, Y, z), P(0, Y, z)], rm.pal[2]);
+      const dark = (k) => `<polygon class="hrk hrk${k}" points="${s(open)}"/>`;
+      out += `<g clip-path="url(#${id})">${shell}${dark(1)}${halo}${body}${dark(2)}${lit}</g>`;
+    });
+    // Schnittkanten: Aussenwand und Decken
+    out += gl(0, 5, 0, H, 'hsb') + gl(X - 4, X, 0, H, 'hsb');
+    for (let f = 0; f <= RM.ns; f++) out += gl(0, X, 63 * f, 63 * f + 13, 'hsb');
+    if (RM.more) {
+      const m = P(26, Y, H - 11.4);
+      lbl += `<text class="hsv off" transform="matrix(0.866 0.5 0 1 ${m[0].toFixed(1)} ${m[1].toFixed(1)})">+${RM.more}</text>`;
+    }
+    out += pg([P(X, 0, 0), P(X, Y, 0), P(X, Y, H), P(X, 0, H)], 'hwr') + wr(0, Y, 0, 6, 'hsk');
+    this._hsIcons += ico;
+    return `<defs>${defs}</defs>${out}${lbl}`;
+  }
+
+  // Symbol als HTML ueber der Zeichnung (wie bei den Kreisen), Lage in Prozent der Zeichenflaeche
+  _hseIcon(icon, x, y, size, col, id, css) {
+    return `<ha-icon${id ? ` id="${id}"` : ''} icon="${vawEsc(icon)}" class="hdi" style="left:${((x / this._hsVW) * 100).toFixed(3)}%;top:${((y / this._hsVH) * 100).toFixed(3)}%;color:${vawEsc(col)};--mdc-icon-size:${((size / this._hsVW) * 100).toFixed(3)}cqw${css || ''}"></ha-icon>`;
+  }
+
+  // Liste im freien Eck: nach Verbrauch sortiert, die Reihenfolge setzt _hseDevUpd
+  _hseList() {
+    const x0 = 14;
+    const x1 = 190;
+    const rows = this._hseRows();
+    this._hsLs = { x0, x1, y: 26, st: 23.6, max: Math.min(rows.length, 10) };
+    const more = rows.length - this._hsLs.max;
+    return (more > 0 ? `<text class="hln" x="${x0 + 23}" y="${(26 + 23.6 * 10).toFixed(1)}" opacity="0.6">+${more} weitere</text>` : '') + rows.map((d) => {
+      this._hsIcons += this._hseIcon(d.icon, x0 + 8, 21, 17, d.color, 'hli_' + d.key);
+      return `<g class="hli" id="hlg_${d.key}"${d.rest ? '' : ` data-hd="${d.i}"`}><rect x="${x0 - 4}" y="-15" width="${x1 - x0 + 8}" height="23" fill="transparent"/><text class="hln" x="${x0 + 23}" y="0">${vawEsc(this._hseCut(d.name, 15))}</text><text class="hlv" id="hlv_${d.key}" x="${x1}" y="0"></text><rect class="hlt" x="${x0 + 23}" y="5" width="${x1 - x0 - 23}" height="3" rx="1.5"/><rect class="hlb" id="hlb_${d.key}" x="${x0 + 23}" y="5" width="0" height="3" rx="1.5" fill="${vawEsc(d.color)}"/></g>`;
+    }).join('');
+  }
+
+  _hseCut(t, n) {
+    const q = String(t);
+    return q.length > n ? q.slice(0, n - 1).trimEnd() + '\u2026' : q;
+  }
+
+  // Zeilen fuer Liste und Kacheln: alle Geraete, dazu der Rest, wenn rest eingeschaltet ist
+  _hseRows() {
+    const c = this._c || {};
+    const r = (this._hsDev || []).map((d) => ({ ...d, key: String(d.i) }));
+    if (c.rest === true || (c.rest && typeof c.rest === 'object')) {
+      const q = typeof c.rest === 'object' ? c.rest : {};
+      r.push({ rest: true, key: 'r', ch: [], o: {}, name: q.name || 'Rest', icon: q.icon || 'mdi:dots-horizontal', color: q.color || '#90a4ae' });
+    }
+    return r;
+  }
+
+  // Kacheln: drei je Reihe, Geraete mit Untergeraeten doppelt breit
+  _hseTilePlan(y0) {
+    const COL = 3;
+    const gap = 9;
+    const w1 = (538 - gap * (COL - 1)) / COL;
+    const h = 64;
+    const rows = [];
+    this._hseRows().forEach((d) => {
+      const span = d.ch.length > 3 ? 3 : d.ch.length ? 2 : 1;
+      let r = rows.find((q) => q.free >= span);
+      if (!r) rows.push((r = { free: COL, it: [] }));
+      r.free -= span;
+      r.it.push({ d, span });
+    });
+    const tiles = [];
+    rows.forEach((r, n) => {
+      // unvollstaendige Reihe auf die ganze Breite strecken
+      const sum = r.it.reduce((a, q) => a + q.span, 0);
+      const u = (538 - gap * (sum - 1)) / sum;
+      let x = 11;
+      r.it.forEach((q) => {
+        const w = u * q.span + gap * (q.span - 1);
+        tiles.push({ d: q.d, span: q.span, x, y: y0 + n * (h + gap), w, h, w1, row: n });
+        x += w + gap;
+      });
+    });
+    return { tiles, h: rows.length * (h + gap) - gap };
+  }
+
+  _hseTiles(swBtn) {
+    const T = this._hsTl;
+    if (!T || !T.tiles.length) return '';
+    const bus = T.y - 14;
+    const firsts = T.tiles.filter((t) => t.row === 0).map((t) => t.x + t.w / 2);
+    let o = `<path class="hbu" d="M${Math.min(...firsts, T.cx).toFixed(1)},${bus} H${Math.max(...firsts, T.cx).toFixed(1)}${firsts.map((x) => ` M${x.toFixed(1)},${bus} V${T.y - 2}`).join('')}"/>`;
+    T.tiles.forEach((t) => {
+      const { d, x, y, w, h } = t;
+      const col = vawEsc(d.color);
+      const w0 = t.span > 1 ? Math.min(w, t.w1) : w;
+      const sw = d.o.switch;
+      const n = Math.max(6, Math.floor((w0 - 46 - (sw ? 32 : 8)) / 6.9));
+      o += `<g class="htg" id="htg_${d.key}"${d.rest ? '' : ` data-hd="${d.i}"`} style="--c:${col}"><rect class="htr" x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${h}" rx="13"/><circle class="htc" cx="${(x + 24).toFixed(1)}" cy="${y + 25}" r="15"/>`
+        + `<text class="htn" x="${(x + 46).toFixed(1)}" y="${y + 21}">${vawEsc(this._hseCut(d.name, n))}</text><text class="htv" id="htv_${d.key}" x="${(x + 46).toFixed(1)}" y="${y + 41}"></text>`
+        + `<rect class="hlt" x="${(x + 13).toFixed(1)}" y="${y + h - 11}" width="${(w - 26).toFixed(1)}" height="3.6" rx="1.8"/><rect class="hlb" id="htb_${d.key}" data-w="${(w - 26).toFixed(1)}" x="${(x + 13).toFixed(1)}" y="${y + h - 11}" width="0" height="3.6" rx="1.8" fill="${col}"/></g>`;
+      this._hsIcons += this._hseIcon(d.icon, x + 24, y + 25, 19, d.color, 'hti_' + d.key);
+      // Untergeraete rechts im breiten Feld
+      const kids = d.ch.slice(0, t.span > 2 ? 6 : 3);
+      const kw = (w - w0 - 6) / Math.max(1, kids.length);
+      kids.forEach((k, j) => {
+        const cx = x + w0 + kw * (j + 0.5);
+        const kc = k.color || d.color;
+        o += `<g data-hd="${d.i}.${j}"><rect x="${(cx - kw / 2).toFixed(1)}" y="${y + 4}" width="${kw.toFixed(1)}" height="${h - 18}" fill="transparent"/><text class="htw" id="htk_${d.i}_${j}" x="${cx.toFixed(1)}" y="${y + 42}"></text></g>`;
+        this._hsIcons += this._hseIcon(k.icon || 'mdi:power-plug', cx, y + 18, 16, kc, `htki_${d.i}_${j}`);
+      });
+      if (sw && swBtn) swBtn('hd_' + d.i, d.o, x + w0 - 20 - 29.6, y + 22 + 27.2, 40, d.color);
+    });
+    return o;
+  }
+
+  // Auswahl auf der Karte (house.picker)
+  _hsePicker() {
+    const c = this._c || {};
+    if (!(c.house && c.house.picker === true) || !(this._hsDev || []).length) return '';
+    const m = this._hsM;
+    const opt = [['cutaway', 'mdi:home-search-outline', 'Aufgeschnittenes Haus', m.cut], ['list', 'mdi:format-list-bulleted', 'Liste', m.list && !m.cut], ['tiles', 'mdi:view-grid-outline', 'Kacheln', m.tiles && !m.cut && !m.list]];
+    const now = opt.find((x) => x[3]) || opt[0];
+    return `<div class="hpk"><button class="hpb" title="Ger\u00e4te-Darstellung w\u00e4hlen"><ha-icon icon="${now[1]}"></ha-icon></button><div class="hpm">${opt.map((x) => `<button data-hp="${x[0]}" class="${x === now ? 'on' : ''}"><ha-icon icon="${x[1]}"></ha-icon><span>${x[2]}</span></button>`).join('')}</div></div>`;
+  }
+
+  // Werte, Leuchten und Reihenfolge der Geraete
+  _hseDevUpd(v) {
+    const sr = this.shadowRoot;
+    const M = this._hsM || {};
+    const devs = this._hsDev || [];
+    if (!devs.length) return;
+    const c = this._c || {};
+    const thr = c.idle_below !== undefined && !isNaN(Number(c.idle_below)) ? Number(c.idle_below) : 1;
+    const on = (p) => p !== null && p !== undefined && !isNaN(p) && Math.abs(p) >= thr;
+    const txt = (p) => (p === null || p === undefined ? '\u2013' : on(p) ? this._fmtP(p) : 'aus');
+    const { p, sum } = this._hseDevVals();
+    const car = this._nodes.find((n) => n.key === 'car');
+    // Rest = alles, was das Haus braucht und hier nicht einzeln steht
+    const val = (d) => (d.rest ? Math.max(0, v.H - sum - (car && car._p ? Math.abs(car._p) : 0)) : p[d.i]);
+    const kid = (d, j) => this._num(d.ch[j].power, 'p');
+    const lit = (id, q) => { const e = sr.getElementById(id); if (e) e.style.opacity = q ? '1' : '0'; };
+    if (M.cut) {
+      this._hsRm.slots.forEach((q) => {
+        const isK = q.kid !== undefined;
+        const key = isK ? q.d.i + '_' + q.kid : String(q.d.i);
+        const w = isK ? kid(q.d, q.kid) : p[q.d.i];
+        lit('hdl_' + key, on(w));
+        lit('hdh_' + key, on(w));
+        lit('hdb_' + key, on(w));
+        if (q.type === 'desk') {
+          if (q.mon >= 0) lit('hdl_' + q.d.i + '_' + q.mon, on(kid(q.d, q.mon)));
+          else lit('hdl_' + key + '_m', on(w));
+          if (q.pc >= 0) lit('hdl_' + q.d.i + '_' + q.pc, on(kid(q.d, q.pc)));
+          else lit('hdl_' + key + '_p', on(w));
+        }
+        const t = sr.getElementById('hdv_' + key);
+        if (t) {
+          this._setTxt(t, txt(w));
+          t.classList.toggle('off', !on(w));
+        }
+      });
+      // Zimmer: hell, wenn Licht brennt; nachts ohne Licht dunkel, am Tag dazwischen
+      const S = c.house && typeof c.house === 'object' ? c.house : {};
+      const k = S.windows === false || this._hseLight() ? 0 : this._hseDark() ? 1 : 0.25;
+      sr.querySelectorAll('.hrk').forEach((e) => { e.style.opacity = String(k); });
+    }
+    const rows = this._hseRows().map((d) => ({ d, w: val(d) }));
+    const mx = Math.max(1, ...rows.map((q) => Math.abs(q.w || 0)));
+    if (M.list && this._hsLs) {
+      const L = this._hsLs;
+      rows.slice().sort((a, b) => Math.abs(b.w || 0) - Math.abs(a.w || 0)).forEach((q, n) => {
+        const g = sr.getElementById('hlg_' + q.d.key);
+        const t = sr.getElementById('hlv_' + q.d.key);
+        const b = sr.getElementById('hlb_' + q.d.key);
+        const i = sr.getElementById('hli_' + q.d.key);
+        if (!g || !t || !b) return;
+        const y = L.y + n * L.st;
+        const op = n >= L.max ? '0' : on(q.w) ? '1' : '0.5';
+        g.style.transform = `translate(0px, ${y.toFixed(1)}px)`;
+        g.style.opacity = op;
+        g.style.pointerEvents = n >= L.max ? 'none' : '';
+        this._setTxt(t, q.d.rest ? this._fmtP(q.w) : txt(q.w));
+        b.setAttribute('width', on(q.w) ? Math.max(4, ((L.x1 - L.x0 - 23) * Math.abs(q.w)) / mx).toFixed(1) : '0');
+        if (i) {
+          i.style.top = (((y - 5) / this._hsVH) * 100).toFixed(3) + '%';
+          i.style.opacity = op;
+        }
+      });
+    }
+    if (M.tiles) {
+      const bu = sr.querySelector('.hbu');
+      const hl = this._links.find((l) => l.id === 'h_home');
+      if (bu) bu.style.stroke = on(sum) && hl ? hl.ca : '';
+      const tl = this._links.find((l) => l.id === 'h_tiles');
+      if (tl && hl) tl.ca = tl.cb = hl.ca;
+      rows.forEach((q) => {
+        const g = sr.getElementById('htg_' + q.d.key);
+        const t = sr.getElementById('htv_' + q.d.key);
+        const b = sr.getElementById('htb_' + q.d.key);
+        const i = sr.getElementById('hti_' + q.d.key);
+        if (!g || !t || !b) return;
+        g.classList.toggle('on', on(q.w));
+        this._setTxt(t, q.d.rest ? this._fmtP(q.w) : txt(q.w));
+        b.setAttribute('width', on(q.w) ? Math.max(5, (Number(b.getAttribute('data-w')) * Math.abs(q.w)) / mx).toFixed(1) : '0');
+        if (i) i.style.opacity = on(q.w) ? '1' : '0.45';
+        q.d.ch.forEach((k, j) => {
+          const e = sr.getElementById(`htk_${q.d.i}_${j}`);
+          const w = kid(q.d, j);
+          if (!e) return;
+          this._setTxt(e, txt(w));
+          const ki = sr.getElementById(`htki_${q.d.i}_${j}`);
+          if (ki) ki.style.opacity = on(w) ? '1' : '0.45';
+        });
+      });
+    }
+  }
+
+  // ----- Tiefgarage (house.garage) -----
+  // Angaben zum Tor: nur die Entitaet oder { entity, switch, confirm, travel_time, name, *_color, open_states, closed_states, invert }
+  _hseGarage() {
+    const c = this._c || {};
+    const g = c.house && typeof c.house === 'object' ? c.house.garage : null;
+    const o = typeof g === 'string' ? { entity: g } : g;
+    if (!o || typeof o !== 'object' || typeof o.entity !== 'string' || o.entity.indexOf('.') < 1) return null;
+    return { ...o, entity: o.entity.trim(), kind: 'garage', open_text: undefined, closed_text: undefined, warn_after: Infinity };
+  }
+
+  // Garage unter der Einfahrt: vorne aufgeschnitten, Tor rechts, davor die Rampe. car = Zeichnung des Autos
+  _hseGarScene(by, car, slab) {
+    const G = this._hsG;
+    const { x0, x1, y0, y1, dz, rl, dh, back } = G.gar;
+    const P = (x, y, z) => this._hseP(x, y, z);
+    const Q = (x, y, z) => P(x, y, z + dz); // Hoehe ab Garagenboden
+    const s = (pts) => pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    const pg = (pts, cls, at) => `<polygon class="${cls}" points="${s(pts)}"${at ? ' ' + at : ''}/>`;
+    const d = (pts) => 'M' + pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L') + 'Z';
+    const ring = (a, b, cls, at) => `<path class="${cls}" fill-rule="evenodd" d="${d(a)} ${d(b)}"${at ? ' ' + at : ''}/>`;
+    const ln = (a, b, cls) => `<line class="${cls}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`;
+    const rx = x1 + rl; // oberes Ende der Rampe
+    const ex = rx + 14;
+    const e0 = x0 - 18;
+    const H = -dz;
+    const a = y0 + 6;
+    const b = y1 - 6;
+    const m = P((x0 + x1) / 2 + 18, y1, -44);
+    const gr = (id, v) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${(m[1] - 40).toFixed(0)}" x2="0" y2="${(m[1] + 82).toFixed(0)}"><stop offset="0" style="stop-color:var(${v})"/><stop offset="0.62" style="stop-color:color-mix(in srgb, var(${v}), #000 14%)"/><stop offset="1" style="stop-color:color-mix(in srgb, var(${v}), #000 14%);stop-opacity:0"/></linearGradient>`;
+    const cut = [P(x0, y1, dz), P(x1, y1, dz), P(x1, y1, -6), P(x0, y1, -6)];
+    let o = `<defs>${gr('vge', '--h-earth')}${gr('vgf', '--h-earth2')}<clipPath id="hgv"><polygon points="${s(cut)}"/><polygon points="${s([Q(x1, a, 0), Q(x1, b, 0), Q(x1, b, dh), Q(x1, a, dh)])}"/></clipPath></defs>`;
+    // Wiese, Einfahrt, Rampe mit Stuetzmauer
+    o += pg([P(e0, back, 0), P(ex, back, 0), P(ex, y1, 0), P(e0, y1, 0)], 'hgg');
+    o += pg([P(x0, G.Y, 0), P(x1, G.Y, 0), P(x1, y1, 0), P(x0, y1, 0)], 'hgs') + (slab || '');
+    o += pg([P(x1, y0, dz), P(rx, y0, 0), P(x1, y0, 0)], 'hgm') + pg([P(x1, y0, dz), P(x1, y1, dz), P(rx, y1, 0), P(rx, y0, 0)], 'hgr');
+    for (let i = 1; i < 7; i++) o += ln(P(x1 + (rl * i) / 7, y0 + 4, dz + (H * i) / 7), P(x1 + (rl * i) / 7, y1 - 4, dz + (H * i) / 7), 'hgl');
+    // Blick hinein: Boden, Rueckwand, Seitenwand; darueber dieselben Flaechen im Lampenlicht
+    const room = (k) => pg([Q(x0, y0, 0), Q(x1, y0, 0), Q(x1, y1, 0), Q(x0, y1, 0)], k + 'f') + pg([Q(x0, y0, 0), Q(x1, y0, 0), Q(x1, y0, H), Q(x0, y0, H)], k + 'b') + pg([Q(x0, y0, 0), Q(x0, y1, 0), Q(x0, y1, H), Q(x0, y0, H)], k + 'w');
+    o += `<g clip-path="url(#hgv)">${room('hq')}<g class="hgi">${room('hn')}</g>${car ? `<g transform="translate(0 ${H})">${car}</g>` : ''}</g>`;
+    // Schnittflaeche: Erde, Beton, Grasnarbe
+    o += ring([P(e0, y1, 0), P(x1, y1, 0), P(x1, y1, dz), P(rx, y1, 0), P(ex, y1, 0), P(ex, y1, dz - 20), P(e0, y1, dz - 20)], cut, 'hge', 'fill="url(#vge)"');
+    o += pg([P(ex, back, 0), P(ex, y1, 0), P(ex, y1, dz - 20), P(ex, back, dz - 20)], 'hge', 'fill="url(#vgf)"');
+    o += pg([P(x0 - 4, y1, -6), P(x1, y1, -6), P(x1, y1, 0), P(x0 - 4, y1, 0)], 'hgc') + pg([P(x0 - 4, y1, dz - 5), P(x1, y1, dz - 5), P(x1, y1, dz), P(x0 - 4, y1, dz)], 'hgc') + pg([P(x0 - 4, y1, dz), P(x0, y1, dz), P(x0, y1, -6), P(x0 - 4, y1, -6)], 'hgc') + pg([P(x1, y1, dz - 5), P(rx, y1, -5), P(rx, y1, 0), P(x1, y1, dz)], 'hgc');
+    o += pg([P(e0, y1, -3), P(x0 - 4, y1, -3), P(x0 - 4, y1, 0), P(e0, y1, 0)], 'hgk') + pg([P(rx, y1, -3), P(ex, y1, -3), P(ex, y1, 0), P(rx, y1, 0)], 'hgk');
+    // Tor: in der Torebene gezeichnet (x = Breite, y = Hoehe), das Blatt faehrt hinter dem Sturz hoch
+    const g0 = Q(x1, 0, 0);
+    const w = b - a;
+    const r = (x, y, ww, h, cls) => `<rect class="${cls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${ww.toFixed(1)}" height="${h.toFixed(1)}"/>`;
+    let q = r(a, 0, w, dh, 'hgp');
+    for (let i = 1; i < 5; i++) q += r(a, (dh * i) / 5 - 0.5, w, 1, 'hgq');
+    for (let i = 0; i < 4; i++) q += r(a + (i * w) / 4 + 3, dh * 0.65, w / 4 - 6, 6, 'hgw');
+    q += r(a, 0, w, 1.8, 'hgq');
+    o += pg([Q(x1, a, 0), Q(x1, b, 0), Q(x1 + 26, b, (26 * H) / rl), Q(x1 + 26, a, (26 * H) / rl)], 'hgi hgx');
+    o += '<g data-hg="1">' + `<g transform="matrix(-0.866 0.5 0 -1 ${g0[0].toFixed(1)} ${g0[1].toFixed(1)})"><clipPath id="hgo"><rect x="${a}" y="0" width="${w}" height="${dh}"/></clipPath><g clip-path="url(#hgo)"><g id="hgd">${q}</g></g></g>`;
+    o += ring([Q(x1, y0, 0), Q(x1, y1, 0), P(x1, y1, 0), P(x1, y0, 0)], [Q(x1, a, 0), Q(x1, b, 0), Q(x1, b, dh), Q(x1, a, dh)], 'hgf');
+    o += `<path class="hgz" d="M${s([Q(x1, a, 0)])} L${s([Q(x1, a, dh)])} L${s([Q(x1, b, dh)])} L${s([Q(x1, b, 0)])}"/>`;
+    o += pg([Q(x1, a, 0), Q(x1, b, 0), Q(x1, b, dh), Q(x1, a, dh)], 'hgh');
+    // Leuchte ueber dem Tor: rot = zu, gruen = offen, orange = faehrt
+    const l = P(x1, (y0 + y1) / 2, 5);
+    o += `<g id="hga" class="hga" transform="translate(${l[0].toFixed(1)} ${l[1].toFixed(1)})"><g class="hgy"><circle r="13" opacity="0.2"/><circle r="7.6" opacity="0.38"/></g><circle class="hgu" r="3.8"/></g></g>`;
+    // Deckenleuchte und Wallbox
+    o += ln(P(x0 + 38, y1, -9), P(x0 + 108, y1, -9), 'hgn') + '<g class="hgi">' + ln(P(x0 + 38, y1, -9), P(x0 + 108, y1, -9), 'hgn hgj') + '</g>';
+    if (by.car) {
+      const c = P(x1 - 12, y1, -16);
+      o += '<g data-hk="car">' + pg([P(x1 - 22, y1, -30), P(x1 - 9, y1, -30), P(x1 - 9, y1, -11), P(x1 - 22, y1, -11)], 'hgb') + `<circle id="hwb" class="hwb" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="2.2"/></g>`;
+    }
+    return `<g id="hgar">${o}</g>`;
+  }
+
+  // Tor bewegen, Leuchte und Licht. Gibt Zustand, Wort und Farbe fuer die Beschriftung zurueck
+  _hseGarUpd() {
+    const o = this._hsGr;
+    const sr = this.shadowRoot;
+    const el = o ? sr.getElementById('hgd') : null;
+    if (!el || !this._hass) return null;
+    const st = this._hass.states[o.entity];
+    const e = this._stEnt(o, { entity: o.entity });
+    const mv = e.known && (e.label === '\u00f6ffnet' || e.label === 'schlie\u00dft') ? e.label : '';
+    const tt = !!this._ttOn;
+    const at = st && st.attributes ? st.attributes.current_position : undefined;
+    const pos = at === undefined || at === null || at === '' || isNaN(Number(at)) ? null : Math.max(0, Math.min(1, Number(at) / 100));
+    const T = Number(o.travel_time) > 0 ? Math.min(120, Number(o.travel_time)) : 10;
+    const goal = !e.known ? el._p || 0 : mv && tt ? 0.5 : pos !== null ? pos : mv ? (mv === '\u00f6ffnet' ? 1 : 0) : e.open ? 1 : 0;
+    const key = [e.known ? st.state : '', goal].join('|');
+    if (el._k !== key) {
+      const first = el._k === undefined;
+      const tr = (p) => `translateY(${(p * this._hsG.gar.dh).toFixed(2)}px)`;
+      if (mv && pos === null && !tt) {
+        // beim ersten Zeichnen mitten in der Fahrt: dort einsteigen, wo das Tor gerade ist
+        const ago = first && st.last_changed ? Math.max(0, Math.min(T, (Date.now() - new Date(st.last_changed).getTime()) / 1000)) : 0;
+        if (first) {
+          el.style.transition = 'none';
+          el.style.transform = tr(goal ? ago / T : 1 - ago / T);
+          el.getBoundingClientRect();
+        }
+        el.style.transition = `transform ${Math.max(0.3, T - ago).toFixed(1)}s linear`;
+      } else if (first) el.style.transition = 'none';
+      else if (goal !== el._p) el.style.transition = 'transform 1.2s ease-in-out';
+      el.style.transform = tr(goal);
+      el._p = goal;
+      el._k = key;
+    }
+    const own = (k, def) => (vawSafeCss(o[k]) && String(o[k]).trim() ? String(o[k]).trim() : def);
+    const col = !e.known ? '#8a93a0' : mv ? own('moving_color', '#ff9100') : e.open ? own('open_color', '#43d05a') : own('closed_color', '#f44336');
+    const l = sr.getElementById('hga');
+    if (l) {
+      l.style.fill = col;
+      l.classList.toggle('off', !e.known);
+      l.classList.toggle('chg', !!mv);
+    }
+    sr.getElementById('hgar').classList.toggle('on', e.known && (e.open || !!mv));
+    return { known: e.known, open: e.open, word: !e.known ? '\u2013' : mv || (e.open ? 'offen' : 'zu'), col, line: e.known && (e.open || mv) ? col : '' };
+  }
+
+  // Antippen des Tors: schalten (mit Rueckfrage, ausser confirm: false), ohne Schalter der Verlauf
+  _hseGarTap() {
+    const o = this._hsGr;
+    if (!o) return;
+    const sw = o.switch === true ? o.entity : typeof o.switch === 'string' && o.switch.trim() ? o.switch.trim() : null;
+    if (!sw) {
+      if (this._o && this._o.tap) this._moreInfo(o.entity);
+      return;
+    }
+    // immer nach dem echten Zustand fragen, auch waehrend der Zeitreise
+    const H = this._realHass || this._hass;
+    const st = H && H.states[o.entity];
+    const back = this._hass;
+    let q = 'bet\u00e4tigen';
+    if (st) {
+      this._hass = H;
+      try {
+        const e = this._stEnt(o, { entity: o.entity });
+        if (e.known && !['\u00f6ffnet', 'schlie\u00dft'].includes(e.label)) q = e.open ? 'schlie\u00dfen' : '\u00f6ffnen';
+      } finally {
+        this._hass = back;
+      }
+    }
+    if (o.confirm !== false && !window.confirm(`${o.name || 'Garagentor'} ${q}?`)) return;
+    this._swCall(sw, false);
+  }
+
+  // ----- Jahreszeiten, Schnee und Weihnachten (house.seasons, house.snow, house.christmas) -----
+  // Zeitpunkt der Anzeige (Zeitreise beruecksichtigt)
+  _hseNow() {
+    return Date.now() - (this._ttOn && this._ttMin > 0 ? this._ttMin : 0) * 60000;
+  }
+
+  // Was gilt gerade? k = Jahreszeit oder null (abgeschaltet), key = Kennung zum Vergleichen
+  _hseSea() {
+    const c = this._c || {};
+    const S = c.house && typeof c.house === 'object' ? c.house : {};
+    const d = new Date(this._hseNow());
+    const N = { spring: 'spring', 'fr\u00fchling': 'spring', fruehling: 'spring', summer: 'summer', sommer: 'summer', autumn: 'autumn', fall: 'autumn', herbst: 'autumn', winter: 'winter' };
+    let k = null;
+    if (S.seasons !== false) {
+      const lat = this._hass && this._hass.config ? Number(this._hass.config.latitude) : NaN;
+      const m = (d.getMonth() + (lat < 0 ? 6 : 0)) % 12; // Suedhalbkugel: halbes Jahr versetzt
+      k = N[String(S.seasons).toLowerCase()] || ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][m];
+    }
+    const snow = this._hseSnow(S);
+    const md = (d.getMonth() + 1) * 100 + d.getDate();
+    const al = S.christmas === 'always';
+    const xmas = S.christmas !== false && (al || md >= 1201 || md <= 106);
+    const gifts = xmas && (al || md >= 1224 || md <= 106);
+    return { k, snow, xmas, gifts, key: [k, snow, xmas, gifts].join('|') };
+  }
+
+  // Liegt Schnee? house.snow: false, 'always', eine Entitaet (Kontakt oder Schneehoehe) oder von selbst nach dem Wetter
+  _hseSnow(S) {
+    if (S.snow === false) return false;
+    if (S.snow === 'always') return true;
+    const h = this._hass;
+    if (!h) return false;
+    if (typeof S.snow === 'string' && S.snow.indexOf('.') > 0) {
+      const v = h.states[S.snow] ? String(h.states[S.snow].state).trim().toLowerCase() : '';
+      return Number(v) > 0 || ['on', 'true', 'snowy', 'ja', 'yes'].includes(v);
+    }
+    const e = this._hseWx();
+    const st = h.states[e];
+    if (!st) return false;
+    const T = this._hseWxT(st.attributes);
+    if (st.state === 'snowy' && (T === null || T <= 2.5)) return true;
+    const L = this._hsSn && this._hsSn.e === e ? this._hsSn.pts : [];
+    const t = this._hseNow();
+    let v = 0;
+    for (const p of L) {
+      if (p[0] > t) break;
+      v = p[1];
+    }
+    return v >= 0.5;
+  }
+
+  _hseWxT(a) {
+    const v = a && a.temperature !== undefined && a.temperature !== null ? Number(a.temperature) : NaN;
+    return isNaN(v) ? null : /F/.test(a.temperature_unit || '') ? ((v - 32) * 5) / 9 : v;
+  }
+
+  // Schneedecke aus dem Wetter der letzten 5 Tage: waechst, solange es schneit, und taut mit der Temperatur.
+  // Das Mass sind Schneestunden: 5 h Schneefall halten bei 3 Grad etwa 7 h, bei Frost bis zum Tauwetter.
+  _hseSnowLoad() {
+    const h = this._realHass || this._hass;
+    const c = this._c || {};
+    const S = c.house && typeof c.house === 'object' ? c.house : {};
+    const e = this._hseWx();
+    if (!h || typeof h.callWS !== 'function' || S.snow === false || typeof S.snow === 'string' || !h.states[e] || this._hsSnB) return;
+    const now = Date.now();
+    if (this._hsSn && this._hsSn.e === e && now - this._hsSn.t < 1800000) return;
+    const T0 = this._hseWxT(h.states[e].attributes);
+    if (T0 !== null && T0 > 14) {
+      this._hsSn = { e, t: now, pts: [] };
+      return;
+    }
+    this._hsSnB = true;
+    const done = (pts) => {
+      this._hsSnB = false;
+      this._hsSn = { e, t: Date.now(), pts };
+      if (this._hse && this._hass && this.shadowRoot) this._update();
+    };
+    h.callWS({ type: 'history/history_during_period', start_time: new Date(now - 432e6).toISOString(), end_time: new Date(now).toISOString(), entity_ids: [e], include_start_time_state: true, significant_changes_only: false, minimal_response: false, no_attributes: false })
+      .then((res) => {
+        const pts = [];
+        let p = null;
+        let d = 0;
+        const step = (t) => {
+          const dt = Math.max(0, (t - p.t) / 3600000);
+          const T = p.T === null ? 0 : p.T;
+          if (p.s === 'snowy' && T <= 2.5) d += dt;
+          else if (p.s === 'snowy-rainy' && T <= 1.5) d += 0.4 * dt;
+          else if (T > 0.5) d -= dt * ((T - 0.5) * 0.3 + (/^(rainy|pouring|lightning-rainy)$/.test(p.s) ? 0.5 : 0));
+          d = Math.max(0, Math.min(24, d));
+          pts.push([t, d]);
+        };
+        ((res && res[e]) || []).forEach((it) => {
+          const t = it.lu !== undefined ? it.lu * 1000 : it.lc !== undefined ? it.lc * 1000 : Date.parse(it.last_updated || it.last_changed || '');
+          const s = String(it.s !== undefined ? it.s : it.state);
+          if (isNaN(t) || s === 'unavailable' || s === 'unknown') return;
+          if (p) step(t);
+          p = { t, s, T: this._hseWxT(it.a || it.attributes) };
+        });
+        if (p) step(now);
+        done(pts);
+      })
+      .catch(() => done([]));
+  }
+
+  // Zeichnung zur Jahreszeit: trees (hinter dem Haus), roof (vor den Modulen), prop (vor dem Mast), slab (auf der Garage)
+  _hseSeaScene(by, pv) {
+    const Z = this._hsSea;
+    const c = this._c || {};
+    const S = c.house && typeof c.house === 'object' ? c.house : {};
+    const out = { trees: null, roof: '', prop: '', slab: '', cls: '' };
+    const k = Z.snow ? 'winter' : Z.k;
+    if (!k && !Z.xmas) return out;
+    const G = this._hsG;
+    const { X, Y, H, R, O } = G;
+    const top = H + R;
+    const ze = H - (R * O) / (X / 2);
+    const gar = G.gar;
+    const garden = S.garden !== false;
+    out.cls = (k ? ' se' + k.slice(0, 2) : '') + (Z.snow ? ' sesn' : '');
+    const P = (x, y, z) => this._hseP(x, y, z);
+    const f = (v) => v.toFixed(1);
+    const s = (a) => a.map((q) => f(q[0]) + ',' + f(q[1])).join(' ');
+    // Farbe: '.name' ist eine Klasse, sonst ein Farbcode
+    const paint = (v) => (v[0] === '.' ? `class="${v.slice(1)}"` : `fill="${v}"`);
+    const pg = (a, v) => `<polygon ${paint(v)} points="${s(a)}"/>`;
+    const pl = (a, col, w) => `<polyline points="${s(a)}" fill="none" ${col[0] === '.' ? `class="${col.slice(1)}"` : `stroke="${col}"`} stroke-width="${f(w)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const ci = (x, y, r, v) => `<circle ${paint(v)} cx="${f(x)}" cy="${f(y)}" r="${f(r)}"/>`;
+    const el = (x, y, rx, ry, v, a) => `<ellipse ${paint(v)} cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}"${a ? ` transform="rotate(${a} ${f(x)} ${f(y)})"` : ''}/>`;
+    const box = (x0, x1, y0, y1, z0, z1, a, b, t) => pg([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], a) + pg([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], b) + pg([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], t);
+    const at = (u, y) => P(X / 2 + u * (X / 2 + O), y, top - u * (top - ze) + 2);
+    // immer dieselbe Verteilung, damit beim Neuzeichnen nichts springt
+    let seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const mix = (a) => a[Math.floor(rnd() * a.length)];
+    const strew = (n, x0, x1, y0, y1, r, cols) => {
+      let q = '';
+      for (let i = 0; i < n; i++) {
+        const p = P(x0 + rnd() * (x1 - x0), y0 + rnd() * (y1 - y0), 0);
+        q += el(p[0], p[1], r, r * 0.55, mix(cols), Math.round(rnd() * 180));
+      }
+      return q;
+    };
+    const lawn = (n, r, cols) => (gar ? strew(Math.round(n * 0.5), gar.x0 - 17, gar.x0 - 3, gar.back + 3, gar.y1 - 3, r, cols) + strew(n, gar.x1 + 4, gar.x1 + gar.rl + 10, gar.back + 3, gar.y0 - 4, r, cols) : '');
+    // ---- Baeume
+    const [t1, t2] = [[-82, 90], [-66, 134]];
+    const crown = ([x, y], m, a, b, n, r, dots) => {
+      const [bx, bz] = P(x, y, 0);
+      let q = el(bx + 5 * m, bz, 17 * m, 7 * m, '.hsh') + `<rect class="htk" x="${f(bx - 2.2 * m)}" y="${f(bz - 26 * m)}" width="${f(4.4 * m)}" height="${f(26 * m)}"/>`;
+      q += ci(bx + 4 * m, bz - 38 * m, 19 * m, a) + ci(bx - 9 * m, bz - 34 * m, 14 * m, a) + ci(bx - 3 * m, bz - 45 * m, 17 * m, b) + ci(bx + 6 * m, bz - 48 * m, 11 * m, b);
+      for (let i = 0; i < n; i++) {
+        const w = rnd() * 6.283;
+        const l = Math.sqrt(rnd()) * 19;
+        q += ci(bx + (l * Math.cos(w) - 1) * m, bz + (0.9 * l * Math.sin(w) - 41) * m, r * m, mix(dots));
+      }
+      return q;
+    };
+    const bare = ([x, y], m) => {
+      const [bx, bz] = P(x, y, 0);
+      const T = (v) => [bx + v[0] * m, bz + v[1] * m];
+      const br = [[[0, 0], [0, -30], [-2, -58]], [[0, -22], [12, -38], [16, -54]], [[0, -26], [-12, -40], [-19, -50]], [[7, -32], [20, -38]], [[-7, -34], [-10, -52]], [[-1, -42], [7, -56], [7, -63]], [[12, -40], [9, -52]], [[-14, -43], [-24, -42]]];
+      let q = el(bx + 5 * m, bz, 15 * m, 6 * m, '.hsh');
+      br.forEach((l, i) => { q += pl(l.map(T), '#77604f', (i ? 1.9 : 4) * m); });
+      if (Z.snow) br.slice(1).forEach((l) => { q += pl(l.map((v) => T([v[0] - 0.6, v[1] - 1.5])), '.hs4', 1.3 * m); });
+      return q;
+    };
+    const bulb = (x, y, r, col) => `<g class="hxb"><circle class="hxg" cx="${f(x)}" cy="${f(y)}" r="${f(r * 2.5)}" fill="${col}"/><circle class="hxc" cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${col}"/></g>`;
+    const fir = ([x, y], m) => {
+      const [bx, bz] = P(x, y, 0);
+      let q = el(bx + 5 * m, bz, 17 * m, 7 * m, '.hsh') + `<rect class="htk" x="${f(bx - 2.4 * m)}" y="${f(bz - 9 * m)}" width="${f(4.8 * m)}" height="${f(9 * m)}"/>`;
+      [[-7, 20, 22], [-22, 16.5, 20], [-36, 12.5, 18], [-48, 8.5, 15]].forEach(([h0, w, h]) => {
+        const T = (a, b) => [bx + a * m, bz + b * m];
+        q += pg([T(-w, h0), T(0, h0 - h - 4), T(w, h0)], '#2f5d44') + pg([T(0, h0 - h - 4), T(w, h0), T(w * 0.2, h0)], '#264d38');
+        if (Z.snow) q += pl([T(-w, h0 - 0.5), T(-w * 0.45, h0 + 1.4), T(0, h0 - 0.4), T(w * 0.5, h0 + 1.4), T(w, h0 - 0.5)], '.hs4', 2.4 * m);
+      });
+      if (Z.xmas) {
+        const C = ['#ffd54f', '#ff5252', '#64b5f6', '#ffb300', '#81c784'];
+        [[-13, -10], [-3, -13], [9, -11], [-9, -24], [4, -27], [12, -23], [-6, -39], [6, -41], [-1, -52], [1, -33]].forEach(([a, b], i) => { q += bulb(bx + a * m, bz + b * m, 1.8 * m, C[i % 5]); });
+        let d = '';
+        for (let i = 0; i < 10; i++) {
+          const w = -Math.PI / 2 + (i * Math.PI) / 5;
+          const r = (i % 2 ? 2.6 : 6) * m;
+          d += (i ? 'L' : 'M') + f(bx + r * Math.cos(w)) + ',' + f(bz - 69 * m + r * Math.sin(w));
+        }
+        q += `<g class="hxb"><circle class="hxg" cx="${f(bx)}" cy="${f(bz - 69 * m)}" r="${f(10 * m)}" fill="#ffd54f"/><path class="hxc" d="${d}Z" fill="#ffd54f"/></g>`;
+      }
+      return q;
+    };
+    const LC = ['#e07b2a', '#c9502a', '#f0b13a', '#a8452a'];
+    const FL = ['#ffd54f', '#ffffff', '#f48fb1'];
+    if (garden && (k || Z.xmas)) {
+      const old = !k; // Jahreszeiten aus, aber Weihnachten: gewoehnlicher Laubbaum
+      let q = k === 'spring' ? crown(t1, 1.12, '#e79ab8', '#f3b8ce', 34, 1.9, ['#ffffff', '#ffd9e6', '#d77a9d'])
+        : k === 'autumn' ? crown(t1, 1.12, '#b9541f', '#e08a2c', 26, 2, LC)
+          : k === 'winter' ? bare(t1, 1.12)
+            : crown(t1, 1.2, '.htd', '.htl', old ? 0 : 11, 2.4, ['#e53935', '#ef5350']);
+      q += Z.xmas ? fir(t2, 1.02) : k === 'spring' ? crown(t2, 0.76, '#6fa45c', '#8cc074', 16, 1.9, ['#ffffff', '#ffe9f1']) : k === 'autumn' ? crown(t2, 0.76, '#a8452a', '#d9672b', 14, 2, LC) : k === 'winter' ? fir(t2, 0.92) : crown(t2, 0.84, '.htd', '.htl', 0, 0, FL);
+      if (k === 'spring') q += strew(16, -112, -46, 62, 160, 1.3, ['#f6a6c1', '#ffd9e6']);
+      if (k === 'autumn') q += strew(46, -122, -44, 60, 164, 1.9, LC);
+      if (Z.gifts) {
+        const gift = (x, y, w, h, col, rb) => {
+          const m = (a) => `color-mix(in srgb, ${col}, ${a})`;
+          return box(x, x + w, y, y + w, 0, h, col, m('#000 24%'), m('#fff 22%')) + pg([P(x + w * 0.4, y + w, 0), P(x + w * 0.6, y + w, 0), P(x + w * 0.6, y + w, h), P(x + w * 0.4, y + w, h)], rb) + pg([P(x + w * 0.4, y, h), P(x + w * 0.6, y, h), P(x + w * 0.6, y + w, h), P(x + w * 0.4, y + w, h)], rb);
+        };
+        q += gift(-50, 152, 9, 8, '#c62828', '#ffd54f') + gift(-68, 157, 8, 10, '#1565c0', '#ffffff') + gift(-34, 146, 8, 6, '#2e7d32', '#ff8a80');
+      }
+      out.trees = q;
+    }
+    // ---- Schnee am Haus
+    if (Z.snow) {
+      const d = (a) => 'M' + a.map((q) => f(q[0]) + ',' + f(q[1])).join('L') + 'Z';
+      const full = [at(0, -O), at(0, Y + O), at(1, Y + O), at(1, -O)];
+      const hole = pv ? [at(pv.u0 - 0.01, 6), at(pv.u0 - 0.01, Y - 6), at(pv.u1 + 0.01, Y - 6), at(pv.u1 + 0.01, 6)] : null;
+      let q = pg([P(X / 2, -O, top + 2), P(X / 2, Y + O, top + 2), P(-O, Y + O, ze + 2), P(-O, -O, ze + 2)], '.hs2');
+      q += `<path class="hs1" fill-rule="evenodd" d="${d(full)}${hole ? ' ' + d(hole) : ''}"/>`;
+      // Kamin steht wieder vor der hinteren Dachflaeche, mit Haube
+      const cz = (x) => ze + 2 + ((x + O) / (X / 2 + O)) * (top - ze);
+      q += pg([P(48, 52, cz(48)), P(66, 52, cz(66)), P(66, 52, top + 20), P(48, 52, top + 20)], '.hkl') + pg([P(66, 34, cz(66)), P(66, 52, cz(66)), P(66, 52, top + 20), P(66, 34, top + 20)], '.hkr') + box(46, 68, 32, 54, top + 20, top + 25, '.hs2', '.hs3', '.hs1');
+      const a = P(X + O, Y + O, ze - 1);
+      const b = P(X + O, -O, ze - 1);
+      const w = [];
+      for (let i = 0; i <= 22; i++) w.push([a[0] + ((b[0] - a[0]) * i) / 22, a[1] + ((b[1] - a[1]) * i) / 22 + (i % 2 ? 2.4 : 0)]);
+      for (let i = 0; i < 15; i++) {
+        const p = P(X + O, 4 + (i * (Y + 6)) / 15, ze - 4);
+        q += `<path class="hs5" d="M${f(p[0] - 1.3)},${f(p[1])} h2.6 l-1.3,${f(4 + rnd() * 7)} z"/>`;
+      }
+      q += pl(w, '.hs6', 5) + pl([P(-O, Y + O, ze), P(X / 2, Y + O, top + 1), P(X + O, Y + O, ze)], '.hs4', 5.5);
+      out.roof += q;
+      if (by.battery) out.prop += pg([P(X + 1, 13, 64), P(X + 23, 13, 64), P(X + 23, 51, 64), P(X + 1, 51, 64)], '.hs1') + pl([P(X + 1, 51, 63.5), P(X + 23, 51, 63.5), P(X + 23, 13, 63.5)], '.hs4', 4);
+      if (gar) {
+        out.slab += pg([P(gar.x0, Y, 0), P(gar.x1, Y, 0), P(gar.x1, gar.y1, 0), P(gar.x0, gar.y1, 0)], '.hs2');
+        // geraeumter Weg zur Haustuer
+        if (!G.cut) out.slab += pg([P(14, Y, 0), P(42, Y, 0), P(43, gar.y1, 0), P(13, gar.y1, 0)], '.hs7') + pl([P(14, Y, 0), P(13, gar.y1, 0)], '.hs4', 2) + pl([P(42, Y, 0), P(43, gar.y1, 0)], '.hs4', 2);
+      }
+    }
+    if (k === 'winter') {
+      const p = P(57, 43, top + (Z.snow ? 25 : 20));
+      out.roof += '<g class="hsk2">' + [[-2, -9, 5, 0.5], [-8, -20, 7.5, 0.36], [-18, -33, 10, 0.24], [-31, -47, 13, 0.14]].map(([dx, dy, r, o]) => `<circle class="hs8" cx="${f(p[0] + dx)}" cy="${f(p[1] + dy)}" r="${r}" opacity="${o}"/>`).join('') + '</g>';
+    }
+    // ---- ein Detail im Garten, zwischen Speicher und Mast
+    // (beim aufgeschnittenen Haus ist dort weniger Platz: etwas kleiner und weiter vorn)
+    const gx = G.cut ? 283 : (X + 22 + G.mx) / 2 - 1;
+    const gy = G.cut ? 53 : G.hy - 36;
+    const g = P(gx, gy, 0);
+    const put = (q) => { out.prop += G.cut ? `<g transform="translate(${f(g[0] * 0.2)} ${f(g[1] * 0.2)}) scale(0.8)">${q}</g>` : q; };
+    if (garden && k === 'spring') {
+      out.slab += lawn(30, 1.4, FL);
+      let q = pg([P(gx - 28, gy - 18, 0), P(gx + 28, gy - 18, 0), P(gx + 28, gy + 12, 0), P(gx - 28, gy + 12, 0)], '#5d4433') + pg([P(gx - 28, gy + 12, -3), P(gx + 28, gy + 12, -3), P(gx + 28, gy + 12, 0), P(gx - 28, gy + 12, 0)], '#8b7a66') + pg([P(gx + 28, gy - 18, -3), P(gx + 28, gy + 12, -3), P(gx + 28, gy + 12, 0), P(gx + 28, gy - 18, 0)], '#6f6050');
+      for (let j = 0; j < 4; j++) {
+        for (let i = 0; i < 7; i++) {
+          const [x, y] = P(gx - 23.5 + i * 7.8, gy - 14 + j * 7.4, 0);
+          q += pl([[x, y], [x, y - 9]], '#7cb342', 1.3) + pl([[x, y - 2], [x + 3, y - 6]], '#7cb342', 1.2) + `<path d="M${f(x - 2.6)},${f(y - 13.6)} l1.3,1.7 l1.3,-2.2 l1.3,2.2 l1.3,-1.7 q0.6,5 -2.6,5.2 q-3.2,-0.2 -2.6,-5.2z" fill="${['#ef5350', '#ffca28', '#ec407a', '#ab47bc'][(i + j) % 4]}"/>`;
+        }
+      }
+      put(q);
+    }
+    if (garden && k === 'summer') {
+      out.slab += lawn(16, 1.2, ['#ffffff', '#ffe082']);
+      let q = pg([P(gx - 32, gy - 22, 0), P(gx + 32, gy - 22, 0), P(gx + 32, gy + 18, 0), P(gx - 32, gy + 18, 0)], '#8a7560');
+      for (let i = 1; i < 6; i++) q += pl([P(gx - 32, gy - 22 + i * 6.7, 0), P(gx + 32, gy - 22 + i * 6.7, 0)], '#6f5d4c', 0.8);
+      q += box(gx - 21, gx + 18, gy + 1, gy + 14, 3, 7, '#d9dfe6', '#b9c2cc', '#4fc3f7') + pg([P(gx - 21, gy + 1, 7), P(gx - 21, gy + 14, 7), P(gx - 29, gy + 14, 19), P(gx - 29, gy + 1, 19)], '#81d4fa');
+      const u = P(gx + 9, gy - 10, 0);
+      const ring = [...Array(10)].map((_, i) => P(gx + 9 + 21 * Math.cos((i * Math.PI) / 5), gy - 10 + 21 * Math.sin((i * Math.PI) / 5), 38));
+      const t = [u[0], u[1] - 50];
+      const low = (i) => ring[i][1] + ring[(i + 1) % 10][1];
+      q += pl([u, [u[0], u[1] - 46]], '#cfd8dc', 2.2) + [...Array(10).keys()].sort((a, b) => low(a) - low(b)).map((i) => pg([t, ring[i], ring[(i + 1) % 10]], i % 2 ? '#fff7e6' : '#ff7043')).join('') + ci(t[0], t[1], 1.8, '#ffffff');
+      put(q);
+    }
+    if (garden && k === 'autumn') {
+      if (gar) out.slab += strew(36, gar.x0 + 4, gar.x1 - 12, gar.back, gar.y1 - 4, 1.9, LC);
+      out.slab += lawn(40, 1.8, LC);
+      for (let i = 0; i < 16; i++) {
+        const p = at((pv ? pv.u1 : 0.1) + 0.02 + rnd() * (pv ? 0.96 - pv.u1 : 0.85), 4 + rnd() * (Y - 8));
+        out.roof += el(p[0], p[1], 2, 1.1, LC[i % 4]);
+      }
+      const h = P(gx - 16, gy - 4, 0);
+      let q = el(h[0] + 5, h[1], 26, 10, '.hsh');
+      for (let i = 0; i < 110; i++) {
+        const w = rnd() * 6.283;
+        const r = Math.sqrt(rnd());
+        q += el(h[0] + 23 * r * Math.cos(w), h[1] - 15 * (1 - r * r) + 8 * r * Math.sin(w), 3, 1.7, LC[i % 4], Math.round(rnd() * 180));
+      }
+      const pumpkin = (x, y, r) => {
+        const b = P(x, y, 0);
+        return el(b[0] + 5, b[1] + 1, r * 1.3, r * 0.5, '.hsh') + el(b[0] - r * 0.55, b[1] - r * 0.75, r * 0.62, r * 0.8, '#d9691e') + el(b[0] + r * 0.55, b[1] - r * 0.75, r * 0.62, r * 0.8, '#d9691e') + el(b[0], b[1] - r * 0.75, r * 0.6, r * 0.86, '#f08a2e') + pl([[b[0], b[1] - r * 1.5], [b[0] + 1.5, b[1] - r * 1.95]], '#6b8e3a', 2.2);
+      };
+      put(q + pumpkin(gx + 18, gy - 8, 10) + pumpkin(gx + 11, gy + 11, 7));
+    }
+    if (garden && Z.snow) {
+      const [x, y] = g;
+      let q = el(x, y + 2, 19, 7, '.hsh') + ci(x, y - 9, 12, '.hs1') + ci(x + 0.5, y - 26, 8.6, '.hs1') + ci(x + 0.5, y - 38.5, 6.4, '.hs1');
+      q += pl([[x - 7, y - 27], [x - 18, y - 35], [x - 21, y - 34]], '#77604f', 1.5) + pl([[x - 18, y - 35], [x - 19, y - 39]], '#77604f', 1.3) + pl([[x + 8, y - 27], [x + 18, y - 33], [x + 21, y - 38]], '#77604f', 1.5);
+      q += ci(x - 1.6, y - 40, 0.95, '#1b212b') + ci(x + 3, y - 40, 0.95, '#1b212b') + pg([[x + 0.6, y - 38.6], [x + 7.6, y - 37], [x + 0.6, y - 36.6]], '#ff8f00') + [-29, -25, -21].map((v) => ci(x + 1.4, y + v, 1, '#1b212b')).join('');
+      q += pl([[x - 5.6, y - 32.6], [x + 0.5, y - 31], [x + 6.4, y - 32.6]], '#e53935', 3) + pl([[x + 4, y - 32], [x + 6, y - 24]], '#e53935', 2.8) + `<rect x="${f(x - 5)}" y="${f(y - 52)}" width="11" height="8" fill="#2a323d"/>` + pl([[x - 7.6, y - 44.2], [x + 8.6, y - 44.2]], '#2a323d', 2);
+      put(q);
+    }
+    // ---- Weihnachten: Lichterkette am Dach, Kranz an der Tuer
+    if (Z.xmas) {
+      const chain = (a, b, n) => {
+        const L = [];
+        for (let i = 0; i <= n; i++) L.push([a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n + (i % 2 ? 2.6 : 0)]);
+        return pl(L, '#2a323d', 0.8) + L.map((p, i) => bulb(p[0], p[1], 2, i % 2 ? '#ffe9b8' : '#ffd27a')).join('');
+      };
+      const n1 = Math.round(X / 11.3);
+      out.prop += chain(P(-O, Y + O, ze - 9), P(X / 2, Y + O, top - 11), n1) + chain(P(X / 2, Y + O, top - 11), P(X + O, Y + O, ze - 9), n1) + chain(P(X + O, Y + O, ze - 10), P(X + O, -O, ze - 10), 20);
+      if (!G.cut) {
+        const d = P(28, Y, 35.5);
+        out.prop += `<g transform="matrix(0.866 0.5 0 1 ${f(d[0])} ${f(d[1])})"><circle r="7.6" fill="none" stroke="#2f5d44" stroke-width="4"/>` + [0, 60, 120, 180, 240, 300].map((w) => ci(7.6 * Math.cos((w * Math.PI) / 180), 7.6 * Math.sin((w * Math.PI) / 180), 1.3, '#ff5252')).join('') + '<path d="M0,7.6 l-4.5,-2.5 v5z M0,7.6 l4.5,-2.5 v5z" fill="#e53935"/></g>';
+      }
+    }
+    return out;
   }
 
   // Zoomen und Verschieben (Mausrad mit Strg, Pinch, Ziehen, Kn\u00f6pfe)
@@ -4158,6 +5941,7 @@ class FlowCardVAW extends HTMLElement {
     if (!this._nodes || !this.shadowRoot.querySelector('svg')) return;
     const sr = this.shadowRoot;
     const ENG = !!this._eng;
+    const HSE = !!this._hse;
     if (this._isNight() !== this._bgNight || this._wxKey() !== this._wxShown || (this._rbOn && Date.now() > this._rbUntil)) this._applyBg();
     this._sparkMaybe();
     if (this._spDirty) {
@@ -4448,7 +6232,7 @@ class FlowCardVAW extends HTMLElement {
     for (const n of this._nodes) {
       const t = texts(n);
       // Ger\u00e4te und Zonen ausgrauen, wenn sie (fast) nichts ziehen (im Schaltplan werden sie stattdessen hell)
-      if (n.dev && this._c.dim_idle !== false && !ENG) {
+      if (n.dev && this._c.dim_idle !== false && !ENG && !HSE) {
         const thr = this._c.idle_below !== undefined ? Number(this._c.idle_below) : 1;
         const idle = n._p !== null && n._p !== undefined && Math.abs(n._p) < thr;
         const op = idle ? String(this._c.idle_opacity !== undefined ? this._c.idle_opacity : 0.4) : '1';
@@ -4556,7 +6340,7 @@ class FlowCardVAW extends HTMLElement {
 
     kidVals.forEach((x) => {
       // Unterger\u00e4te ausgrauen, wenn sie (fast) nichts ziehen
-      if (/^(z\d+)?d\d+c\d+$/.test(x.k.id) && this._c.dim_idle !== false && !ENG) {
+      if (/^(z\d+)?d\d+c\d+$/.test(x.k.id) && this._c.dim_idle !== false && !ENG && !HSE) {
         const thr = this._c.idle_below !== undefined ? Number(this._c.idle_below) : 1;
         const idle = x.p !== null && Math.abs(x.p) < thr;
         const kg = sr.getElementById('kg_' + x.k.id);
@@ -4667,8 +6451,19 @@ class FlowCardVAW extends HTMLElement {
     }
 
     // Schaltplan: jede Leitung f\u00fchrt die Summe der Ziele hinter ihr (positiv = in Pfeilrichtung der Leitung)
-    if (ENG) {
-      const FE = { solar: S, battery: Bo - Bi, grid: Go - Gi, home: H };
+    // (die Haus-Ansicht nutzt dieselbe Rechnung: jede Leitung gehoert zu genau einem Gegenstand)
+    if (ENG || HSE) {
+      const FE = { solar: S, battery: Bo - Bi, grid: Go - Gi, home: H, car: by.car && by.car._p !== null ? Math.abs(by.car._p) : null, devs: HSE && this._hsTl ? this._hseDevVals().sum : null };
+      if (HSE) {
+        // Leitung zum Haus in der Farbe der Quelle, die gerade am meisten liefert
+        const hl = this._links.find((l) => l.id === 'h_home');
+        const q = [[g2h, by.grid], [s2h, by.solar], [b2h, by.battery]].filter((x) => x[1] && x[0] > 0).sort((a, b) => b[0] - a[0])[0];
+        // Batterie-Leitung in der Lade- bzw. Entladefarbe
+        const bl = this._links.find((l) => l.id === 'h_battery');
+        if (bl && by.battery._dc) bl.ca = bl.cb = by.battery._dc;
+        else if (bl) bl.ca = bl.cb = by.battery.cfg.line_color || by.battery.cfg.color;
+        if (hl) hl.ca = hl.cb = q ? q[1]._dc || q[1].cfg.line_color || q[1].cfg.color : by.home.cfg.line_color || by.home.cfg.color;
+      }
       this._nodes.forEach((n) => { if (n.dev) FE[n.key] = n._p === null || n._p === undefined ? null : n._p; });
       kidVals.forEach((x) => { FE[x.k.id] = x.p; });
       this._links.forEach((l) => {
@@ -4774,6 +6569,17 @@ class FlowCardVAW extends HTMLElement {
     }
 
     if (ENG) this._engUpd({ S, Gi, Go, Bo, Bi, H, socAll, kidVals });
+    if (HSE) {
+      // Anzahl der Geraete steht erst mit den Zustaenden fest (Zaehlerstaende fallen weg)
+      this._hseSnowLoad();
+      // ebenso Jahreszeit, Schnee und Weihnachten
+      if (!this._hsRe && (this._hseDevs().length !== (this._hsDev || []).length || this._hseSea().key !== this._hsSk)) {
+        this._hsRe = true;
+        try { this._applyCfg(); } finally { this._hsRe = false; }
+        return;
+      }
+      this._hseUpd({ S, Gi, Go, Bo, Bi, H, socAll, kidVals });
+    }
 
     // ---- Infozeile unter der Karte (im Schaltplan: Felder im Schriftfeld) ----
     const infoEl = sr.querySelector('.info');
@@ -5044,6 +6850,19 @@ function vawPosUsed(q) {
 }
 
 // Sicherheit: Werte aus der Konfiguration landen in HTML, daher immer maskieren (auch Anf\u00fchrungszeichen f\u00fcr Attribute)
+// Sonnenhoehe in Grad (Naeherung, auf etwa ein halbes Grad genau)
+function vawSunEl(ms, lat, lon) {
+  const R = Math.PI / 180;
+  const d = ms / 86400000 + 2440587.5 - 2451545;
+  const g = (357.529 + 0.98560028 * d) * R;
+  const L = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * R;
+  const e = 23.439 * R;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
+  const dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const H = (280.46061837 + 360.98564736629 * d + lon) * R - ra;
+  return Math.asin(Math.sin(lat * R) * Math.sin(dec) + Math.cos(lat * R) * Math.cos(dec) * Math.cos(H)) / R;
+}
+
 function vawEsc(t) {
   return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
@@ -5309,7 +7128,7 @@ const VAW_ENG_SYM = {
 };
 // Grundsymbole fuer Verbraucher (engineer.load_symbol)
 const VAW_ENG_LOADS = ['resistor', 'resistor_iec', 'socket', 'plug', 'box'];
-const VAW_LAY_OPTS = [{ value: 'horizontal', label: 'Waagrecht' }, { value: 'vertical', label: 'Senkrecht' }, { value: 'engineer', label: 'Engineer (Schaltplan)' }];
+const VAW_LAY_OPTS = [{ value: 'horizontal', label: 'Waagrecht' }, { value: 'vertical', label: 'Senkrecht' }, { value: 'engineer', label: 'Engineer (Schaltplan)' }, { value: 'house', label: 'Haus (3D-Zeichnung)' }];
 const VAW_LAY_VIEW_OPTS = VAW_LAY_OPTS.concat([{ value: 'orientation', label: 'Je nach Ausrichtung des Fensters' }]);
 const VAW_SCHEMA = [
   vX('', 'Karte: Titel, Layout, Bedienung', [
@@ -5317,8 +7136,8 @@ const VAW_SCHEMA = [
     vG(vE('date', 'Datum-Sensor', 'z. B. sensor.date'), vE('time', 'Uhrzeit-Sensor', 'z. B. sensor.time')),
     vB('time_seconds', 'Uhrzeit mit Sekunden anzeigen'),
     vN('datetime_size', 'Gr\u00f6\u00dfe von Datum und Uhrzeit', '1 = normal, 0.5 bis 4 (in YAML bis 6)', { mode: 'slider', min: 0.5, max: 4, step: 0.1 }),
-  vSel('layout', 'Layout', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht (baut sich nach unten auf)'], ['engineer', 'Engineer (Schaltplan mit Symbolen und Schriftfeld)'], ['orientation', 'Je nach Ausrichtung des Fensters']]),
-    vG(vSel('layout_v', 'Fenster hochkant', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht'], ['engineer', 'Engineer (Schaltplan)']]), vSel('layout_h', 'Fenster quer', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht'], ['engineer', 'Engineer (Schaltplan)']])),
+  vSel('layout', 'Layout', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht (baut sich nach unten auf)'], ['engineer', 'Engineer (Schaltplan mit Symbolen und Schriftfeld)'], ['house', 'Haus (3D-Zeichnung mit Dach, Speicher, Netz und Auto)'], ['orientation', 'Je nach Ausrichtung des Fensters']]),
+    vG(vSel('layout_v', 'Fenster hochkant', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht'], ['engineer', 'Engineer (Schaltplan)'], ['house', 'Haus (3D-Zeichnung)']]), vSel('layout_h', 'Fenster quer', [['horizontal', 'Waagrecht'], ['vertical', 'Senkrecht'], ['engineer', 'Engineer (Schaltplan)'], ['house', 'Haus (3D-Zeichnung)']])),
     vSel('compact', 'Kompakter Modus', [['off', 'Aus'], ['auto', 'Automatisch bei schmaler Karte'], ['on', 'Immer']]),
     vB('fullscreen_button', 'Vollbild-Knopf anzeigen'),
     vB('zoom', 'Zoomen und Verschieben (Strg + Mausrad, Pinch, Kn\u00f6pfe + / \u2212)'),
@@ -5330,7 +7149,7 @@ const VAW_SCHEMA = [
       layout: vF('Layout dieser Ansicht (leer = wie die Karte)', { select: { mode: 'dropdown', options: VAW_LAY_VIEW_OPTS } }),
       layout_v: vF('… dabei Fenster hochkant', { select: { mode: 'dropdown', options: VAW_LAY_OPTS } }),
       layout_h: vF('… dabei Fenster quer', { select: { mode: 'dropdown', options: VAW_LAY_OPTS } }),
-      show: vF('Nur zeigen (leer = alles): grid, solar, battery, devices, rest, status, status_circles, status_chips, zones, home oder ein Zonen-Name. Nur Status gew\u00e4hlt = ohne Haus und Energiefluss', { select: { multiple: true, custom_value: true, options: [{ value: 'grid', label: 'Netz' }, { value: 'solar', label: 'Solar' }, { value: 'battery', label: 'Batterie' }, { value: 'zones', label: 'Alle Zonen' }, { value: 'devices', label: 'Ger\u00e4te' }, { value: 'rest', label: 'Sammelkreis Rest' }, { value: 'status', label: 'Status: Kreise und Chips' }, { value: 'status_circles', label: 'Status: nur die Kreise unten' }, { value: 'status_chips', label: 'Status: nur die Chips oben' }, { value: 'home', label: 'Haus (bei nur Status: Haus trotzdem zeigen)' }] } }),
+      show: vF('Nur zeigen (leer = alles): grid, solar, battery, devices, rest, status, status_circles, status_chips, zones, home oder ein Zonen-Name. Nur Status gew\u00e4hlt = ohne Haus und Energiefluss', { select: { multiple: true, custom_value: true, options: [{ value: 'grid', label: 'Netz' }, { value: 'solar', label: 'Solar' }, { value: 'battery', label: 'Batterie' }, { value: 'zones', label: 'Alle Zonen' }, { value: 'devices', label: 'Ger\u00e4te' }, { value: 'rest', label: 'Sammelkreis Rest' }, { value: 'status', label: 'Status: Kreise und Chips' }, { value: 'status_circles', label: 'Status: nur die Kreise unten' }, { value: 'status_chips', label: 'Status: nur die Chips oben' }, { value: 'car', label: 'Auto (Haus-Ansicht)' }, { value: 'home', label: 'Haus (bei nur Status: Haus trotzdem zeigen)' }] } }),
     }, 'name'),
     vT('default_view', 'Startansicht (Name; leer = erste)'),
   ]),
@@ -5355,6 +7174,7 @@ const VAW_SCHEMA = [
       vE('max', 'Monatsmaximum'),
       vE('live', 'Aktuelle Viertelstunde (live)'),
       vE('last', 'Letzte Viertelstunde'),
+      vE('min', 'Untergrenze (Mindestleistung)', 'Nur Haus-Ansicht: darunter warnt der Spitzenw\u00e4chter nie'),
       vG(vN('warn_at', 'Warnung ab (%)', 'Standard 90', { min: 1, max: 100 }), vT('name', 'Beschriftung', 'Standard: Spitze 15 min')),
       vG(vT('ok_color', 'Farbe OK'), vT('warn_color', 'Farbe Warnung'), vT('alert_color', 'Farbe Alarm')),
     ]),
@@ -5398,6 +7218,32 @@ const VAW_SCHEMA = [
     vE('power', 'AC-Leistung (W)', 'Leer lassen: Solar + Entladen \u2212 Laden'),
     vT('name', 'Name', 'Standard: Wechselrichter'),
     vB('hide', 'Kein Wechselrichter-Symbol (Quellen direkt an der Schiene)'),
+  ]),
+  vX('car', 'Auto (nur Haus-Ansicht)', [
+    vG(vE('soc', 'Ladestand (%)'), vE('power', 'Ladeleistung (W)', 'Z\u00e4hlt zum Hausverbrauch, wie ein Ger\u00e4t')),
+    vG(vE('plugged', 'Angesteckt', 'Zeigt das Ladekabel auch ohne Leistung'), vE('range', 'Reichweite')),
+    vG(vT('name', 'Name', 'Standard: Auto'), vT('color', 'Farbe der Leitung', 'Farbcode, z. B. #26a69a')),
+    vG(vE('person', 'Nur zeigen, wenn zuhause', 'Person, Tracker oder zone.home; bei Ladeleistung immer sichtbar. Leer = immer'), vT('body_color', 'Lackfarbe', 'Farbcode, z. B. #8d97a5')),
+    vG(vE('current', 'Strom (A)'), vE('voltage', 'Spannung (V)')),
+    vG(vE('switch', 'Schalter (Knopf an der Beschriftung)'), vB('switch_confirm', 'Vor dem Schalten nachfragen')),
+  ]),
+  vX('house', 'Haus-Ansicht (Layout Haus)', [
+    vSel('devices', 'Ger\u00e4te zeigen', [['none', 'Nicht zeigen'], ['cutaway', 'Aufgeschnittenes Haus (Ger\u00e4te in den Zimmern)'], ['list', 'Liste oben links, nach Verbrauch sortiert'], ['tiles', 'Kacheln unter dem Haus, mit Schaltern'], ['cutaway+tiles', 'Aufgeschnittenes Haus und Kacheln']]),
+    vB('picker', 'Auswahlknopf auf der Karte (jeder Browser merkt sich die Wahl)'),
+    vN('panels', 'Anzahl Module am Dach', 'Standard 8. Ab 2 eingetragenen Panels (Solar) gilt deren Anzahl, dann leuchtet jedes einzeln', { min: 1, max: 24, step: 1 }),
+    vB('windows', 'Licht im Haus (Fenster leuchten, wenn es draussen dunkel ist)'),
+    vG(vE('person', 'Licht nur, wenn zuhause', 'Person, Tracker oder zone.home; leer = immer'), vE('weather', 'Wetter f\u00fcr das Licht', 'Leer = Wetter-Hintergrund der Karte')),
+    vB('garden', 'Garten zeigen (B\u00e4ume und Details)'),
+    vSel('seasons', 'Jahreszeiten', [['auto', 'Automatisch nach Datum'], ['off', 'Aus'], ['spring', 'Immer Fr\u00fchling'], ['summer', 'Immer Sommer'], ['autumn', 'Immer Herbst'], ['winter', 'Immer Winter']]),
+    vG(vSel('snow', 'Schnee', [['auto', 'Automatisch nach dem Wetter'], ['off', 'Aus'], ['always', 'Immer']]), vSel('christmas', 'Weihnachten', [['auto', '1. Dezember bis 6. J\u00e4nner'], ['off', 'Aus'], ['always', 'Immer']])),
+    vB('peak_guard', 'Spitzenw\u00e4chter am Mast (braucht die 15-Minuten-Spitze beim Netz)'),
+    vX('garage', 'Tiefgarage mit Tor', [
+      vG(vE('entity', 'Zustand des Tors', 'Sensor, Kontakt oder cover (offen, zu, \u00f6ffnet, schlie\u00dft)'), vE('switch', 'Tor bewegen beim Antippen', 'Schalter, Taste, Skript oder cover; leer = nur Verlauf \u00f6ffnen')),
+      vB('confirm', 'Vor dem Bewegen nachfragen'),
+      vG(vT('name', 'Name', 'Standard: Garage'), vN('travel_time', 'Laufzeit des Tors (s)', 'Standard 10', { min: 1, max: 120, step: 1 })),
+      vG(vT('closed_color', 'Leuchte bei zu', 'Standard rot'), vT('open_color', 'Leuchte bei offen', 'Standard gr\u00fcn'), vT('moving_color', 'Leuchte beim Fahren', 'Standard orange')),
+    ]),
+    vG(vT('wall_color', 'Farbe der W\u00e4nde', 'Leer = passend zum Design'), vT('roof_color', 'Farbe des Dachs', 'Leer = passend zum Design')),
   ]),
   vX('engineer', 'Schaltplan (Layout Engineer)', [
     vB('title_block', 'Schriftfeld unter dem Plan (Titel, Datum, Uhrzeit, in Betrieb, autark, Wetter, Infozeile)'),
@@ -5511,6 +7357,7 @@ function vawLayPick(a) {
     if (t === 'vertical' || t === 'senkrecht' || t === 'v') return 'vertical';
     if (t === 'horizontal' || t === 'waagrecht' || t === 'h') return 'horizontal';
     if (t === 'engineer' || t === 'engineering' || t === 'schaltplan') return 'engineer';
+    if (t === 'house' || t === 'haus') return 'house';
   }
   return null;
 }
@@ -5531,8 +7378,8 @@ function vawLayFromForm(o) {
   if (!o || typeof o !== 'object') return;
   if (o.layout === 'orientation') {
     o.layout = {
-      v: o.layout_v === 'horizontal' || o.layout_v === 'engineer' ? o.layout_v : 'vertical',
-      h: o.layout_h === 'vertical' || o.layout_h === 'engineer' ? o.layout_h : 'horizontal',
+      v: ['horizontal', 'engineer', 'house'].includes(o.layout_v) ? o.layout_v : 'vertical',
+      h: ['vertical', 'engineer', 'house'].includes(o.layout_h) ? o.layout_h : 'horizontal',
     };
   }
   delete o.layout_v;
@@ -5618,6 +7465,14 @@ function vawToForm(cfg) {
   if (d.engineer.grid === undefined) d.engineer.grid = true;
   if (d.engineer.load_symbol === undefined) d.engineer.load_symbol = 'resistor';
   if (d.engineer.weather === false) delete d.engineer.weather;
+  if (d.layout === 'haus') d.layout = 'house';
+  d.house = { ...(d.house && typeof d.house === 'object' ? d.house : {}) };
+  ['windows', 'garden', 'peak_guard'].forEach((k) => { if (d.house[k] === undefined) d.house[k] = true; });
+  if (d.house.devices === undefined) d.house.devices = 'none';
+  if (d.house.picker === undefined) d.house.picker = false;
+  ['seasons', 'snow', 'christmas'].forEach((k) => { const v = d.house[k]; d.house[k] = v === undefined || v === true || v === null || v === '' ? 'auto' : v === false ? 'off' : v; });
+  if (typeof d.house.garage === 'string') d.house.garage = { entity: d.house.garage };
+  if (d.house.garage && typeof d.house.garage === 'object') d.house.garage = { ...d.house.garage, confirm: d.house.garage.confirm !== false };
   // Durchmesser-Schieber zeigen den Standardwert 1 (wird beim Speichern wieder entfernt)
   ['grid', 'solar', 'battery', 'home'].forEach((k) => { if (d[k] && typeof d[k] === 'object') { if (d[k].size === undefined) d[k].size = 1; if (d[k].font_size === undefined) d[k].font_size = 1; } });
   const sz1 = (a) => {
@@ -5721,6 +7576,15 @@ function vawFromForm(data, prev) {
     if (d.engineer.grid === true) delete d.engineer.grid;
     if (d.engineer.load_symbol === 'resistor') delete d.engineer.load_symbol;
   }
+  if (d.house) ['windows', 'garden', 'peak_guard'].forEach((k) => { if (d.house[k] === true) delete d.house[k]; });
+  if (d.house && d.house.devices === 'none') delete d.house.devices;
+  if (d.house && d.house.picker === false) delete d.house.picker;
+  if (d.house) ['seasons', 'snow', 'christmas'].forEach((k) => { if (d.house[k] === 'auto') delete d.house[k]; else if (d.house[k] === 'off') d.house[k] = false; });
+  if (d.house && d.house.garage && typeof d.house.garage === 'object') {
+    if (d.house.garage.confirm === true) delete d.house.garage.confirm;
+    if (!d.house.garage.entity && !Object.values(d.house.garage).some((x) => x !== undefined && x !== '')) delete d.house.garage;
+  }
+  if (d.car && d.car.switch_confirm === false) delete d.car.switch_confirm;
   const clean = (o) => {
     if (Array.isArray(o)) {
       const a = o.map(clean).filter((x) => x !== undefined);
@@ -5762,7 +7626,7 @@ class FlowCardVAWEditor extends HTMLElement {
     if (this._form) return;
     const note = document.createElement('div');
     note.style.cssText = 'font-size:12px;opacity:.7;margin:0 0 12px';
-    note.textContent = 'Flow Card Version 1.3.4 \u00b7 Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.';
+    note.textContent = 'Flow Card Version 1.4.0 \u00b7 Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.';
     const form = document.createElement('ha-form');
     form.schema = VAW_SCHEMA;
     form.hass = this._hass;
@@ -5781,13 +7645,13 @@ class FlowCardVAWEditor extends HTMLElement {
 }
 customElements.define('flow-card-vaw-editor', FlowCardVAWEditor);
 
-console.info('%c FLOW-CARD-VAW %c Version 1.3.4 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
+console.info('%c FLOW-CARD-VAW %c Version 1.4.0 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
 customElements.define('flow-card-vaw', FlowCardVAW);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: 'flow-card-vaw',
   name: 'Flow Card (W / A / V)',
-  description: 'Energiefluss mit Leistung, Strom und Spannung (Version 1.3.4)',
+  description: 'Energiefluss mit Leistung, Strom und Spannung (Version 1.4.0)',
   preview: true,
   documentationURL: 'https://github.com/xFirefliesx/flow-card-vaw',
 });

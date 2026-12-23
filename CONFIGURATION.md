@@ -172,6 +172,7 @@ Zählerstände unter dem Netz-Kreis (zwei kleine Zeilen):
       live: sensor.viertelstunde_live      # laufende Viertelstunde, aktualisiert sich ständig
       last: sensor.viertelstunde_letzte    # optional: zuletzt abgeschlossene Viertelstunde
       warn_at: 90                          # optional: Warnfarbe ab x % vom Maximum (Standard 90)
+      min: 2                               # optional, Haus-Ansicht: Mindestleistung in kW (oder Entität), darunter keine Warnung
       name: Spitze 15 min                  # optional, Beschriftung des kleinen Kreises
       ok_color: "#43a047"                  # optional (Standard grün)
       warn_color: "#fbc02d"                # optional (Standard gelb)
@@ -476,6 +477,72 @@ Layout-Assistent (zusätzlich):
     zf_z0: {x: 0, y: 40, w: 120, h: 0}  # Rahmen der Zone 1: verschieben (x/y) und groesser/kleiner (w/h)
   # Den Rahmen im Assistenten einfach ziehen; an den vier Ecken sitzen Griffe zum Aufziehen.
   # Die Kreise darin bleiben dabei stehen.
+
+Neu in 1.4.0:
+
+Haus-Ansicht (Layout Haus):
+  layout: house          # auch je Ansicht (views) oder je Ausrichtung: layout: {v: house, h: horizontal}
+  car:                   # optional, nur in der Haus-Ansicht
+    name: Auto
+    soc: sensor.auto_ladestand
+    power: sensor.wallbox_leistung      # Ladeleistung, zählt zum Hausverbrauch wie ein Gerät
+    plugged: binary_sensor.auto_kabel   # angesteckt: zeigt das Ladekabel auch ohne Leistung
+    range: sensor.auto_reichweite
+    person: person.max                  # Auto nur zeigen, wenn zuhause (auch Tracker, zone.home oder Liste); leer = immer.
+                                        # Sobald power mindestens idle_below (1 W) meldet, ist es immer sichtbar
+    switch: switch.wallbox              # Knopf an der Beschriftung
+    switch_confirm: true                # vor dem Schalten nachfragen
+    color: '#26a69a'                    # Leitung und Punkt
+    body_color: '#8d97a5'               # Lackfarbe
+    # auch current, voltage, secondary, font_size
+  house:
+    panels: 8            # Anzahl Module am Dach (1-24). Ab 2 Einträgen in solar.children gilt deren Anzahl,
+                         # dann leuchtet jedes Modul mit seiner eigenen Leistung
+    windows: true        # Licht im Haus: Fenster leuchten, wenn jemand da ist und es draußen dunkel ist
+    person: person.max   # Person, Tracker, zone.home, binary_sensor oder Liste; leer = es gilt immer jemand als da
+    weather: weather.forecast_home   # leer = background_weather. Dunkel ist es ab etwa Sonnenuntergang, tagsüber
+                         # bei Gewitter, Starkregen, Hagel und Nebel, sowie bei Wolken, Regen und Schnee, solange
+                         # die Sonne tief steht (unter 25°: im Winter ganztags, im Sommer morgens und abends)
+    garden: true         # Garten zeigen (Bäume und Details)
+    seasons: true        # Jahreszeiten nach Datum; false = aus, oder fest: spring, summer, autumn, winter
+    snow: true           # Schnee nach dem Wetter (house.weather bzw. background_weather): kommt bei Schneefall bis 2.5 °C und
+                         # bleibt, bis er weggetaut ist (gerechnet aus den letzten 5 Tagen). false = nie, always = immer,
+                         # oder eine Entität: binary_sensor, input_boolean oder Schneehöhe
+    christmas: true      # Lichterkette, Christbaum und Kranz vom 1.12. bis 6.1., Geschenke ab 24.12.; false = nie, always = immer.
+                         # Die Lichter brennen, wenn es draussen dunkel ist
+    peak_guard: true     # Spitzenwächter am Mast (braucht grid.peak mit max und live; live = Mittelwert seit Beginn
+                         # der Viertelstunde). Grünes Licht auf der Mastspitze, der Ring darüber füllt sich mit dem voraussichtlichen Viertelstundenwert;
+                         # gelbes Warndreieck ab warn_at oder wenn es so ein neues Maximum wird, rot in den letzten 5 Minuten davor.
+                         # "noch 1.5 kW frei" = so viel darf dauerhaft dazu, "geht bis 13:45" = kurz mehr ist in Ordnung,
+                         # "0.4 kW zu viel" = so viel muss weg, damit es keine neue Monatsspitze gibt
+    garage:              # Tiefgarage mit Tor und Rampe unter der Einfahrt (weglassen = Auto steht vor dem Haus)
+      entity: sensor.garagentor_status   # offen, geschlossen, öffnet, schließt (auch englisch), binary_sensor oder cover
+      switch: switch.garagentor          # Antippen des Tors schaltet (Schalter, Taste, Skript, cover); true = entity selbst; leer = Verlauf
+      confirm: true                      # vorher nachfragen (Standard), false = sofort
+      travel_time: 10                    # Laufzeit in s für die Bewegung im Bild; ein cover mit Position zeigt die Position
+      closed_color: red                  # Leuchte über dem Tor: zu (Standard rot)
+      open_color: green                  # offen (Standard grün)
+      moving_color: orange               # fährt (Standard orange, blinkt)
+      name: Garage                       # Beschriftung; kurz auch: garage: sensor.garagentor_status
+                                         # weitere: open_states, closed_states, invert (wie bei status)
+    wall_color: '#4b5360'  # leer = passend zum hellen bzw. dunklen Design
+    roof_color: '#2b313b'
+    positions: {}        # verschobene Beschriftungen (Layout-Assistent, getrennt von den anderen Layouts)
+    positions_cutaway: {}  # dasselbe für das aufgeschnittene Haus
+    devices: cutaway     # Geräte aller Zonen zeigen: cutaway = aufgeschnittenes Haus, jedes Gerät steht im Zimmer
+                         # und leuchtet, wenn es läuft; list = Liste oben links, nach Verbrauch sortiert;
+                         # tiles = Kacheln unter dem Haus mit Schaltern; cutaway+tiles = beides; none = nicht zeigen
+    picker: true         # Knopf auf der Karte zum Wählen (jeder Browser merkt sich die Wahl je Ansicht)
+  views:
+    - name: Haus
+      layout: house
+      house: {devices: tiles}   # je Ansicht: ergänzt die Angaben unter house, statt sie zu ersetzen
+  # Netz, Solar, Batterie und Haus nutzen die gewohnte Konfiguration, die Geräte kommen aus zones und devices.
+  # Nicht gezeigt: Einträge mit no_link, Zählerstände (kWh) und das Gerät, das schon als car eingetragen ist.
+  # Der Rest (rest: true) steht in Liste und Kacheln: Hausverbrauch minus Auto und alle gezeigten Geräte.
+  # Welcher Gegenstand im Zimmer steht, entscheidet der Name, dann das Symbol des Geräts. Festlegen lässt es sich
+  # beim Gerät mit symbol: washer, dryer, dish, fridge, stove, coffee, tv, desk, monitor, pc, server, net, ac,
+  # heat, printer, lamp oder box; das Stockwerk mit floor: 0, 1, 2 ... oder attic.
 
 Neu in 1.3.0:
 
