@@ -172,6 +172,7 @@ Zählerstände unter dem Netz-Kreis (zwei kleine Zeilen):
       live: sensor.viertelstunde_live      # laufende Viertelstunde, aktualisiert sich ständig
       last: sensor.viertelstunde_letzte    # optional: zuletzt abgeschlossene Viertelstunde
       warn_at: 90                          # optional: Warnfarbe ab x % vom Maximum (Standard 90)
+      min: 2                               # optional, Haus-Ansicht: Mindestleistung in kW (oder Entität), darunter keine Warnung
       name: Spitze 15 min                  # optional, Beschriftung des kleinen Kreises
       ok_color: "#43a047"                  # optional (Standard grün)
       warn_color: "#fbc02d"                # optional (Standard gelb)
@@ -503,6 +504,11 @@ Haus-Ansicht (Layout Haus):
                          # bei Gewitter, Starkregen, Hagel und Nebel, sowie bei Wolken, Regen und Schnee, solange
                          # die Sonne tief steht (unter 25°: im Winter ganztags, im Sommer morgens und abends)
     garden: true         # Bäume zeigen
+    peak_guard: true     # Spitzenwächter am Mast (braucht grid.peak mit max und live; live = Mittelwert seit Beginn
+                         # der Viertelstunde). Der Mast füllt sich mit dem voraussichtlichen Viertelstundenwert:
+                         # gelb ab warn_at oder wenn es so ein neues Maximum wird, rot in den letzten 5 Minuten davor.
+                         # "noch 1.5 kW frei" = so viel darf dauerhaft dazu, "geht bis 13:45" = kurz mehr ist in Ordnung,
+                         # "0.4 kW zu viel" = so viel muss weg, damit es keine neue Monatsspitze gibt
     wall_color: '#4b5360'  # leer = passend zum hellen bzw. dunklen Design
     roof_color: '#2b313b'
     positions: {}        # verschobene Beschriftungen (Layout-Assistent, getrennt von den anderen Layouts)

@@ -315,6 +315,13 @@ const VAW_CSS = `
         ha-card.hse .hib { fill: #333c49; }
         ha-card.hse .hwb { fill: #7d8796; transition: fill 0.4s; }
         ha-card.hse .hma { fill: none; stroke: var(--h-wire); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+        ha-card.hse .hmf { stroke-width: 2.4; transition: stroke 0.6s; }
+        ha-card.hse #hmr { transition: height 0.8s, y 0.8s; }
+        ha-card.hse .hmw { opacity: 0; transition: opacity 0.5s, fill 0.5s; pointer-events: none; }
+        ha-card.hse .hmw rect, ha-card.hse .hmw circle { fill: #1b212b; }
+        ha-card.hse .hmf.chg, ha-card.hse .hmw.chg { animation: vaw-pulse 1.4s ease-in-out infinite; }
+        ha-card.hse.calm .hmf.chg, ha-card.hse.calm .hmw.chg { animation: none; }
+        @media (prefers-reduced-motion: reduce) { ha-card.hse .hmf.chg, ha-card.hse .hmw.chg { animation: none; } }
         ha-card.hse .hmi { fill: var(--h-wire); }
         ha-card.hse .hsh { fill: var(--h-shade); }
         ha-card.hse .hdw { fill: var(--h-gnd); fill-opacity: 0.85; }
@@ -3653,7 +3660,7 @@ class FlowCardVAW extends HTMLElement {
     };
     const HS = this._hsG;
     const low = CUT ? this._hsO.y + 240 : 462 + up; // Grundlinie der unteren Reihe
-    add('grid', CUT ? 440 : 424, low, [HS.mx, HS.my, 0], c.grid, { name: 'Netz', color: '#4c8dbe' }, 1 + (peakCfg ? 1 : 0));
+    add('grid', CUT ? 440 : 424, low, [HS.mx, HS.my, 0], c.grid, { name: 'Netz', color: '#4c8dbe' }, 1 + (peakCfg ? 1 : 0) + (peakCfg && !(c.house && c.house.peak_guard === false) ? 1 : 0));
     add('solar', CUT ? 316 : 290, 36 + up, [HS.X * 0.78, 58, HS.H + HS.R * 0.44], c.solar, { name: 'Solar', color: '#ff9800' }, 0);
     add('battery', CUT ? 420 : 406, (CUT ? 172 : 160) + up, [HS.X + 22, 17, 52], c.battery, { name: 'Batterie', color: '#e91e63' }, 1);
     const hm = { key: 'home', x: CUT ? 246 : 230, y: low, r: 40, szf: 1, cfg: { name: 'Haus', color: '#1e88e5', ...obj(c.home) }, hs: { at: CUT ? [HS.X + 2, HS.Y - 12, 24] : [HS.hx, HS.Y + 5, 34], fm: 1, nl: 0, w: 96 } };
@@ -3878,7 +3885,7 @@ class FlowCardVAW extends HTMLElement {
       [[-24, 100], [24, 100], [-17, 122], [17, 122]].forEach(([px, py]) => { z += ` M${T(px, py)} v6`; ins += `<circle cx="${(b[0] + px).toFixed(1)}" cy="${(b[1] - py + 7.5).toFixed(1)}" r="1.9"/>`; });
       // Freileitung, die nach rechts aus dem Bild laeuft
       const wire = [[24, 92.5], [17, 114.5], [-24, 92.5], [-17, 114.5]].map(([px, py]) => `<path d="M${T(px, py)} q38,24 82,27"/>`).join('');
-      o += `<g data-hk="grid"><defs><linearGradient id="vhw" gradientUnits="userSpaceOnUse" x1="${b[0].toFixed(0)}" x2="${(b[0] + 84).toFixed(0)}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--h-wire);stop-opacity:0.7"/><stop offset="1" style="stop-color:var(--h-wire);stop-opacity:0"/></linearGradient></defs><ellipse class="hsh" cx="${(b[0] + 6).toFixed(1)}" cy="${b[1].toFixed(1)}" rx="24" ry="8"/><g fill="none" stroke="url(#vhw)" stroke-width="1.1">${wire}</g><path class="hma" d="${z}"/><g class="hmi">${ins}</g><rect x="${(b[0] - 26).toFixed(1)}" y="${(b[1] - 144).toFixed(1)}" width="52" height="146" fill="transparent"/></g>`;
+      o += `<g data-hk="grid"><defs><linearGradient id="vhw" gradientUnits="userSpaceOnUse" x1="${b[0].toFixed(0)}" x2="${(b[0] + 84).toFixed(0)}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--h-wire);stop-opacity:0.7"/><stop offset="1" style="stop-color:var(--h-wire);stop-opacity:0"/></linearGradient></defs><ellipse class="hsh" cx="${(b[0] + 6).toFixed(1)}" cy="${b[1].toFixed(1)}" rx="24" ry="8"/><g fill="none" stroke="url(#vhw)" stroke-width="1.1">${wire}</g><path class="hma" d="${z}"/><g class="hmi">${ins}</g>${this._peakCfg && S.peak_guard !== false ? `<clipPath id="hmc"><rect id="hmr" x="${(b[0] - 30).toFixed(1)}" y="${(b[1] + 2).toFixed(1)}" width="60" height="0" data-b="${(b[1] + 2).toFixed(1)}"/></clipPath><g clip-path="url(#hmc)"><path class="hma hmf" id="hmf" d="${z}"/></g><g class="hmw" id="hmw" transform="translate(${b[0].toFixed(1)} ${(b[1] - 160).toFixed(1)})"><path d="M0,-11 L12,10 H-12 Z"/><rect x="-1.3" y="-4" width="2.6" height="7.4" rx="1.2"/><circle cy="6.4" r="1.6"/></g>` : ''}<rect x="${(b[0] - 26).toFixed(1)}" y="${(b[1] - 144).toFixed(1)}" width="52" height="146" fill="transparent"/></g>`;
     }
     // Auto: Seitenprofil (x/z), ueber die Breite gezogen; Front zeigt nach rechts vorn
     if (by.car) {
@@ -3985,6 +3992,82 @@ class FlowCardVAW extends HTMLElement {
     return ['cloudy', 'rainy', 'snowy', 'snowy-rainy', 'exceptional'].includes(wx) && (el === null || el < 25);
   }
 
+  // Spitzenwaechter: Wo endet die laufende Viertelstunde, wenn der Bezug so bleibt? Grenze ist das Monatsmaximum
+  // (grid.peak.max), mindestens aber grid.peak.min. grid.peak.live ist der Mittelwert seit Beginn der Viertelstunde.
+  _hsePeak(Gi) {
+    const c = this._c || {};
+    const pc = this._peakCfg;
+    if (!pc || (c.house && c.house.peak_guard === false)) return null;
+    const mn = pc.min === undefined || pc.min === '' ? 0 : isNaN(Number(pc.min)) ? this._num(pc.min, 'p') || 0 : Number(pc.min) * 1000;
+    const thr = Math.max(this._num(pc.max, 'p') || 0, mn);
+    if (!(thr > 0)) return null;
+    const back = this._ttOn && this._ttMin > 0 ? this._ttMin : 0;
+    const now = new Date(Date.now() - back * 60000);
+    const lv = this._num(pc.live, 'p');
+    // ohne Live-Wert (kurz nach dem Viertelstundenwechsel) zaehlt nur der jetzige Bezug
+    const el = lv === null ? 0 : (now.getMinutes() % 15) + now.getSeconds() / 60;
+    const rem = Math.max(0.02, 15 - el);
+    const P = Math.max(0, Gi || 0);
+    const used = Math.max(0, lv || 0) * el; // bisher bezogen, in Watt-Minuten
+    const left = thr * 15 - used; // so viel passt noch in diese Viertelstunde
+    const F = (used + P * rem) / 15; // voraussichtliches Ergebnis
+    const over = left <= 0;
+    const hit = over || F >= thr;
+    const t = P > 0 ? left / P : Infinity; // Minuten, bis die Spitze nicht mehr zu verhindern ist
+    const wa = (pc.warn_at !== undefined && !isNaN(Number(pc.warn_at)) ? Number(pc.warn_at) : 90) / 100;
+    let st = over || (hit && t <= 5) ? 2 : hit || F >= thr * wa ? 1 : 0;
+    // Entwarnung erst nach 10 s, damit die Farbe an der Grenze nicht flackert
+    if (!back) {
+      const ms = Date.now();
+      const o = this._hsPk;
+      if (o && st < o.st && ms - o.at < 10000) st = o.st;
+      else this._hsPk = { st, at: ms };
+    }
+    const kw = (w) => (w / 1000).toFixed(1) + ' kW';
+    const col = st === 2 ? pc.alert_color || '#e53935' : st === 1 ? pc.warn_color || '#fbc02d' : '';
+    let txt;
+    let state = '';
+    if (over) {
+      state = 'Neue Monatsspitze';
+      txt = 'mindestens ' + kw(used / 15);
+    } else if (hit) {
+      state = `Spitze in ${Math.max(1, Math.floor(t))} min`;
+      txt = kw(Math.max(100, Math.ceil((P - left / rem) / 100) * 100)) + ' zu viel';
+    } else if (P > thr) {
+      // mehr als das Maximum, die Viertelstunde geht sich trotzdem aus
+      const e = new Date(now.getTime() + (15 - (now.getMinutes() % 15)) * 60000);
+      txt = `geht bis ${String(e.getHours()).padStart(2, '0')}:${String(e.getMinutes()).padStart(2, '0')}`;
+    } else txt = `noch ${kw(Math.floor((thr - P) / 100) * 100)} frei`;
+    return { st, col, txt, state, fill: Math.max(0, Math.min(1, F / thr)), F, thr };
+  }
+
+  // Der Mast fuellt sich mit dem voraussichtlichen Viertelstundenwert, Mast und Netzkabel nehmen die Warnfarbe an
+  _hsePylon(pg) {
+    const sr = this.shadowRoot;
+    const r = sr.getElementById('hmr');
+    const f = sr.getElementById('hmf');
+    const w = sr.getElementById('hmw');
+    const pc = this._peakCfg || {};
+    if (r && f) {
+      const h = pg ? 146 * pg.fill : 0;
+      r.setAttribute('height', h.toFixed(1));
+      r.setAttribute('y', (Number(r.getAttribute('data-b')) - h).toFixed(1));
+      f.style.stroke = pg ? pg.col || pc.ok_color || '#43a047' : '';
+      f.classList.toggle('chg', !!pg && pg.st === 2);
+    }
+    if (w) {
+      w.style.opacity = pg && pg.st ? '1' : '0';
+      w.style.fill = pg ? pg.col : '';
+      w.classList.toggle('chg', !!pg && pg.st === 2);
+    }
+    const col = pg && pg.st ? pg.col : '';
+    const l = sr.getElementById('l_h_grid');
+    if (l) l.style.stroke = col;
+    sr.querySelectorAll('[id^="dot_h_grid"]').forEach((e) => { e.style.fill = col; });
+    const a = sr.getElementById('ha_grid');
+    if (a) a.style.fill = col;
+  }
+
   // Werte, Leuchten und Fuellstaende der Haus-Ansicht (nach den allgemeinen Berechnungen in _update)
   _hseUpd(v) {
     const sr = this.shadowRoot;
@@ -4039,15 +4122,18 @@ class FlowCardVAW extends HTMLElement {
         const ex = v.Go > v.Gi;
         const st = on(ex ? v.Go : v.Gi) ? (ex ? 'Einspeisung' : 'Bezug') : '';
         let pk = null;
+        let pg = null;
         if (this._peakCfg) {
           const pc = this._peakCfg;
           const mx = this._num(pc.max, 'p');
           const lv = this._num(pc.live, 'p');
           const fr = mx === null || lv === null ? 0 : mx > 0 ? lv / mx : lv > 0 ? 1 : 0;
           const wa = (pc.warn_at !== undefined ? Number(pc.warn_at) : 90) / 100;
-          pk = { t: `¼ h ${this._kw(lv)} / ${this._kw(mx, true)}`, c: fr >= 1 ? pc.alert_color || '#e53935' : fr >= wa ? pc.warn_color || '#fbc02d' : '' };
+          pg = this._hsePeak(v.Gi);
+          pk = { t: `¼ h ${this._kw(lv)} / ${this._kw(mx, true)}`, c: pg ? pg.col : fr >= 1 ? pc.alert_color || '#e53935' : fr >= wa ? pc.warn_color || '#fbc02d' : '' };
         }
-        set(n, ...pw(none ? null : ex ? v.Go : v.Gi), [{ t: st }, pk, av(n), sec(n)]);
+        set(n, ...pw(none ? null : ex ? v.Go : v.Gi), [pg && pg.state ? { t: pg.state, c: pg.col } : { t: st }, pg ? { t: pg.txt, c: pg.col } : null, pk, av(n), sec(n)]);
+        this._hsePylon(pg);
       } else if (k === 'battery') {
         const st = on(v.Bi) && v.Bi > v.Bo ? 'Laden' : on(v.Bo) ? 'Entladen' : 'Bereit';
         const soc = v.socAll === null || v.socAll === undefined ? '' : Math.round(v.socAll) + ' %';
@@ -6510,6 +6596,7 @@ const VAW_SCHEMA = [
       vE('max', 'Monatsmaximum'),
       vE('live', 'Aktuelle Viertelstunde (live)'),
       vE('last', 'Letzte Viertelstunde'),
+      vE('min', 'Untergrenze (Mindestleistung)', 'Nur Haus-Ansicht: darunter warnt der Spitzenw\u00e4chter nie'),
       vG(vN('warn_at', 'Warnung ab (%)', 'Standard 90', { min: 1, max: 100 }), vT('name', 'Beschriftung', 'Standard: Spitze 15 min')),
       vG(vT('ok_color', 'Farbe OK'), vT('warn_color', 'Farbe Warnung'), vT('alert_color', 'Farbe Alarm')),
     ]),
@@ -6569,6 +6656,7 @@ const VAW_SCHEMA = [
     vB('windows', 'Licht im Haus (Fenster leuchten, wenn es draussen dunkel ist)'),
     vG(vE('person', 'Licht nur, wenn zuhause', 'Person, Tracker oder zone.home; leer = immer'), vE('weather', 'Wetter f\u00fcr das Licht', 'Leer = Wetter-Hintergrund der Karte')),
     vB('garden', 'B\u00e4ume zeigen'),
+    vB('peak_guard', 'Spitzenw\u00e4chter am Mast (braucht die 15-Minuten-Spitze beim Netz)'),
     vG(vT('wall_color', 'Farbe der W\u00e4nde', 'Leer = passend zum Design'), vT('roof_color', 'Farbe des Dachs', 'Leer = passend zum Design')),
   ]),
   vX('engineer', 'Schaltplan (Layout Engineer)', [
@@ -6793,7 +6881,7 @@ function vawToForm(cfg) {
   if (d.engineer.weather === false) delete d.engineer.weather;
   if (d.layout === 'haus') d.layout = 'house';
   d.house = { ...(d.house && typeof d.house === 'object' ? d.house : {}) };
-  ['windows', 'garden'].forEach((k) => { if (d.house[k] === undefined) d.house[k] = true; });
+  ['windows', 'garden', 'peak_guard'].forEach((k) => { if (d.house[k] === undefined) d.house[k] = true; });
   if (d.house.devices === undefined) d.house.devices = 'none';
   if (d.house.picker === undefined) d.house.picker = false;
   // Durchmesser-Schieber zeigen den Standardwert 1 (wird beim Speichern wieder entfernt)
@@ -6899,7 +6987,7 @@ function vawFromForm(data, prev) {
     if (d.engineer.grid === true) delete d.engineer.grid;
     if (d.engineer.load_symbol === 'resistor') delete d.engineer.load_symbol;
   }
-  if (d.house) ['windows', 'garden'].forEach((k) => { if (d.house[k] === true) delete d.house[k]; });
+  if (d.house) ['windows', 'garden', 'peak_guard'].forEach((k) => { if (d.house[k] === true) delete d.house[k]; });
   if (d.house && d.house.devices === 'none') delete d.house.devices;
   if (d.house && d.house.picker === false) delete d.house.picker;
   if (d.car && d.car.switch_confirm === false) delete d.car.switch_confirm;
