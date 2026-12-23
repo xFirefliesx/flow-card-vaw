@@ -164,7 +164,7 @@ car:                         # optional
   range: sensor.car_range
 ```
 
-Grid, solar, battery and home use the same configuration as the other layouts. The modules glow with the solar power, the storage shows its state of charge and the windows light up with the house consumption. Zones and devices are not drawn in this layout. See [CONFIGURATION.md](CONFIGURATION.md) for all options.
+Grid, solar, battery and home use the same configuration as the other layouts. The modules glow with the solar power, the storage shows its state of charge and the windows light up when someone is home and it is dark outside (at night, or by day in dull weather). Zones and devices are not drawn in this layout. See [CONFIGURATION.md](CONFIGURATION.md) for all options.
 
 ### Status-only view
 

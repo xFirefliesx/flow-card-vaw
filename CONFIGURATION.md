@@ -495,7 +495,11 @@ Haus-Ansicht (Layout Haus):
   house:
     panels: 8            # Anzahl Module am Dach (1-24). Ab 2 Einträgen in solar.children gilt deren Anzahl,
                          # dann leuchtet jedes Modul mit seiner eigenen Leistung
-    windows: true        # Fenster leuchten mit dem Hausverbrauch
+    windows: true        # Licht im Haus: Fenster leuchten, wenn jemand da ist und es draußen dunkel ist
+    person: person.max   # Person, Tracker, zone.home, binary_sensor oder Liste; leer = es gilt immer jemand als da
+    weather: weather.forecast_home   # leer = background_weather. Dunkel ist es ab etwa Sonnenuntergang, tagsüber
+                         # bei Gewitter, Starkregen, Hagel und Nebel, sowie bei Wolken, Regen und Schnee, solange
+                         # die Sonne tief steht (unter 25°: im Winter ganztags, im Sommer morgens und abends)
     garden: true         # Bäume zeigen
     wall_color: '#4b5360'  # leer = passend zum hellen bzw. dunklen Design
     roof_color: '#2b313b'

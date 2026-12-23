@@ -957,6 +957,8 @@ class FlowCardVAW extends HTMLElement {
       else if (o && typeof o === 'object') Object.keys(o).forEach((k) => walk(o[k]));
     };
     walk(this._c);
+    // Haus-Ansicht: das Licht haengt am Wetter von damals
+    if (this._hse && h && h.states[this._hseWx()]) set[this._hseWx()] = 1;
     return Object.keys(set);
   }
 
@@ -1008,6 +1010,7 @@ class FlowCardVAW extends HTMLElement {
           ids.forEach((id) => {
             const it = res && res[id] && res[id][0];
             const v = it ? (it.s !== undefined ? it.s : it.state) : undefined;
+            if (id.indexOf('weather.') === 0 && !v) return; // kein Verlauf: aktuelles Wetter behalten
             over[id] = v === undefined || v === null ? 'unavailable' : v;
           });
           this._ttOver = over;
@@ -3838,6 +3841,34 @@ class FlowCardVAW extends HTMLElement {
       + `<text class="hn" x="${f(n.x)}" y="${f(n.y + 20 * h.fm)}" style="font-size:${(16 * h.fm).toFixed(1)}px">${vawEsc(n.cfg.name === undefined || n.cfg.name === null ? '' : n.cfg.name)}</text>${ls}</g>`;
   }
 
+  // Wetter fuer das Licht im Haus: house.weather, sonst der Wetter-Hintergrund der Karte
+  _hseWx() {
+    const c = this._c || {};
+    return String((c.house && c.house.weather) || c.background_weather || '');
+  }
+
+  // Brennt Licht? Jemand zuhause (house.person: Person, Tracker, Zone, binary_sensor oder Liste; ohne
+  // Angabe gilt immer jemand als da) UND dunkel: Sonne unten, oder tagsueber truebes Wetter.
+  // Schweres Wetter und Nebel machen immer dunkel, Wolken, Regen und Schnee nur bei tiefer Sonne:
+  // im Winter also den ganzen Tag, im Sommer nur morgens und abends.
+  _hseLight() {
+    const c = this._c || {};
+    const S = c.house && typeof c.house === 'object' ? c.house : {};
+    const h = this._hass;
+    if (S.windows === false || !h) return false;
+    const val = (e) => (h.states[e] ? String(h.states[e].state).trim().toLowerCase() : '');
+    const ps = (Array.isArray(S.person) ? S.person : [S.person]).filter((x) => typeof x === 'string' && x);
+    if (ps.length && !ps.some((e) => (e.indexOf('zone.') === 0 ? Number(val(e)) > 0 : ['home', 'on', 'true', 'zuhause', 'zu hause'].includes(val(e))))) return false;
+    // Sonnenhoehe selbst rechnen: stimmt so auch in der Zeitreise
+    const g = h.config || {};
+    const back = this._ttOn && this._ttMin > 0 ? this._ttMin : 0;
+    const el = typeof g.latitude === 'number' && typeof g.longitude === 'number' ? vawSunEl(Date.now() - back * 60000, g.latitude, g.longitude) : null;
+    if (el !== null ? el < 2 : val('sun.sun') === 'below_horizon') return true;
+    const wx = val(this._hseWx());
+    if (['pouring', 'lightning', 'lightning-rainy', 'hail', 'fog'].includes(wx)) return true;
+    return ['cloudy', 'rainy', 'snowy', 'snowy-rainy', 'exceptional'].includes(wx) && (el === null || el < 25);
+  }
+
   // Werte, Leuchten und Fuellstaende der Haus-Ansicht (nach den allgemeinen Berechnungen in _update)
   _hseUpd(v) {
     const sr = this.shadowRoot;
@@ -3946,9 +3977,9 @@ class FlowCardVAW extends HTMLElement {
       const q = p < 1 ? 0 : 0.2 + 0.6 * Math.min(1, full ? p / full : this._lx(p));
       e.setAttribute('opacity', q.toFixed(2));
     }
-    // Fenster: heller, je mehr das Haus braucht
-    const wl = S.windows === false || !on(v.H) ? 0 : 0.3 + 0.7 * this._lx(v.H);
-    sr.querySelectorAll('.hwi').forEach((e) => { e.style.opacity = wl.toFixed(2); });
+    // Licht im Haus: wie im echten Leben nur, wenn jemand da ist und es draussen dunkel ist
+    const wl = this._hseLight() ? '0.95' : '0';
+    sr.querySelectorAll('.hwi').forEach((e) => { e.style.opacity = wl; });
   }
 
   // Zoomen und Verschieben (Mausrad mit Strg, Pinch, Ziehen, Kn\u00f6pfe)
@@ -5547,6 +5578,19 @@ function vawPosUsed(q) {
 }
 
 // Sicherheit: Werte aus der Konfiguration landen in HTML, daher immer maskieren (auch Anf\u00fchrungszeichen f\u00fcr Attribute)
+// Sonnenhoehe in Grad (Naeherung, auf etwa ein halbes Grad genau)
+function vawSunEl(ms, lat, lon) {
+  const R = Math.PI / 180;
+  const d = ms / 86400000 + 2440587.5 - 2451545;
+  const g = (357.529 + 0.98560028 * d) * R;
+  const L = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * R;
+  const e = 23.439 * R;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
+  const dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const H = (280.46061837 + 360.98564736629 * d + lon) * R - ra;
+  return Math.asin(Math.sin(lat * R) * Math.sin(dec) + Math.cos(lat * R) * Math.cos(dec) * Math.cos(H)) / R;
+}
+
 function vawEsc(t) {
   return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
@@ -5912,7 +5956,8 @@ const VAW_SCHEMA = [
   ]),
   vX('house', 'Haus-Ansicht (Layout Haus)', [
     vN('panels', 'Anzahl Module am Dach', 'Standard 8. Ab 2 eingetragenen Panels (Solar) gilt deren Anzahl, dann leuchtet jedes einzeln', { min: 1, max: 24, step: 1 }),
-    vB('windows', 'Fenster leuchten mit dem Hausverbrauch'),
+    vB('windows', 'Licht im Haus (Fenster leuchten, wenn es draussen dunkel ist)'),
+    vG(vE('person', 'Licht nur, wenn zuhause', 'Person, Tracker oder zone.home; leer = immer'), vE('weather', 'Wetter f\u00fcr das Licht', 'Leer = Wetter-Hintergrund der Karte')),
     vB('garden', 'B\u00e4ume zeigen'),
     vG(vT('wall_color', 'Farbe der W\u00e4nde', 'Leer = passend zum Design'), vT('roof_color', 'Farbe des Dachs', 'Leer = passend zum Design')),
   ]),
