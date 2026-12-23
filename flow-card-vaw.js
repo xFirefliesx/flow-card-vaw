@@ -319,7 +319,8 @@ const VAW_CSS = `
         ha-card.hse .hmo .hmb { fill: none; stroke: var(--h-wire); stroke-opacity: 0.35; stroke-width: 2.6; }
         ha-card.hse .hmo .hmp { fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 2.6; transition: stroke-dasharray 0.8s; }
         ha-card.hse .hmo .hmg { fill: currentColor; opacity: 0.24; }
-        ha-card.hse .hmo .hmk { fill: #66e06d; fill: color-mix(in srgb, currentColor 62%, #b9ffbd); }
+        ha-card.hse .hmo .hmk { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+        ha-card.hse .hmo .hml { fill: #66e06d; fill: color-mix(in srgb, currentColor 62%, #b9ffbd); }
         ha-card.hse .hmw { opacity: 0; transition: opacity 0.5s, fill 0.5s; pointer-events: none; }
         ha-card.hse .hmw rect, ha-card.hse .hmw circle { fill: #1b212b; }
         ha-card.hse .hmw.chg { animation: vaw-pulse 1.4s ease-in-out infinite; }
@@ -3888,7 +3889,7 @@ class FlowCardVAW extends HTMLElement {
       [[-24, 100], [24, 100], [-17, 122], [17, 122]].forEach(([px, py]) => { z += ` M${T(px, py)} v6`; ins += `<circle cx="${(b[0] + px).toFixed(1)}" cy="${(b[1] - py + 7.5).toFixed(1)}" r="1.9"/>`; });
       // Freileitung, die nach rechts aus dem Bild laeuft
       const wire = [[24, 92.5], [17, 114.5], [-24, 92.5], [-17, 114.5]].map(([px, py]) => `<path d="M${T(px, py)} q38,24 82,27"/>`).join('');
-      o += `<g data-hk="grid"><defs><linearGradient id="vhw" gradientUnits="userSpaceOnUse" x1="${b[0].toFixed(0)}" x2="${(b[0] + 84).toFixed(0)}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--h-wire);stop-opacity:0.7"/><stop offset="1" style="stop-color:var(--h-wire);stop-opacity:0"/></linearGradient></defs><ellipse class="hsh" cx="${(b[0] + 6).toFixed(1)}" cy="${b[1].toFixed(1)}" rx="24" ry="8"/><g fill="none" stroke="url(#vhw)" stroke-width="1.1">${wire}</g><path class="hma" d="${z}"/><g class="hmi">${ins}</g>${this._peakCfg && S.peak_guard !== false ? `<g class="hmo" id="hmo" transform="translate(${b[0].toFixed(1)} ${(b[1] - 147).toFixed(1)})"><circle class="hmb" r="11"/><path class="hmp" id="hmp" pathLength="100" stroke-dasharray="0 100" d="M0,-11 A11,11 0 0 1 0,11 A11,11 0 0 1 0,-11"/><circle class="hmg" r="7.6"/><circle class="hmg" r="5.6"/><circle class="hmk" r="3.4"/></g><g class="hmw" id="hmw" transform="translate(${b[0].toFixed(1)} ${(b[1] - 160).toFixed(1)})"><path d="M0,-11 L12,10 H-12 Z"/><rect x="-1.3" y="-4" width="2.6" height="7.4" rx="1.2"/><circle cy="6.4" r="1.6"/></g>` : ''}<rect x="${(b[0] - 26).toFixed(1)}" y="${(b[1] - 144).toFixed(1)}" width="52" height="146" fill="transparent"/></g>`;
+      o += `<g data-hk="grid"><defs><linearGradient id="vhw" gradientUnits="userSpaceOnUse" x1="${b[0].toFixed(0)}" x2="${(b[0] + 84).toFixed(0)}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--h-wire);stop-opacity:0.7"/><stop offset="1" style="stop-color:var(--h-wire);stop-opacity:0"/></linearGradient></defs><ellipse class="hsh" cx="${(b[0] + 6).toFixed(1)}" cy="${b[1].toFixed(1)}" rx="24" ry="8"/><g fill="none" stroke="url(#vhw)" stroke-width="1.1">${wire}</g><path class="hma" d="${z}"/><g class="hmi">${ins}</g>${this._peakCfg && S.peak_guard !== false ? `<g class="hmo" id="hmo" transform="translate(${b[0].toFixed(1)} ${(b[1] - 173).toFixed(1)})"><circle class="hmb" r="11"/><path class="hmp" id="hmp" pathLength="100" stroke-dasharray="0 100" d="M0,-11 A11,11 0 0 1 0,11 A11,11 0 0 1 0,-11"/><path class="hmk" d="M-4.6,0.2 L-1.4,3.5 L4.8,-3.4"/><g transform="translate(0 26)"><circle class="hmg" r="8.4"/><circle class="hmg" r="5.8"/><circle class="hml" r="3.4"/></g></g><g class="hmw" id="hmw" transform="translate(${b[0].toFixed(1)} ${(b[1] - 160).toFixed(1)})"><path d="M0,-11 L12,10 H-12 Z"/><rect x="-1.3" y="-4" width="2.6" height="7.4" rx="1.2"/><circle cy="6.4" r="1.6"/></g>` : ''}<rect x="${(b[0] - 26).toFixed(1)}" y="${(b[1] - 144).toFixed(1)}" width="52" height="146" fill="transparent"/></g>`;
     }
     // Auto: Seitenprofil (x/z), ueber die Breite gezogen; Front zeigt nach rechts vorn
     if (by.car) {
@@ -4044,7 +4045,7 @@ class FlowCardVAW extends HTMLElement {
     return { st, col, txt, state, fill: Math.max(0, Math.min(1, F / thr)), F, thr };
   }
 
-  // Ueber dem (immer grauen) Mast: alles in Ordnung = gruenes Licht auf der Spitze; der Ring darum fuellt sich mit dem
+  // Ueber dem (immer grauen) Mast: alles in Ordnung = gruenes Licht auf der Spitze, darueber ein Ring mit Haken; der Ring fuellt sich mit dem
   // voraussichtlichen Viertelstundenwert fuellt; sonst das Warndreieck. Das Netzkabel nimmt die Warnfarbe an
   _hsePylon(pg) {
     const sr = this.shadowRoot;
