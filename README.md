@@ -164,7 +164,7 @@ car:                         # optional
   range: sensor.car_range
 ```
 
-Grid, solar, battery and home use the same configuration as the other layouts. The modules glow with the solar power, the storage shows its state of charge and the windows light up when someone is home and it is dark outside (at night, or by day in dull weather). The devices of all zones can be shown in three ways, chosen with `house.devices` or with a button on the card (`house.picker: true`): `cutaway` (the open house with the devices in its rooms), `list` or `tiles`. See [CONFIGURATION.md](CONFIGURATION.md) for all options.
+Grid, solar, battery and home use the same configuration as the other layouts. The modules glow with the solar power, the storage shows its state of charge and the windows light up when someone is home and it is dark outside (at night, or by day in dull weather). With `house.garage` the car stands in an underground garage whose gate opens and closes with your sensor. The devices of all zones can be shown in three ways, chosen with `house.devices` or with a button on the card (`house.picker: true`): `cutaway` (the open house with the devices in its rooms), `list` or `tiles`. See [CONFIGURATION.md](CONFIGURATION.md) for all options.
 
 ### Status-only view
 

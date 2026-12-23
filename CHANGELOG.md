@@ -12,6 +12,7 @@ House view
 - New: `house.devices` shows the devices of all zones in the house view, in three ways: `cutaway` opens the gable wall and puts every device into a room as a small object that lights up while it runs (the house grows up to four floors), `list` shows them top left sorted by consumption, `tiles` puts tiles with switches below the house. `cutaway+tiles` combines both
 - New: `house.picker` adds a button to the card to choose between the three; every browser remembers its choice per view
 - New: peak guard in the house view. With `grid.peak` configured, a green light sits on top of the pylon and a ring with a check mark above it fills up with the expected result of the running quarter hour. It becomes a yellow, then red warning sign, and the grid line takes the same colour. The label says how much power is still free, how much is too much and when a new monthly peak can no longer be avoided. `grid.peak.min` sets a floor (minimum billed power), `house.peak_guard: false` switches it off
+- New: underground garage in the house view (`house.garage`). The car stands below the driveway and the gate really opens and closes. The lamp above the gate is red when closed, green when open and flashes orange while moving; the light inside comes on when the gate opens. Tap the gate to operate it (asks first). When the car is away, its label shows the gate instead
 - A view can extend `house` and `car` instead of replacing them, for example `house: {devices: tiles}`
 - The other layouts are unchanged
 

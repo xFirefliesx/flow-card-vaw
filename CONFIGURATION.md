@@ -509,6 +509,16 @@ Haus-Ansicht (Layout Haus):
                          # gelbes Warndreieck ab warn_at oder wenn es so ein neues Maximum wird, rot in den letzten 5 Minuten davor.
                          # "noch 1.5 kW frei" = so viel darf dauerhaft dazu, "geht bis 13:45" = kurz mehr ist in Ordnung,
                          # "0.4 kW zu viel" = so viel muss weg, damit es keine neue Monatsspitze gibt
+    garage:              # Tiefgarage mit Tor und Rampe unter der Einfahrt (weglassen = Auto steht vor dem Haus)
+      entity: sensor.garagentor_status   # offen, geschlossen, öffnet, schließt (auch englisch), binary_sensor oder cover
+      switch: switch.garagentor          # Antippen des Tors schaltet (Schalter, Taste, Skript, cover); true = entity selbst; leer = Verlauf
+      confirm: true                      # vorher nachfragen (Standard), false = sofort
+      travel_time: 10                    # Laufzeit in s für die Bewegung im Bild; ein cover mit Position zeigt die Position
+      closed_color: red                  # Leuchte über dem Tor: zu (Standard rot)
+      open_color: green                  # offen (Standard grün)
+      moving_color: orange               # fährt (Standard orange, blinkt)
+      name: Garage                       # Beschriftung; kurz auch: garage: sensor.garagentor_status
+                                         # weitere: open_states, closed_states, invert (wie bei status)
     wall_color: '#4b5360'  # leer = passend zum hellen bzw. dunklen Design
     roof_color: '#2b313b'
     positions: {}        # verschobene Beschriftungen (Layout-Assistent, getrennt von den anderen Layouts)
