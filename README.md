@@ -21,7 +21,7 @@ If you enjoy my work and would like to support future projects, consider buying 
 - Several batteries and several solar strings as small child circles
 - Horizontal and vertical layout, fullscreen button, zoom and pan
 - **Engineer layout**: the same data as a wiring schematic with circuit symbols, bus bars and an optional title block
-- **House view**: an isometric house with solar modules, storage, grid pylon and car, with the values as labels
+- **House view**: an isometric house with solar modules, storage, grid pylon and car, with the values as labels. Optional: devices in the rooms, underground garage with a moving gate, 15-minute peak guard, seasons and snow
 - Title, date and time sensors
 - Status of garage door, windows, doors and locks (header pills, info line, badge on a circle, independent circles at the bottom), warning after a configurable time
 - Switch button per device circle and per status entry (toggle lights, open/close the garage door, lock/unlock)
@@ -154,6 +154,10 @@ Solar, battery, inverter, grid, house, zones, devices and sub-devices are drawn 
 
 ### House view
 
+![House view](house.png)
+
+*Rendered with test data.*
+
 ```yaml
 layout: house                # or as its own view (tab), or per orientation
 car:                         # optional
@@ -162,6 +166,16 @@ car:                         # optional
   power: sensor.wallbox_power
   plugged: binary_sensor.car_plugged
   range: sensor.car_range
+house:                       # optional
+  person: person.me          # windows light up only when someone is home
+  devices: cutaway           # none, cutaway, list, tiles or cutaway+tiles
+  picker: true               # button on the card to choose between them
+  garage:                    # underground garage with a moving gate
+    entity: cover.garage     # or a sensor: open, closed, opening, closing
+    switch: cover.garage     # tap the gate to operate it (asks first)
+  seasons: true              # trees and garden follow the date
+  snow: true                 # from the weather entity
+  christmas: true            # 1 December to 6 January
 ```
 
 Grid, solar, battery and home use the same configuration as the other layouts. The modules glow with the solar power, the storage shows its state of charge and the windows light up when someone is home and it is dark outside (at night, or by day in dull weather). With `house.garage` the car stands in an underground garage whose gate opens and closes with your sensor. The garden follows the seasons, snow lies when your weather entity reports it, and there are Christmas lights in December. The devices of all zones can be shown in three ways, chosen with `house.devices` or with a button on the card (`house.picker: true`): `cutaway` (the open house with the devices in its rooms), `list` or `tiles`. See [CONFIGURATION.md](CONFIGURATION.md) for all options.
@@ -190,7 +204,7 @@ Ctrl + mouse wheel (mouse wheel alone in fullscreen), pinch on touch screens, dr
 
 ## Deutsch
 
-Eine Energiefluss-Karte für Home Assistant mit Leistung (W), Strom (A) und Spannung (V) an jedem Kreis. Neu in 1.3.0: `layout: engineer` zeichnet alles als Schaltplan mit Schaltzeichen und Sammelschienen, eigene Farben für die Status-Kreise und Ansichten nur mit Status-Kreisen. Neu in 1.1.1: kleine Kreise einzeln verschiebbar, Raster und Hilfslinien, Durchmesser und Schriftgröße pro Kreis, Sammelkreis „Rest", sortierter Editor. Neu in 1.1.0: Ansichten (Tabs), Layout-Assistent, Zeitreise, Zonen-Rahmen, eigene Icons, Wert-Labels an Linien, CO₂-Chip und Partikel-Marker; außerdem werden alle Werte aus der Konfiguration jetzt maskiert (Sicherheit). Davor: Design-Vorlagen, Hintergründe, Kreisformen, Sparklines, Linienstile und erweiterte Status-Anzeigen. Installation über HACS als benutzerdefiniertes Repository (Kategorie *Dashboard*) oder manuell (siehe oben). Die vollständige, kommentierte Konfiguration steht in [CONFIGURATION.md](CONFIGURATION.md); fast alles lässt sich im visuellen Editor einstellen.
+Eine Energiefluss-Karte für Home Assistant mit Leistung (W), Strom (A) und Spannung (V) an jedem Kreis. Neu in 1.4.0: `layout: house` zeichnet ein räumliches Haus mit Modulen, Speicher, Netzmast und Auto, auf Wunsch mit Geräten in den Zimmern, Tiefgarage mit bewegtem Tor, Spitzenwächter, Jahreszeiten und Schnee. Neu in 1.3.0: `layout: engineer` zeichnet alles als Schaltplan mit Schaltzeichen und Sammelschienen, eigene Farben für die Status-Kreise und Ansichten nur mit Status-Kreisen. Neu in 1.1.1: kleine Kreise einzeln verschiebbar, Raster und Hilfslinien, Durchmesser und Schriftgröße pro Kreis, Sammelkreis „Rest", sortierter Editor. Neu in 1.1.0: Ansichten (Tabs), Layout-Assistent, Zeitreise, Zonen-Rahmen, eigene Icons, Wert-Labels an Linien, CO₂-Chip und Partikel-Marker; außerdem werden alle Werte aus der Konfiguration jetzt maskiert (Sicherheit). Davor: Design-Vorlagen, Hintergründe, Kreisformen, Sparklines, Linienstile und erweiterte Status-Anzeigen. Installation über HACS als benutzerdefiniertes Repository (Kategorie *Dashboard*) oder manuell (siehe oben). Die vollständige, kommentierte Konfiguration steht in [CONFIGURATION.md](CONFIGURATION.md); fast alles lässt sich im visuellen Editor einstellen.
 
 ## License
 
