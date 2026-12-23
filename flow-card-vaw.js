@@ -3565,7 +3565,7 @@ class FlowCardVAW extends HTMLElement {
       const q = { ...def, ...obj(cfg) };
       const m = Number(q.font_size);
       const fm = !isNaN(m) && m > 0 ? Math.max(0.5, Math.min(2.5, m)) : 1;
-      const nl = base + (q.current || q.voltage ? 1 : 0) + (q.secondary ? 1 : 0);
+      const nl = base + (q.current || q.voltage || q.temperature ? 1 : 0) + (q.secondary ? 1 : 0);
       const nm = q.name === undefined || q.name === null ? '' : String(q.name);
       nodes.push({ key, x: lx, y: ly, r: 40, szf: 1, cfg: q, hs: { at, fm, nl, w: Math.max(key === 'grid' && peakCfg ? 124 : 96, 8.4 * nm.length) * fm } });
     };
@@ -3578,7 +3578,7 @@ class FlowCardVAW extends HTMLElement {
     {
       const m = Number(hm.cfg.font_size);
       if (!isNaN(m) && m > 0) hm.hs.fm = Math.max(0.5, Math.min(2.5, m));
-      hm.hs.nl = (hm.cfg.current || hm.cfg.voltage ? 1 : 0) + (hm.cfg.secondary ? 1 : 0);
+      hm.hs.nl = (hm.cfg.current || hm.cfg.voltage || hm.cfg.temperature ? 1 : 0) + (hm.cfg.secondary ? 1 : 0);
       hm.hs.w = Math.max(96, 8.4 * String(hm.cfg.name || '').length) * hm.hs.fm;
     }
     this._home = hm;
@@ -3872,12 +3872,13 @@ class FlowCardVAW extends HTMLElement {
       const m = /^(.*) (k?W)$/.exec(this._fmtP(p === undefined ? null : p));
       return m ? [m[1], m[2]] : ['–', ''];
     };
-    // Strom und Spannung in einer Zeile, rot bei Grenzwertverletzung
+    // Strom, Spannung und Temperatur in einer Zeile, rot bei Grenzwertverletzung
     const av = (n) => {
       const a = n.cfg.current ? (n._i === null ? '– A' : Math.abs(n._i) < 10 ? n._i.toFixed(2) + ' A' : n._i.toFixed(1) + ' A') : '';
       const b = n.cfg.voltage ? (n._v === null ? '– V' : n._v.toFixed(1) + ' V') : '';
       const hit = OPT.lim ? this._limits(n._v, n._i, null, n.cfg.current_max) : {};
-      return { t: [a, b].filter(Boolean).join(' · '), c: hit.v || hit.i ? this._lim.color : '' };
+      const tp = n.cfg.temperature ? this._temp(n.cfg.temperature) : '';
+      return { t: [a, b, tp].filter(Boolean).join(' · '), c: hit.v || hit.i ? this._lim.color : '' };
     };
     const sec = (n) => ({ t: n.cfg.secondary ? this._secText(n.cfg.secondary) : '' });
     const kv = {};
@@ -3933,7 +3934,9 @@ class FlowCardVAW extends HTMLElement {
     if (mx !== null && mx !== undefined && isNaN(Number(mx))) mx = this._num(mx, 'p');
     mx = Number(mx);
     const N = this._hsPv || 0;
-    const nk = Object.keys(kv).filter((k) => k.indexOf('solar_c') === 0).length;
+    // liefert kein einziges Panel einen Wert, leuchten alle nach der Gesamtleistung
+    const pk = Object.keys(kv).filter((k) => k.indexOf('solar_c') === 0);
+    const nk = pk.some((k) => kv[k].p !== null) ? pk.length : 0;
     for (let i = 0; i < N; i++) {
       const e = sr.getElementById('hpg_' + i);
       if (!e) continue;
@@ -5162,6 +5165,10 @@ class FlowCardVAW extends HTMLElement {
         // Leitung zum Haus in der Farbe der Quelle, die gerade am meisten liefert
         const hl = this._links.find((l) => l.id === 'h_home');
         const q = [[g2h, by.grid], [s2h, by.solar], [b2h, by.battery]].filter((x) => x[1] && x[0] > 0).sort((a, b) => b[0] - a[0])[0];
+        // Batterie-Leitung in der Lade- bzw. Entladefarbe
+        const bl = this._links.find((l) => l.id === 'h_battery');
+        if (bl && by.battery._dc) bl.ca = bl.cb = by.battery._dc;
+        else if (bl) bl.ca = bl.cb = by.battery.cfg.line_color || by.battery.cfg.color;
         if (hl) hl.ca = hl.cb = q ? q[1]._dc || q[1].cfg.line_color || q[1].cfg.color : by.home.cfg.line_color || by.home.cfg.color;
       }
       this._nodes.forEach((n) => { if (n.dev) FE[n.key] = n._p === null || n._p === undefined ? null : n._p; });
