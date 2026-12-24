@@ -492,6 +492,8 @@ Haus-Ansicht (Layout Haus):
                                         # Ergibt sich ein falsches Ende: tatsächlich geladene kWh durch die geladenen
                                         # Prozent teilen, mal 90. Manche Autos melden remaining deutlich zu lang,
                                         # dann nur capacity eintragen
+    updated: sensor.auto_ladestand      # optional: zeigt "aktualisiert 01:15". Zeitpunkt-Sensor oder ein Wert des Autos;
+                                        # dann zählt der Messzeitpunkt aus seinen Attributen, sonst die letzte Änderung
     target_soc: 80                      # optional: Ladeziel in % (Zahl oder Entität), Standard 100
     range: sensor.auto_reichweite
     person: person.max                  # Auto nur zeigen, wenn zuhause (auch Tracker, zone.home oder Liste); leer = immer.

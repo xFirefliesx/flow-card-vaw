@@ -3812,7 +3812,7 @@ class FlowCardVAW extends HTMLElement {
     }
     this._home = hm;
     nodes.push(hm);
-    add('car', 38, low, GAR ? [HS.gar.x0 + 38, HS.gar.y1 + 2, HS.gar.dz + 8] : [HS.cx + 46, HS.cy + 48, 8], c.car, { name: vawT('Auto'), color: '#26a69a' }, (GAR ? 2 : 1) + (c.car && (c.car.remaining || c.car.capacity) ? 1 : 0));
+    add('car', 38, low, GAR ? [HS.gar.x0 + 38, HS.gar.y1 + 2, HS.gar.dz + 8] : [HS.cx + 46, HS.cy + 48, 8], c.car, { name: vawT('Auto'), color: '#26a69a' }, (GAR ? 2 : 1) + (c.car && (c.car.remaining || c.car.capacity) ? 1 : 0) + (c.car && c.car.updated ? 1 : 0));
     const bot = nodes.filter((n) => n.y === low);
     let VH = Math.ceil(Math.max(...bot.map((n) => n.y + 26 * n.hs.fm + 16 * n.hs.fm * Math.max(1, n.hs.nl))));
     this._hsTl = null;
@@ -4107,7 +4107,7 @@ class FlowCardVAW extends HTMLElement {
     const col = vawEsc(n.cfg.color);
     if (n.key === 'car' && n.cfg.switch && swBtn) swBtn('car', n.cfg, n.x + h.w - 6, n.y + 2, 24, n.cfg.color);
     let ls = '';
-    for (let i = 0; i < 4; i++) ls += `<text id="hl_${n.key}_${i}" class="hsl" x="${f(n.x)}" y="${f(n.y + (21 + 16 * (i + 1)) * h.fm)}" style="font-size:${(13.5 * h.fm).toFixed(1)}px"></text>`;
+    for (let i = 0; i < 6; i++) ls += `<text id="hl_${n.key}_${i}" class="hsl" x="${f(n.x)}" y="${f(n.y + (21 + 16 * (i + 1)) * h.fm)}" style="font-size:${(13.5 * h.fm).toFixed(1)}px"></text>`;
     const vc = n.cfg.text_color ? `;fill:${vawEsc(n.cfg.text_color)}` : '';
     return `<g class="node" id="g_${n.key}"><path class="hll" d="${lead}"/><circle class="hla" id="ha_${n.key}" cx="${f(a[0])}" cy="${f(a[1])}" r="3.6" fill="${col}"/>`
       + `<rect class="hit" x="${f(n.x - 6)}" y="${f(top)}" width="${f(h.w + 8)}" height="${f(bot - top + 4)}" rx="8" fill="transparent"/>`
@@ -4168,6 +4168,32 @@ class FlowCardVAW extends HTMLElement {
     const day = t - now > 20 * 3600000 ? d.toLocaleDateString(VAW_LG === 'en' ? 'en-GB' : 'de-AT', { weekday: 'short' }).replace('.', '') + ' ' : '';
     const at = day + p2(d.getHours()) + ':' + p2(d.getMinutes());
     return to < 100 ? vawT(est ? '{0} % ca. {1}' : '{0} % um {1}', to, at) : vawT(est ? 'voll ca. {0}' : 'voll um {0}', at);
+  }
+
+  // Von wann sind die Fahrzeugdaten? car.updated ist ein Zeitpunkt, "Minuten seit ..." oder irgendein Wert des
+  // Autos: dann gilt der Messzeitpunkt aus seinen Attributen, sonst die letzte Aenderung in Home Assistant
+  _hseCarAge(id) {
+    const st = id && this._hass && !this._ttOn ? this._hass.states[id] : null;
+    if (!st || ['', 'unknown', 'unavailable'].includes(String(st.state).trim())) return '';
+    const now = this._hseNow();
+    const iso = (x) => (typeof x === 'string' && /^\d{4}-\d{2}-\d{2}[T ]\d/.test(x) ? Date.parse(x) : typeof x === 'number' && x > 1e9 ? (x > 1e12 ? x : x * 1000) : NaN);
+    const a = st.attributes || {};
+    const lu = Date.parse(st.last_updated || st.last_changed || '');
+    const u = String(a.unit_of_measurement || '').toLowerCase();
+    const f = /^(min|m$)/.test(u) ? 60000 : /^(h$|hour|std)/.test(u) ? 3600000 : /^(s$|sec|sek)/.test(u) ? 1000 : /^(d$|day|tag)/.test(u) ? 864e5 : 0;
+    let t = iso(isNaN(Number(st.state)) ? st.state : Number(st.state));
+    if (isNaN(t) && f && Number(st.state) >= 0) t = lu - Number(st.state) * f;
+    if (isNaN(t)) t = ['data_captured_at', 'captured_at', 'last_updated', 'last_update', 'updated_at', 'last_seen', 'timestamp'].map((k) => iso(a[k])).find((x) => !isNaN(x));
+    if (t === undefined) t = lu;
+    if (isNaN(t) || t > now + 3600000) return '';
+    const d = new Date(t);
+    const n = new Date(now);
+    const p2 = (x) => String(x).padStart(2, '0');
+    const at = p2(d.getHours()) + ':' + p2(d.getMinutes());
+    const wd = d.toDateString() === n.toDateString() ? '' : now - t < 6 * 864e5
+      ? d.toLocaleDateString(VAW_LG === 'en' ? 'en-GB' : 'de-AT', { weekday: 'short' }).replace('.', '') + ' '
+      : d.toLocaleDateString(VAW_LG === 'en' ? 'en-GB' : 'de-AT', { day: 'numeric', month: 'numeric' }) + ' ';
+    return vawT('aktualisiert {0}', wd + at);
   }
 
   // Ist jemand da? Eine Angabe oder eine Liste (einer genuegt); ohne Angabe gilt immer jemand als da
@@ -4303,7 +4329,7 @@ class FlowCardVAW extends HTMLElement {
       const u = sr.getElementById('hu_' + n.key);
       if (u && u.textContent !== unit) u.textContent = unit;
       const L = lines.filter((x) => x && x.t);
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 6; i++) {
         const e = sr.getElementById(`hl_${n.key}_${i}`);
         if (!e) continue;
         const q = L[i] || { t: '' };
@@ -4383,7 +4409,7 @@ class FlowCardVAW extends HTMLElement {
         // Tiefgarage: Tor in einer eigenen Zeile; ist das Auto weg, gehoert die Beschriftung der Garage
         this._hsGo = !!gar && !here;
         if (this._hsGo) set(n, gar.word, '', [{ t: vawT('Auto unterwegs') }]);
-        else set(n, ...head, [{ t: [st, rg].filter(Boolean).join(' · ') }, chg ? { t: this._hseCarEnd(n.cfg, soc, Math.abs(n._p)) } : null, gar ? { t: `${gn} ${gar.word}`, c: gar.line } : null, av(n), sec(n)]);
+        else set(n, ...head, [{ t: [st, rg].filter(Boolean).join(' · ') }, chg ? { t: this._hseCarEnd(n.cfg, soc, Math.abs(n._p)) } : null, gar ? { t: `${gn} ${gar.word}`, c: gar.line } : null, av(n), sec(n), { t: this._hseCarAge(n.cfg.updated) }]);
         if (gar) this._setTxt(sr.querySelector('#g_car .hn'), this._hsGo ? gn : n.cfg.name === undefined || n.cfg.name === null ? '' : String(n.cfg.name));
         ['hcar', gar ? '' : 'g_car', 'sw_car', 'l_h_car', 'lb_h_car', 'dot_h_car', 'dot_h_car_1', 'dot_h_car_2'].forEach((id) => {
           const e = id ? sr.getElementById(id) : null;
@@ -7465,7 +7491,7 @@ const VAW_SCHEMA = [
     vG(vE('soc', 'Ladestand (%)'), vE('power', 'Ladeleistung (W)', 'Z\u00e4hlt zum Hausverbrauch, wie ein Ger\u00e4t')),
     vG(vE('plugged', 'Angesteckt', 'Zeigt das Ladekabel auch ohne Leistung'), vE('range', 'Reichweite')),
     vG(vE('remaining', 'Restladezeit', 'Minuten, Stunden oder Zeitpunkt; zeigt beim Laden \u201evoll um \u2026\u201c'), vN('capacity', 'Akkugr\u00f6\u00dfe (kWh)', 'Sch\u00e4tzt das Ladeende, wenn keine Restladezeit da ist', { min: 1, max: 250, step: 0.1 })),
-    vN('target_soc', 'Ladeziel (%)', 'Standard 100', { min: 1, max: 100, step: 1 }),
+    vG(vN('target_soc', 'Ladeziel (%)', 'Standard 100', { min: 1, max: 100, step: 1 }), vE('updated', 'Letzte Aktualisierung', 'Zeitpunkt-Sensor oder ein Wert des Autos, z. B. der Ladestand; zeigt \u201eaktualisiert \u2026\u201c')),
     vG(vT('name', 'Name', 'Standard: Auto'), vT('color', 'Farbe der Leitung', 'Farbcode, z. B. #26a69a')),
     vG(vE('person', 'Nur zeigen, wenn zuhause', 'Person, Tracker oder zone.home; bei Ladeleistung immer sichtbar. Leer = immer'), vT('body_color', 'Lackfarbe', 'Farbcode, z. B. #8d97a5')),
     vG(vE('current', 'Strom (A)'), vE('voltage', 'Spannung (V)')),
@@ -7855,6 +7881,7 @@ function vawFromForm(data, prev) {
   if (d.type) out.type = d.type;
   return out;
 }
+
 
 
 // ----- Englische Texte -----
@@ -8402,6 +8429,9 @@ const VAW_EN = {
   'Standard #e53935': 'Default #e53935',
   'bis': 'to',
   'Standard 100': 'Default 100',
+  'aktualisiert {0}': 'updated {0}',
+  'Letzte Aktualisierung': 'Last update',
+  'Zeitpunkt-Sensor oder ein Wert des Autos, z. B. der Ladestand; zeigt „aktualisiert …“': 'Timestamp sensor or any value of the car, e.g. the state of charge; shows “updated …”',
 };
 // ----- Ende der englischen Texte -----
 

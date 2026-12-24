@@ -4,6 +4,7 @@
 
 - New: the card and the visual editor speak English. The language follows Home Assistant: German stays German, every other language gets English
 - New: end of charging in the house view. While the car is charging, its label shows "full at 03:40", taken from `car.remaining` (minutes, hours, seconds, hh:mm or a timestamp) or estimated from `car.capacity`, the state of charge and the charging power. `car.target_soc` sets a target below 100 %
+- New: `car.updated` shows when the car last reported its values, from a timestamp sensor or from any value of the car
 - New: devices in the open house move while they are running: the washing machine turns, the TV shows a picture, pots steam, the printer prints, network lights blink. Standby power does not count; `run_above` sets the threshold per device, `house.motion: false` switches it off
 - New: `house.vacuum` puts a robot vacuum with its dock into the open house. It drives while it is cleaning, stops when paused, and its light turns red on an error. `house.vacuum_floor` chooses the floor
 - Movement stops in calm mode and when the device is set to reduce motion
