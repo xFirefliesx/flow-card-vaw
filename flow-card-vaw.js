@@ -458,6 +458,45 @@ const VAW_CSS = `
         ha-card.hse .hsk2 circle:nth-child(2) { animation-delay: -2s; }
         ha-card.hse .hsk2 circle:nth-child(3) { animation-delay: -4s; }
         ha-card.hse.calm .hsk2 circle { animation: none; }
+        ha-card.hse .hdm { opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+        ha-card.hse .hdm.run { opacity: 1; }
+        ha-card.hse .hstm { fill: #ffffff; opacity: 0; }
+        ha-card.hse .hglo { opacity: 0.25; }
+        ha-card.hse .hbl { opacity: 0.2; }
+        ha-card.hse .htv2 { opacity: 0; }
+        ha-card.hse .hdrp { opacity: 0.8; }
+        ha-card.hse .hdm.run .hspin { animation: vaw-spin 2.6s linear infinite; }
+        ha-card.hse .hdm.run .htum { animation: vaw-tumble 9s ease-in-out infinite; }
+        ha-card.hse .hdm.run .hbob { animation: vaw-bob 1.6s ease-in-out infinite alternate; }
+        ha-card.hse .hdm.run .hswp { animation: vaw-sweep 2.4s ease-in-out infinite alternate; }
+        ha-card.hse .hdm.run .hstm { animation: vaw-steam 3.3s ease-out infinite; }
+        ha-card.hse .hdm.run .hglo { animation: vaw-glo 2.2s ease-in-out infinite alternate; }
+        ha-card.hse .hdm.run .hdrp { animation: vaw-drip 1.1s ease-in infinite; }
+        ha-card.hse .hdm.run .htv2 { animation: vaw-tv 14s ease-in-out infinite; }
+        ha-card.hse .hdm.run .hbl { animation: vaw-blink 1.9s steps(1) infinite; }
+        ha-card.hse .hdm.run .hty { animation: vaw-type 3.6s steps(9) infinite; }
+        ha-card.hse .hdm.run .hair { animation: vaw-air 1.5s ease-out infinite; }
+        ha-card.hse .hdm.run .hflk { animation: vaw-flame 0.9s ease-in-out infinite alternate; }
+        ha-card.hse .hdm.run .hprt { animation: vaw-print 1.7s ease-in-out infinite alternate; }
+        ha-card.hse [data-hv] { cursor: pointer; }
+        ha-card.hse .hvc.go { animation: vaw-robot 30s ease-in-out infinite; }
+        ha-card.hse .hvc.halt { animation-play-state: paused; }
+        ha-card.hse.calm .hdm *, ha-card.hse.calm .hvc { animation: none !important; }
+        @keyframes vaw-spin { to { transform: rotate(360deg); } }
+        @keyframes vaw-tumble { 0% { transform: rotate(0); } 42% { transform: rotate(900deg); } 50% { transform: rotate(900deg); } 92% { transform: rotate(0); } 100% { transform: rotate(0); } }
+        @keyframes vaw-bob { from { transform: translateY(-0.7px); } to { transform: translateY(0.7px); } }
+        @keyframes vaw-sweep { from { transform: translateX(0); } to { transform: translateX(17px); } }
+        @keyframes vaw-steam { 0% { opacity: 0; transform: translateY(0) scale(0.6); } 25% { opacity: 0.5; } 100% { opacity: 0; transform: translateY(-17px) scale(1.7); } }
+        @keyframes vaw-glo { from { opacity: 0.1; } to { opacity: 0.45; } }
+        @keyframes vaw-drip { from { transform: translateY(0); } to { transform: translateY(5px); opacity: 0; } }
+        @keyframes vaw-tv { 0%, 38% { opacity: 0; } 50%, 88% { opacity: 1; } 100% { opacity: 0; } }
+        @keyframes vaw-blink { 0% { opacity: 1; } 45% { opacity: 0.2; } 70% { opacity: 1; } 82% { opacity: 0.2; } }
+        @keyframes vaw-type { from { transform: scaleX(0); } 70%, to { transform: scaleX(1); } }
+        @keyframes vaw-air { from { opacity: 0.9; transform: translate(0, 0); } to { opacity: 0; transform: translate(-5px, 11px); } }
+        @keyframes vaw-flame { from { transform: scale(1, 0.8); } to { transform: scale(0.9, 1.12); } }
+        @keyframes vaw-print { from { transform: translate(0, 0); } to { transform: translate(15.6px, 9px); } }
+        @keyframes vaw-robot { 0%, 4% { transform: translate(0, 0); } 46%, 52% { transform: translate(155px, 89.5px); } 94%, 100% { transform: translate(0, 0); } }
+        @media (prefers-reduced-motion: reduce) { ha-card.hse .hdm *, ha-card.hse .hvc { animation: none !important; } }
         @keyframes vaw-smoke { from { transform: translate(-2px, 1px); } to { transform: translate(3px, -4px); } }
         @media (prefers-reduced-motion: reduce) { ha-card.hse .hsk2 circle { animation: none; } }
         .tbw { container-type: inline-size; padding: 10px 0 2px; position: relative; z-index: 2; }
@@ -506,7 +545,8 @@ class FlowCardVAW extends HTMLElement {
   }
 
   setConfig(config) {
-    if (!config) throw new Error('Keine Konfiguration');
+    this._lg = vawLang(this._realHass);
+    if (!config) throw new Error(vawT('Keine Konfiguration'));
     this._cfg0 = config;
     this._la = false;
     this._laTxt = false;
@@ -1018,6 +1058,11 @@ class FlowCardVAW extends HTMLElement {
     const prev = this._realHass;
     this._realHass = hass;
     this._hass = this._ttOn && this._ttOver ? this._ttMake(hass) : hass;
+    // Sprache umgestellt (oder beim ersten Zeichnen noch unbekannt): alles neu aufbauen
+    if (vawLang(hass) !== this._lg && this._cfg0) {
+      this._lg = VAW_LG;
+      this._applyCfg();
+    }
     // Home Assistant schickt hass bei JEDER Zustandsaenderung im ganzen System: nur neu zeichnen,
     // wenn sich eine Entitaet geaendert hat, die die Karte auch zeigt
     if (this._hassChanged(prev, hass)) this._update();
@@ -1099,12 +1144,12 @@ class FlowCardVAW extends HTMLElement {
   }
 
   _ttLabel(back) {
-    if (back <= 0) return 'Jetzt';
+    if (back <= 0) return vawT('Jetzt');
     const lang = (this._realHass && this._realHass.locale && this._realHass.locale.language) || undefined;
     const d = new Date(Date.now() - back * 60000);
     // ab 100 h in Tagen: _fmtDur zeigt dort nur noch "> 99 h" (Regler reicht bis 168 h)
     const ago = back >= 6000 ? Math.floor(back / 1440) + ' d ' + Math.floor((back % 1440) / 60) + ' h' : this._fmtDur(back / 60);
-    return d.toLocaleString(lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + ' \u00b7 vor ' + ago;
+    return d.toLocaleString(lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + ' \u00b7 ' + vawT('vor {0}', ago);
   }
 
   _ttGo(back) {
@@ -1446,7 +1491,7 @@ class FlowCardVAW extends HTMLElement {
       const rr = r >= 40 ? 12.5 : r >= 30 ? 11 : 9;
       this._sw.push({ key, entity: o.switch, confirm: o.switch_confirm === true, name: o.name });
       const k = (rr / 11).toFixed(2);
-      const swP = `<g class="sw un" id="sw_${key}" data-sw="${key}" transform="translate(${(x + r * 0.74).toFixed(1)} ${(y - r * 0.68).toFixed(1)})" style="--sc:${vawEsc(col)}"><title>${vawEsc(o.name || 'Schalter')} schalten</title><circle r="${rr + 5}" fill="transparent"/><circle class="swb" r="${rr}"/><path class="swi" transform="scale(${k})" d="M-3.6,-3.8 A5.2,5.2 0 1 0 3.6,-3.8 M0,-6.2 V-0.8"/></g>`;
+      const swP = `<g class="sw un" id="sw_${key}" data-sw="${key}" transform="translate(${(x + r * 0.74).toFixed(1)} ${(y - r * 0.68).toFixed(1)})" style="--sc:${vawEsc(col)}"><title>${vawEsc(vawT('{0} schalten', o.name || vawT('Schalter')))}</title><circle r="${rr + 5}" fill="transparent"/><circle class="swb" r="${rr}"/><path class="swi" transform="scale(${k})" d="M-3.6,-3.8 A5.2,5.2 0 1 0 3.6,-3.8 M0,-6.2 V-0.8"/></g>`;
       if (String(key).indexOf('st_') === 0) swSvgSt += swP;
       else swSvg += swP;
     };
@@ -1458,7 +1503,7 @@ class FlowCardVAW extends HTMLElement {
     };
     // Sammelkreis "Rest": Hausverbrauch minus alle Zonen und Ger\u00e4te (rest: true oder {name, icon, color, size, no_link})
     const restOn = c.rest === true || (c.rest && typeof c.rest === 'object');
-    const restDev = restOn ? { name: 'Rest', icon: 'mdi:dots-horizontal-circle-outline', color: '#9e9e9e', ...(typeof c.rest === 'object' ? c.rest : {}), rest: true } : null;
+    const restDev = restOn ? { name: vawT('Rest'), icon: 'mdi:dots-horizontal-circle-outline', color: '#9e9e9e', ...(typeof c.rest === 'object' ? c.rest : {}), rest: true } : null;
     const devs = (c.devices || []).concat(restDev ? [restDev] : []);
     const kidsCfg = c.solar && Array.isArray(c.solar.children) ? c.solar.children.slice(0, 10) : [];
     // Z\u00e4hlerst\u00e4nde (kWh) unter dem Netz-Kreis: grid.meter {import, export}
@@ -1504,7 +1549,7 @@ class FlowCardVAW extends HTMLElement {
       devs: (Array.isArray(z.devices) ? z.devices.slice(0, 40) : []).map((d) => (typeof d === 'string' ? { power: d } : d)),
     }));
     if (groups.length && devs.length) {
-      groups.push({ z: { name: c.devices_name || 'Sonstige', icon: 'mdi:dots-horizontal-circle-outline' }, devs });
+      groups.push({ z: { name: c.devices_name || vawT('Sonstige'), icon: 'mdi:dots-horizontal-circle-outline' }, devs });
     }
     const vert = this._layout() === 'vertical';
     // Schaltplan (layout: engineer): Symbole, Sammelschienen und Schriftfeld statt Kreisen
@@ -1537,7 +1582,7 @@ class FlowCardVAW extends HTMLElement {
     const KDIST = 38; // Abstand Ger\u00e4tekante -> Mitte der Unterger\u00e4te
     const kidListOf = (d) => (Array.isArray(d.children) ? d.children.slice(0, 6).map((x) => (typeof x === 'string' ? { power: x } : { ...x })) : []);
     const devKidsN = (d) => kidListOf(d).length;
-    const lblW = (d) => Math.ceil(7.6 * String(d.name || 'Ger\u00e4t').length);
+    const lblW = (d) => Math.ceil(7.6 * String(d.name || vawT('Ger\u00e4t')).length);
     const anyDK = groups.some((g) => g.devs.some(devKidsN)) || devs.some(devKidsN);
     const b = c.battery;
     let yoff = 0;
@@ -1600,22 +1645,22 @@ class FlowCardVAW extends HTMLElement {
       const khZ = Math.max(0, ...groups.flatMap((g) => g.devs.map((d) => (devKidsN(d) * DKG) / 2)));
       const DX = Math.max(anyPh ? Math.max(650 + ox, Math.round(ZX + 2 * hsP + 36)) : 650 + ox, khZ ? Math.round(ZX + 2 * khZ + 64) : 0);
       // Breite: genug Platz rechts f\u00fcr den l\u00e4ngsten Ger\u00e4tenamen
-      const maxDevLen = Math.max(0, ...groups.flatMap((g) => g.devs.map((d) => String(d.name || 'Ger\u00e4t').length)));
+      const maxDevLen = Math.max(0, ...groups.flatMap((g) => g.devs.map((d) => String(d.name || vawT('Ger\u00e4t')).length)));
       const maxKidLbl = Math.max(0, ...devs.filter(devKidsN).map(lblW));
       VW = groups.length
         ? Math.max(anyPh ? DX + 135 : 780 + ox, Math.ceil(DX + 56 + 7.6 * maxDevLen), Math.ceil(DX + khZ + 10))
         : Math.max(620 + ox, khD ? Math.ceil(devX + devR + 12 + maxKidLbl + 10) : 0, Math.ceil(devX + khD + 10));
-      add('grid', gx0 + ox, 180, 60, c.grid, { name: 'Netz', icon: 'mdi:transmission-tower', color: '#4c8dbe' });
-      add('solar', 230 + ox, 85, 52, c.solar, { name: 'Solar', icon: 'mdi:solar-power', color: '#ff9800', label_pos: kidsCfg.length ? 'right' : 'top' });
+      add('grid', gx0 + ox, 180, 60, c.grid, { name: vawT('Netz'), icon: 'mdi:transmission-tower', color: '#4c8dbe' });
+      add('solar', 230 + ox, 85, 52, c.solar, { name: vawT('Solar'), icon: 'mdi:solar-power', color: '#ff9800', label_pos: kidsCfg.length ? 'right' : 'top' });
       bFour = !!(b && (b.charge_power || b.discharge_power));
-      add('battery', 230 + ox, 295, batR, b, { name: 'Batterie', icon: 'mdi:battery', color: '#e91e63', label_pos: batKidsCfg.length ? 'right' : 'bottom' });
-      this._home = { key: 'home', x: 380 + ox, y: 180 + yoff, r: 56, cfg: { name: 'Haus', icon: 'mdi:home', color: '#1e88e5', ...(c.home || {}) } };
+      add('battery', 230 + ox, 295, batR, b, { name: vawT('Batterie'), icon: 'mdi:battery', color: '#e91e63', label_pos: batKidsCfg.length ? 'right' : 'bottom' });
+      this._home = { key: 'home', x: 380 + ox, y: 180 + yoff, r: 56, cfg: { name: vawT('Haus'), icon: 'mdi:home', color: '#1e88e5', ...(c.home || {}) } };
       nodes.push(this._home);
       if (!groups.length) {
         devs.forEach((d, i) => {
           const n = devs.length;
           const y = (n === 1 ? 180 : 180 - dSpanTot / 2 + i * dStep + devs.slice(0, i).reduce((a, dd) => a + dExtra(dd), 0)) + yoff;
-          nodes.push({ key: 'd' + i, x: devX, y, r: devR, dev: true, devKids: kidListOf(d), cfg: { name: 'Ger\u00e4t', icon: 'mdi:flash', color: PALETTE[i % PALETTE.length], ...(devKidsN(d) ? { label_pos: 'right' } : {}), ...d } });
+          nodes.push({ key: 'd' + i, x: devX, y, r: devR, dev: true, devKids: kidListOf(d), cfg: { name: vawT('Ger\u00e4t'), icon: 'mdi:flash', color: PALETTE[i % PALETTE.length], ...(devKidsN(d) ? { label_pos: 'right' } : {}), ...d } });
         });
       } else {
         groups.forEach((g, gi) => {
@@ -1628,11 +1673,11 @@ class FlowCardVAW extends HTMLElement {
           const zcfg = { ...g.z };
           delete zcfg.devices;
           delete zcfg.phases;
-          const zn = { key: 'z' + gi, x: ZX, y: zy, r: 44, dev: true, devNodes: [], phases: phasesOf(g.z), cfg: { name: 'Zone', icon: 'mdi:floor-plan', ...zcfg, color: zc } };
+          const zn = { key: 'z' + gi, x: ZX, y: zy, r: 44, dev: true, devNodes: [], phases: phasesOf(g.z), cfg: { name: vawT('Zone'), icon: 'mdi:floor-plan', ...zcfg, color: zc } };
           nodes.push(zn);
           let dy = y0;
           g.devs.forEach((d, j) => {
-            const dn = { key: 'z' + gi + 'd' + j, x: DX, y: dy, r: 32, dev: true, parent: zn, devKids: kidListOf(d), cfg: { name: 'Ger\u00e4t', icon: 'mdi:flash', label_pos: 'right', ...d, color: d.color || zc } };
+            const dn = { key: 'z' + gi + 'd' + j, x: DX, y: dy, r: 32, dev: true, parent: zn, devKids: kidListOf(d), cfg: { name: vawT('Ger\u00e4t'), icon: 'mdi:flash', label_pos: 'right', ...d, color: d.color || zc } };
             nodes.push(dn);
             zn.devNodes.push(dn);
             dy += DS + kExtraZ(d);
@@ -1650,7 +1695,7 @@ class FlowCardVAW extends HTMLElement {
         return { w: Math.max(kw, a + r + 10 + lblW(d) + 6) + 4, off: a + 2 };
       };
       const sumSlots = (g) => g.devs.reduce((a, d) => a + slotOf(d, 92, 32).w, 0);
-      const GWi = (g) => Math.max(150, sumSlots(g) + 10, Math.ceil(15 * String(g.z.name || 'Zone').length - 8)); // Breite der Zone mit ihren Ger\u00e4ten (und ihrem Namen)
+      const GWi = (g) => Math.max(150, sumSlots(g) + 10, Math.ceil(15 * String(g.z.name || vawT('Zone')).length - 8)); // Breite der Zone mit ihren Ger\u00e4ten (und ihrem Namen)
       const GW = (g) => GWi(g) + (phasesOf(g.z).length ? PHL : 0); // Breite einer Zone mit ihren Ger\u00e4ten
       let contentW = 620;
       if (groups.length) contentW = Math.max(620, groups.reduce((acc, g) => acc + GW(g), 0) + 40);
@@ -1669,10 +1714,10 @@ class FlowCardVAW extends HTMLElement {
       yoff = Math.max(kidsCfg.length || batKidsCfg.length ? 88 : 0, peakCfg || gridPhCfg.length ? 100 : 0) + (solRingOn || batRingOn ? 12 : 0); // Platz oben f\u00fcr Panels / Batterien / Spitze / Phasen / Ringe
       const topY = 100;
       const homeY = gridMeter ? 340 : 300; // bei Z\u00e4hlerstand mehr Platz unter dem Netz-Kreis
-      add('grid', cx, topY, 60, c.grid, { name: 'Netz', icon: 'mdi:transmission-tower', color: '#4c8dbe', label_pos: kidsCfg.length || peakCfg || gridMeter ? 'bottom' : 'top' });
-      add('solar', cx - SDs, topY, 52, c.solar, { name: 'Solar', icon: 'mdi:solar-power', color: '#ff9800', label_pos: kidsCfg.length ? 'left' : 'top' });
-      add('battery', cx + SDb, topY, batR, b, { name: 'Batterie', icon: 'mdi:battery', color: '#e91e63', label_pos: batKidsCfg.length ? 'right' : 'top' });
-      this._home = { key: 'home', x: cx, y: homeY + yoff, r: 56, cfg: { name: 'Haus', icon: 'mdi:home', color: '#1e88e5', label_pos: 'right', ...(c.home || {}) } };
+      add('grid', cx, topY, 60, c.grid, { name: vawT('Netz'), icon: 'mdi:transmission-tower', color: '#4c8dbe', label_pos: kidsCfg.length || peakCfg || gridMeter ? 'bottom' : 'top' });
+      add('solar', cx - SDs, topY, 52, c.solar, { name: vawT('Solar'), icon: 'mdi:solar-power', color: '#ff9800', label_pos: kidsCfg.length ? 'left' : 'top' });
+      add('battery', cx + SDb, topY, batR, b, { name: vawT('Batterie'), icon: 'mdi:battery', color: '#e91e63', label_pos: batKidsCfg.length ? 'right' : 'top' });
+      this._home = { key: 'home', x: cx, y: homeY + yoff, r: 56, cfg: { name: vawT('Haus'), icon: 'mdi:home', color: '#1e88e5', label_pos: 'right', ...(c.home || {}) } };
       nodes.push(this._home);
       const rowY = homeY + 150 + yoff + (anyPh ? PHV : 0);
       let bottom;
@@ -1681,7 +1726,7 @@ class FlowCardVAW extends HTMLElement {
         let sx = cx - devs.reduce((a, d) => a + slotOf(d, 100, 42).w, 0) / 2;
         devs.forEach((d, i) => {
           const sl = slotOf(d, 100, 42);
-          nodes.push({ key: 'd' + i, x: sx + sl.off, y: rowY, r: 42, dev: true, devKids: kidListOf(d), cfg: { name: 'Ger\u00e4t', icon: 'mdi:flash', color: PALETTE[i % PALETTE.length], label_pos: devKidsN(d) ? 'right' : 'bottom', ...d } });
+          nodes.push({ key: 'd' + i, x: sx + sl.off, y: rowY, r: 42, dev: true, devKids: kidListOf(d), cfg: { name: vawT('Ger\u00e4t'), icon: 'mdi:flash', color: PALETTE[i % PALETTE.length], label_pos: devKidsN(d) ? 'right' : 'bottom', ...d } });
           sx += sl.w;
         });
         bottom = n ? homeY + 150 + 42 + (anyDK ? 118 : 45) : homeY + 56 + 45;
@@ -1695,12 +1740,12 @@ class FlowCardVAW extends HTMLElement {
           const zcfg = { ...g.z };
           delete zcfg.devices;
           delete zcfg.phases;
-          const zn = { key: 'z' + gi, x: zx, y: rowY, r: 44, dev: true, devNodes: [], phases: phasesOf(g.z), cfg: { name: 'Zone', icon: 'mdi:floor-plan', ...zcfg, color: zc } };
+          const zn = { key: 'z' + gi, x: zx, y: rowY, r: 44, dev: true, devNodes: [], phases: phasesOf(g.z), cfg: { name: vawT('Zone'), icon: 'mdi:floor-plan', ...zcfg, color: zc } };
           nodes.push(zn);
           let sx = zx - sumSlots(g) / 2;
           g.devs.forEach((d, j) => {
             const sl = slotOf(d, 92, 32);
-            const dn = { key: 'z' + gi + 'd' + j, x: sx + sl.off, y: rowY + DYV, r: 32, dev: true, parent: zn, devKids: kidListOf(d), cfg: { name: 'Ger\u00e4t', icon: 'mdi:flash', label_pos: devKidsN(d) ? 'right' : 'bottom', ...d, color: d.color || zc } };
+            const dn = { key: 'z' + gi + 'd' + j, x: sx + sl.off, y: rowY + DYV, r: 32, dev: true, parent: zn, devKids: kidListOf(d), cfg: { name: vawT('Ger\u00e4t'), icon: 'mdi:flash', label_pos: devKidsN(d) ? 'right' : 'bottom', ...d, color: d.color || zc } };
             sx += sl.w;
             nodes.push(dn);
             zn.devNodes.push(dn);
@@ -2091,7 +2136,7 @@ class FlowCardVAW extends HTMLElement {
     }
     if (peakCfg) {
       const okC = peakCfg.ok_color || '#43a047';
-      makeKids(by.grid, [{ ...peakCfg, color: okC, name: peakCfg.name || 'Spitze 15 min' }], 'peak_c', vert ? 'above' : 'below', 'm', { shiftX: shiftPeak, fan: gridFan });
+      makeKids(by.grid, [{ ...peakCfg, color: okC, name: peakCfg.name || vawT('Spitze 15 min') }], 'peak_c', vert ? 'above' : 'below', 'm', { shiftX: shiftPeak, fan: gridFan });
     }
     // Phasen \u00fcber den Zonen: kleine Kreise (Standard: Strom flie\u00dft von der Zone zur Phase = Aufteilung der Zonenleistung)
     nodes.filter((n) => n.phases && n.phases.length).forEach((zn) => {
@@ -2327,8 +2372,8 @@ class FlowCardVAW extends HTMLElement {
           g2 = [s0.x + ((e0.x - s0.x) * 2) / 3, s0.y + ((e0.y - s0.y) * 2) / 3];
         }
         this._lnG[l.id] = [g1, g2];
-        lnhSvg += `<circle class="lnh" data-ln="${l.id}" data-c="1" r="7" cx="${g1[0].toFixed(1)}" cy="${g1[1].toFixed(1)}"><title>Ecke am Startkreis</title></circle>`
-          + `<circle class="lnh" data-ln="${l.id}" data-c="2" r="7" cx="${g2[0].toFixed(1)}" cy="${g2[1].toFixed(1)}"><title>Ecke am Zielkreis</title></circle>`;
+        lnhSvg += `<circle class="lnh" data-ln="${l.id}" data-c="1" r="7" cx="${g1[0].toFixed(1)}" cy="${g1[1].toFixed(1)}"><title>${vawT('Ecke am Startkreis')}</title></circle>`
+          + `<circle class="lnh" data-ln="${l.id}" data-c="2" r="7" cx="${g2[0].toFixed(1)}" cy="${g2[1].toFixed(1)}"><title>${vawT('Ecke am Zielkreis')}</title></circle>`;
       }
     });
     if (c.line_corners === 'square') links.forEach((l) => { l.d = l.d.replace(/Q(-?[\d.]+),(-?[\d.]+) (-?[\d.]+),(-?[\d.]+)/g, 'L$1,$2 L$3,$4'); });
@@ -2681,20 +2726,20 @@ class FlowCardVAW extends HTMLElement {
       const nX = (this._engWx() || !this._realHass ? 1 : 0) + (I0.self_consumption ? 1 : 0) + (I0.battery_time ? 1 : 0) + (I0.co2_entity || I0.co2 ? 1 : 0) + (c.grid && c.grid.price ? 1 : 0) + (Array.isArray(I0.items) ? Math.min(8, I0.items.length) : 0) + stCfg.filter((o) => o.show.includes('info')).length;
       tbRows = 1 + Math.ceil(nX / 6);
       const cell = (lbl, id, cls) => `<div class="tbc${cls ? ' ' + cls : ''}"><div class="tbl">${esc(lbl)}</div><div class="tbv"${id ? ` id="${id}"` : ''}>${id ? '\u2013' : ''}</div></div>`;
-      const ttl = c.title === undefined || c.title === null || c.title === '' ? 'Energiefluss' : String(c.title);
+      const ttl = c.title === undefined || c.title === null || c.title === '' ? vawT('Energiefluss') : String(c.title);
       tbHtml = `<div class="tbw"><div class="tb">`
-        + `<div class="tbc tt"><div class="tbl">Titel</div><div class="tbv">${esc(ttl)}</div></div>`
-        + cell('Datum', 'tb_date') + cell('Uhrzeit', 'tb_time') + cell('In Betrieb', 'tb_load') + cell('Autark', 'tb_aut')
+        + `<div class="tbc tt"><div class="tbl">${vawT('Titel')}</div><div class="tbv">${esc(ttl)}</div></div>`
+        + cell(vawT('Datum'), 'tb_date') + cell(vawT('Uhrzeit'), 'tb_time') + cell(vawT('In Betrieb'), 'tb_load') + cell(vawT('Autark'), 'tb_aut')
         + '<div class="tbx info"></div></div></div>';
     }
     const viewsL = this._views || [];
     const tabsHtml = viewsL.length > 1
-      ? `<div class="tabs">${viewsL.map((v, i) => `<button class="tab${i === this._vi ? ' on' : ''}" data-vi="${i}">${v.icon ? `<ha-icon icon="${esc(v.icon)}"></ha-icon>` : ''}<span>${esc(v.name || 'Ansicht ' + (i + 1))}</span></button>`).join('')}</div>`
+      ? `<div class="tabs">${viewsL.map((v, i) => `<button class="tab${i === this._vi ? ' on' : ''}" data-vi="${i}">${v.icon ? `<ha-icon icon="${esc(v.icon)}"></ha-icon>` : ''}<span>${esc(v.name || vawT('Ansicht {0}', i + 1))}</span></button>`).join('')}</div>`
       : '';
     const laYaml = () => {
       const P = this._pos || {};
       const ks = Object.keys(P).filter((k) => vawPosUsed(P[k]));
-      const vn = viewsL.length > 1 && viewsL[this._vi] ? '# in Ansicht "' + (viewsL[this._vi].name || this._vi + 1) + '" (unter views) einfuegen\n' : '';
+      const vn = viewsL.length > 1 && viewsL[this._vi] ? vawT('# in Ansicht "{0}" (unter views) einfuegen', viewsL[this._vi].name || this._vi + 1) + '\n' : '';
       const ind = SCH ? '    ' : '  ';
       const one = (k) => {
         const q = P[k];
@@ -2708,14 +2753,14 @@ class FlowCardVAW extends HTMLElement {
     };
     this._laYamlText = laYaml;
     // Positionen gelten je Fenster-Ausrichtung: Knopf, der sie in die andere uebernimmt
-    const laOth = this._orient() === 'v' ? 'quer' : 'hochkant';
-    const laHtml = (c.layout_assistant === true ? `<div class="labtn${this._la ? ' on' : ''}" data-act="la" title="Layout bearbeiten"><ha-icon icon="mdi:cursor-move"></ha-icon></div>` : '')
-      + (this._la ? `${this._laTxt ? `<textarea class="lat" readonly>${esc(laYaml())}</textarea>` : ''}<div class="labar"><span>${ENG ? 'Symbole ziehen' : HSE ? 'Beschriftungen ziehen' : 'Kreise ziehen'}${this._posShared() ? ' · <b class="lawarn">Eine andere Karte nutzt denselben Speicherplatz: layout_id setzen</b>' : ''}</span><button data-act="lagrid">Raster ${this._laGrid === false ? 'aus' : 'an'}</button><button data-act="laflip" title="Diese Anordnung auch f\u00fcr ${laOth} \u00fcbernehmen">${this._laFlip ? '\u00dcbernommen' : 'f\u00fcr ' + laOth + ' \u00fcbernehmen'}</button><button data-act="laundo"${this._laU && this._laU.length ? '' : ' disabled'} title="Letzten Schritt zur\u00fccknehmen">R\u00fcckg\u00e4ngig</button><button data-act="lareset" title="Alle Positionen dieser Ansicht und Ausrichtung verwerfen">Zur\u00fccksetzen</button><button data-act="lacopy">YAML</button><button data-act="ladone">Fertig</button></div>` : '');
+    const laOth = vawT(this._orient() === 'v' ? 'quer' : 'hochkant');
+    const laHtml = (c.layout_assistant === true ? `<div class="labtn${this._la ? ' on' : ''}" data-act="la" title="${vawT('Layout bearbeiten')}"><ha-icon icon="mdi:cursor-move"></ha-icon></div>` : '')
+      + (this._la ? `${this._laTxt ? `<textarea class="lat" readonly>${esc(laYaml())}</textarea>` : ''}<div class="labar"><span>${ENG ? vawT('Symbole ziehen') : HSE ? vawT('Beschriftungen ziehen') : vawT('Kreise ziehen')}${this._posShared() ? ' · <b class="lawarn">' + vawT('Eine andere Karte nutzt denselben Speicherplatz: layout_id setzen') + '</b>' : ''}</span><button data-act="lagrid">${vawT(this._laGrid === false ? 'Raster aus' : 'Raster an')}</button><button data-act="laflip" title="${vawT('Diese Anordnung auch f\u00fcr {0} \u00fcbernehmen', laOth)}">${this._laFlip ? vawT('\u00dcbernommen') : vawT('f\u00fcr {0} \u00fcbernehmen', laOth)}</button><button data-act="laundo"${this._laU && this._laU.length ? '' : ' disabled'} title="${vawT('Letzten Schritt zur\u00fccknehmen')}">${vawT('R\u00fcckg\u00e4ngig')}</button><button data-act="lareset" title="${vawT('Alle Positionen dieser Ansicht und Ausrichtung verwerfen')}">${vawT('Zur\u00fccksetzen')}</button><button data-act="lacopy">YAML</button><button data-act="ladone">${vawT('Fertig')}</button></div>` : '');
     const ttHrs = this._ttHours();
     const ttHtml = c.time_travel === true
       ? (this._ttOn
-        ? `<div class="ttbar"><input type="range" class="tts" min="0" max="${ttHrs * 60}" step="5" value="${ttHrs * 60 - (this._ttMin || 0)}"><span class="ttl">${this._ttLabel(this._ttMin || 0)}</span><button data-act="ttnow">Jetzt</button><div class="ttx" data-act="tt" title="Schlie\u00dfen"><ha-icon icon="mdi:close"></ha-icon></div></div>`
-        : `<div class="ttbtn" data-act="tt" title="Zeitreise"><ha-icon icon="mdi:history"></ha-icon></div>`)
+        ? `<div class="ttbar"><input type="range" class="tts" min="0" max="${ttHrs * 60}" step="5" value="${ttHrs * 60 - (this._ttMin || 0)}"><span class="ttl">${this._ttLabel(this._ttMin || 0)}</span><button data-act="ttnow">${vawT('Jetzt')}</button><div class="ttx" data-act="tt" title="${vawT('Schlie\u00dfen')}"><ha-icon icon="mdi:close"></ha-icon></div></div>`
+        : `<div class="ttbtn" data-act="tt" title="${vawT('Zeitreise')}"><ha-icon icon="mdi:history"></ha-icon></div>`)
       : '';
     // Harte Klammer: waehrend eines Zugs bekommt die Zeichenflaeche exakt die Masse des
     // letzten ruhenden Durchlaufs. Im Vollbild sitzt der Inhalt mittig - dort verschiebt
@@ -2766,9 +2811,9 @@ class FlowCardVAW extends HTMLElement {
             ${SO ? '<div style="display:none">' + icons + stbIcons + '</div>' + stIcons : icons + stIcons + stbIcons}
           </div>${hsePk}
         </div>
-        ${OPT.zoom ? `<div class="zbtns${c.fullscreen_button === false ? ' nofs' : ''}"><div class="zb zr" data-z="r" title="Zoom zur\u00fccksetzen"><ha-icon icon="mdi:fit-to-screen-outline"></ha-icon></div><div class="zb" data-z="-" title="Verkleinern"><ha-icon icon="mdi:magnify-minus-outline"></ha-icon></div><div class="zb" data-z="+" title="Vergr\u00f6\u00dfern"><ha-icon icon="mdi:magnify-plus-outline"></ha-icon></div></div>` : ''}
+        ${OPT.zoom ? `<div class="zbtns${c.fullscreen_button === false ? ' nofs' : ''}"><div class="zb zr" data-z="r" title="${vawT('Zoom zur\u00fccksetzen')}"><ha-icon icon="mdi:fit-to-screen-outline"></ha-icon></div><div class="zb" data-z="-" title="${vawT('Verkleinern')}"><ha-icon icon="mdi:magnify-minus-outline"></ha-icon></div><div class="zb" data-z="+" title="${vawT('Vergr\u00f6\u00dfern')}"><ha-icon icon="mdi:magnify-plus-outline"></ha-icon></div></div>` : ''}
         ${TB ? tbHtml : infoOn ? '<div class="info"></div>' : ''}
-        ${c.fullscreen_button === false ? '' : '<div class="fsbtn" title="Vollbild"><ha-icon icon="mdi:fullscreen"></ha-icon></div>'}
+        ${c.fullscreen_button === false ? '' : `<div class="fsbtn" title="${vawT('Vollbild')}"><ha-icon icon="mdi:fullscreen"></ha-icon></div>`}
         ${laHtml}
         ${ttHtml}
       </ha-card>`;
@@ -3057,6 +3102,13 @@ class FlowCardVAW extends HTMLElement {
           this._stClick(sg.getAttribute('data-st'));
           return;
         }
+        // Haus-Ansicht: Saugroboter
+        if (e.target.closest && e.target.closest('[data-hv]')) {
+          e.stopPropagation();
+          const vc = this._hseVac();
+          if (vc && OPT.tap) this._moreInfo(vc.entity);
+          return;
+        }
         // Haus-Ansicht: Garagentor schalten
         if (e.target.closest && e.target.closest('[data-hg]')) {
           e.stopPropagation();
@@ -3195,11 +3247,11 @@ class FlowCardVAW extends HTMLElement {
     const invOn = src && c.inverter !== false;
     const obj = (o) => (o && typeof o === 'object' ? o : {});
     const mk = (key, cfg, def, sym) => ({ key, x: 0, y: 0, r: 22, szf: 1, cfg: { ...def, ...obj(cfg) }, eng: { sym, kids: [], ann: [] } });
-    const grid = hasG ? mk('grid', c.grid, { name: 'Netz', icon: 'mdi:transmission-tower', color: E.grid }, 'pylon') : null;
-    const solar = hasS ? mk('solar', c.solar, { name: 'Solar', icon: 'mdi:solar-power', color: E.solar }, 'pv') : null;
-    const bat = hasB ? mk('battery', c.battery, { name: 'Batterie', icon: 'mdi:battery', color: E.battery }, 'battery') : null;
-    const inv = invOn ? mk('inverter', c.inverter, { name: 'Wechselrichter', icon: 'mdi:sine-wave', color: E.inverter }, 'inverter') : null;
-    const home = mk('home', c.home, { name: 'Haus', icon: 'mdi:home', color: E.home }, 'house');
+    const grid = hasG ? mk('grid', c.grid, { name: vawT('Netz'), icon: 'mdi:transmission-tower', color: E.grid }, 'pylon') : null;
+    const solar = hasS ? mk('solar', c.solar, { name: vawT('Solar'), icon: 'mdi:solar-power', color: E.solar }, 'pv') : null;
+    const bat = hasB ? mk('battery', c.battery, { name: vawT('Batterie'), icon: 'mdi:battery', color: E.battery }, 'battery') : null;
+    const inv = invOn ? mk('inverter', c.inverter, { name: vawT('Wechselrichter'), icon: 'mdi:sine-wave', color: E.inverter }, 'inverter') : null;
+    const home = mk('home', c.home, { name: vawT('Haus'), icon: 'mdi:home', color: E.home }, 'house');
     // Spalten und Zeilen (yH = Haus, darueber das Netz)
     const xS = 0;
     // ohne Wechselrichter-Symbol liegen zwei Schienen zwischen den Spalten: etwas mehr Platz
@@ -3237,7 +3289,7 @@ class FlowCardVAW extends HTMLElement {
       lastY = y0 + (n - 1) * KROW;
     });
     // Netz: 15-Minuten-Spitze als Zaehler-Symbol daneben, Phasen als Textzeile darunter
-    if (grid && peakCfg) grid.eng.kids = [{ id: 'peak_c0', o: { ...peakCfg, name: peakCfg.name || 'Spitze 15 min' }, dx: src ? COL : -COL, dy: 0, sym: 'meter', peak: true }];
+    if (grid && peakCfg) grid.eng.kids = [{ id: 'peak_c0', o: { ...peakCfg, name: peakCfg.name || vawT('Spitze 15 min') }, dx: src ? COL : -COL, dy: 0, sym: 'meter', peak: true }];
     if (grid) grid.eng.ann = gridPhCfg.map((o, i) => ({ id: 'gph_' + i, o }));
     // Belegung je Spalte (Spalte 1 = rechts neben dem Haus)
     const occ = {};
@@ -3287,7 +3339,7 @@ class FlowCardVAW extends HTMLElement {
     kidsH.forEach((k) => {
       if (k.t === 'd') {
         const d = k.d;
-        const n = { key: 'd' + k.i, x: home.x + COL, y: k.y, r: 22, szf: 1, dev: true, devKids: kidListOf(d), cfg: { name: 'Gerät', icon: 'mdi:flash', ...d, color: E.load }, eng: { sym: this._engSymOf(d), ann: [] } };
+        const n = { key: 'd' + k.i, x: home.x + COL, y: k.y, r: 22, szf: 1, dev: true, devKids: kidListOf(d), cfg: { name: vawT('Gerät'), icon: 'mdi:flash', ...d, color: E.load }, eng: { sym: this._engSymOf(d), ann: [] } };
         n.eng.kids = devKids(n);
         nodes.push(n);
         return;
@@ -3296,11 +3348,11 @@ class FlowCardVAW extends HTMLElement {
       const zcfg = { ...g.z };
       delete zcfg.devices;
       delete zcfg.phases;
-      const zn = { key: 'z' + k.gi, x: home.x + COL, y: k.y, r: 22, szf: 1, dev: true, devNodes: [], phases: phasesOf(g.z), cfg: { name: 'Zone', icon: 'mdi:floor-plan', ...zcfg, color: E.meter }, eng: { sym: VAW_ENG_SYM[zcfg.symbol] ? this._engSymOf(zcfg, 'board') : 'board', kids: [] } };
+      const zn = { key: 'z' + k.gi, x: home.x + COL, y: k.y, r: 22, szf: 1, dev: true, devNodes: [], phases: phasesOf(g.z), cfg: { name: vawT('Zone'), icon: 'mdi:floor-plan', ...zcfg, color: E.meter }, eng: { sym: VAW_ENG_SYM[zcfg.symbol] ? this._engSymOf(zcfg, 'board') : 'board', kids: [] } };
       zn.eng.ann = zn.phases.map((o, i) => ({ id: zn.key + 'p' + i, o: { ...o, invert: o.invert === undefined ? true : o.invert } }));
       nodes.push(zn);
       k.zl.out.forEach((q) => {
-        const dn = { key: zn.key + 'd' + q.j, x: home.x + 2 * COL, y: k.y + q.y, r: 22, szf: 1, dev: true, parent: zn, devKids: kidListOf(q.d), cfg: { name: 'Gerät', icon: 'mdi:flash', ...q.d, color: E.load }, eng: { sym: this._engSymOf(q.d), ann: [] } };
+        const dn = { key: zn.key + 'd' + q.j, x: home.x + 2 * COL, y: k.y + q.y, r: 22, szf: 1, dev: true, parent: zn, devKids: kidListOf(q.d), cfg: { name: vawT('Gerät'), icon: 'mdi:flash', ...q.d, color: E.load }, eng: { sym: this._engSymOf(q.d), ann: [] } };
         dn.eng.kids = devKids(dn);
         nodes.push(dn);
         zn.devNodes.push(dn);
@@ -3541,7 +3593,7 @@ class FlowCardVAW extends HTMLElement {
       const a = ws && ws.attributes ? ws.attributes : {};
       const t = parseFloat(a.temperature);
       if (!isNaN(t)) v = t.toFixed(1) + String(a.temperature_unit || '°C');
-      cells.push({ l: 'Wetter', w: ws ? ICO[ws.state] || '\u{1F321}️' : '', v, e: ws ? wx : null });
+      cells.push({ l: vawT('Wetter'), w: ws ? ICO[ws.state] || '\u{1F321}️' : '', v, e: ws ? wx : null });
     }
     chips.forEach((q) => {
       // Status: der Name steht schon als Beschriftung, im Wert nur der Zustand
@@ -3599,10 +3651,10 @@ class FlowCardVAW extends HTMLElement {
     };
     for (const n of this._nodes) {
       const k = n.key;
-      if (k === 'solar') set(k, F(v.S), on(v.S) ? 'Erzeugung' : 'Keine Erzeugung', on(v.S) ? E.ok : muted, E.solar);
+      if (k === 'solar') set(k, F(v.S), on(v.S) ? vawT('Erzeugung') : vawT('Keine Erzeugung'), on(v.S) ? E.ok : muted, E.solar);
       else if (k === 'battery') {
-        let st = on(v.Bi) && v.Bi > v.Bo ? 'Laden' : on(v.Bo) ? 'Entladen' : 'Bereit';
-        const sc = st === 'Laden' ? E.ok : st === 'Entladen' ? E.warn : muted;
+        let st = on(v.Bi) && v.Bi > v.Bo ? vawT('Laden') : on(v.Bo) ? vawT('Entladen') : vawT('Bereit');
+        const sc = st === vawT('Laden') ? E.ok : st === vawT('Entladen') ? E.warn : muted;
         if (v.socAll !== null && v.socAll !== undefined) st += ' · ' + Math.round(v.socAll) + ' %';
         set(k, n._in === null && n._out === null ? '–' : F(Math.abs(v.Bo - v.Bi)), st, sc, E.battery);
         lvl(k, v.socAll, sc === E.ok && on(v.Bi));
@@ -3611,18 +3663,18 @@ class FlowCardVAW extends HTMLElement {
         const p = n._p !== null && n._p !== undefined ? n._p : Math.max(0, v.S + v.Bo - v.Bi);
         set(k, F(p), '', '', E.inverter);
       } else if (k === 'grid') {
-        if (on(v.Gi) && v.Gi >= v.Go) set(k, F(v.Gi), 'Bezug', E.warn, E.grid);
-        else if (on(v.Go)) set(k, F(v.Go), 'Einspeisung', E.ok, E.grid);
+        if (on(v.Gi) && v.Gi >= v.Go) set(k, F(v.Gi), vawT('Bezug'), E.warn, E.grid);
+        else if (on(v.Go)) set(k, F(v.Go), vawT('Einspeisung'), E.ok, E.grid);
         else set(k, n._in === null && n._out === null ? '–' : F(0), '', '', E.grid);
-      } else if (k === 'home') set(k, F(v.H), 'Verbrauch', muted, E.home);
-      else if (/^z\d+$/.test(k)) set(k, F(n._p), on(n._p) ? 'Aktiv' : '', muted, n.eng && (n.eng.sym === 'board' || n.eng.sym === 'meter') ? E.meter : on(n._p) ? E.load : E.idle);
+      } else if (k === 'home') set(k, F(v.H), vawT('Verbrauch'), muted, E.home);
+      else if (/^z\d+$/.test(k)) set(k, F(n._p), on(n._p) ? vawT('Aktiv') : '', muted, n.eng && (n.eng.sym === 'board' || n.eng.sym === 'meter') ? E.meter : on(n._p) ? E.load : E.idle);
       else if (n.dev && n._isM) {
         // Z\u00e4hlerstand: kWh zeigen, aktiv solange die Zone davor Leistung zieht
         const a = !!n.parent && on(n.parent._p);
-        set(k, this._fmtKwh(n._mtr, n.cfg.decimals), 'Z\u00e4hlerstand', muted, a ? E.load : E.idle);
+        set(k, this._fmtKwh(n._mtr, n.cfg.decimals), vawT('Z\u00e4hlerstand'), muted, a ? E.load : E.idle);
       } else if (n.dev) {
         const a = on(n._p);
-        set(k, F(n._p), a ? (n.eng && n.eng.sym === 'car' ? 'Laden' : 'Verbrauch') : '', muted, a ? E.load : E.idle);
+        set(k, F(n._p), a ? (n.eng && n.eng.sym === 'car' ? vawT('Laden') : vawT('Verbrauch')) : '', muted, a ? E.load : E.idle);
       }
       if (n.eng && n.eng.ann && n.eng.ann.length) {
         const ea = sr.getElementById('ea_' + k);
@@ -3647,17 +3699,17 @@ class FlowCardVAW extends HTMLElement {
       if (kd.ann || id === 'peak_c0') return;
       const x = kv[id];
       if (!x) return;
-      if (id.indexOf('solar_c') === 0) set(id, F(x.p), on(x.p) ? 'Erzeugung' : '', E.ok, E.solar);
+      if (id.indexOf('solar_c') === 0) set(id, F(x.p), on(x.p) ? vawT('Erzeugung') : '', E.ok, E.solar);
       else if (id.indexOf('bat_c') === 0) {
         const soc = x.s === null ? '' : Math.round(x.s) + ' %';
         lvl(id, x.s, kd.o.power && x.p !== null && x.p <= -thr);
         if (kd.o.power) {
-          const st = x.p !== null && x.p <= -thr ? 'Laden' : x.p !== null && x.p >= thr ? 'Entladen' : '';
-          set(id, x.p === null ? '–' : F(Math.abs(x.p)), st + (st && soc ? ' · ' : '') + soc, st === 'Laden' ? E.ok : st ? E.warn : muted, E.battery);
+          const st = x.p !== null && x.p <= -thr ? vawT('Laden') : x.p !== null && x.p >= thr ? vawT('Entladen') : '';
+          set(id, x.p === null ? '–' : F(Math.abs(x.p)), st + (st && soc ? ' · ' : '') + soc, st === vawT('Laden') ? E.ok : st ? E.warn : muted, E.battery);
         } else set(id, soc || '–', '', '', E.battery);
       } else {
         const a = on(x.p);
-        set(id, F(x.p), a ? 'Verbrauch' : '', muted, a ? E.load : E.idle);
+        set(id, F(x.p), a ? vawT('Verbrauch') : '', muted, a ? E.load : E.idle);
       }
     });
     // 15-Minuten-Spitze: Monatsmaximum als Wert, die laufende Viertelstunde als Zustand
@@ -3669,7 +3721,7 @@ class FlowCardVAW extends HTMLElement {
       const warnAt = (pc.warn_at !== undefined ? Number(pc.warn_at) : 90) / 100;
       const st = fr >= 1 ? 'alert' : fr >= warnAt ? 'warn' : 'ok';
       const col = st === 'ok' ? (vawSafeCss(pc.ok_color) ? pc.ok_color : E.meter) : st === 'warn' ? (vawSafeCss(pc.warn_color) ? pc.warn_color : E.warn) : vawSafeCss(pc.alert_color) ? pc.alert_color : E.alert;
-      set('peak_c0', this._kw(mx, true), lv === null ? '' : 'jetzt ' + this._kw(lv, true), st === 'ok' ? muted : col, col);
+      set('peak_c0', this._kw(mx, true), lv === null ? '' : vawT('jetzt {0}', this._kw(lv, true)), st === 'ok' ? muted : col, col);
       const sy = sr.getElementById('sy_peak_c0');
       if (sy) sy.classList.toggle('alert', st === 'alert');
     }
@@ -3701,7 +3753,7 @@ class FlowCardVAW extends HTMLElement {
       const MO = ['Jän.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
       const p2 = (q) => String(q).padStart(2, '0');
       const txt = {
-        tb_date: `${WD[d.getDay()]}. ${d.getDate()}. ${MO[d.getMonth()]}`,
+        tb_date: VAW_LG === 'en' ? d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : `${WD[d.getDay()]}. ${d.getDate()}. ${MO[d.getMonth()]}`,
         tb_time: p2(d.getHours()) + ':' + p2(d.getMinutes()) + (c.time_seconds === true ? ':' + p2(d.getSeconds()) : ''),
         tb_load: F(v.H),
         tb_aut: v.H > 0 ? Math.round(Math.max(0, Math.min(100, 100 * (1 - v.Gi / v.H)))) + '%' : '–',
@@ -3748,10 +3800,10 @@ class FlowCardVAW extends HTMLElement {
     };
     const HS = this._hsG;
     const low = (CUT ? this._hsO.y + 240 : 462 + up) + (GAR ? 86 : 0); // Grundlinie der unteren Reihe
-    add('grid', CUT ? 440 : 424, low, [HS.mx, HS.my, 0], c.grid, { name: 'Netz', color: '#4c8dbe' }, 1 + (peakCfg ? 1 : 0) + (peakCfg && !(c.house && c.house.peak_guard === false) ? 1 : 0));
-    add('solar', CUT ? 316 : GAR ? 304 : 290, 36 + up, [HS.X * 0.78, 58, HS.H + HS.R * 0.44], c.solar, { name: 'Solar', color: '#ff9800' }, 0);
-    add('battery', CUT ? 420 : GAR ? 422 : 406, (CUT ? 172 : 160) + up, [HS.X + 22, 17, 52], c.battery, { name: 'Batterie', color: '#e91e63' }, 1);
-    const hm = { key: 'home', x: CUT ? 246 : 230, y: low, r: 40, szf: 1, cfg: { name: 'Haus', color: '#1e88e5', ...obj(c.home) }, hs: { at: CUT ? [HS.X + 2, HS.Y - 12, 24] : [HS.hx, HS.Y + 5, 34], fm: 1, nl: 0, w: 96 } };
+    add('grid', CUT ? 440 : 424, low, [HS.mx, HS.my, 0], c.grid, { name: vawT('Netz'), color: '#4c8dbe' }, 1 + (peakCfg ? 1 : 0) + (peakCfg && !(c.house && c.house.peak_guard === false) ? 1 : 0));
+    add('solar', CUT ? 316 : GAR ? 304 : 290, 36 + up, [HS.X * 0.78, 58, HS.H + HS.R * 0.44], c.solar, { name: vawT('Solar'), color: '#ff9800' }, 0);
+    add('battery', CUT ? 420 : GAR ? 422 : 406, (CUT ? 172 : 160) + up, [HS.X + 22, 17, 52], c.battery, { name: vawT('Batterie'), color: '#e91e63' }, 1);
+    const hm = { key: 'home', x: CUT ? 246 : 230, y: low, r: 40, szf: 1, cfg: { name: vawT('Haus'), color: '#1e88e5', ...obj(c.home) }, hs: { at: CUT ? [HS.X + 2, HS.Y - 12, 24] : [HS.hx, HS.Y + 5, 34], fm: 1, nl: 0, w: 96 } };
     {
       const m = Number(hm.cfg.font_size);
       if (!isNaN(m) && m > 0) hm.hs.fm = Math.max(0.5, Math.min(2.5, m));
@@ -3760,7 +3812,7 @@ class FlowCardVAW extends HTMLElement {
     }
     this._home = hm;
     nodes.push(hm);
-    add('car', 38, low, GAR ? [HS.gar.x0 + 38, HS.gar.y1 + 2, HS.gar.dz + 8] : [HS.cx + 46, HS.cy + 48, 8], c.car, { name: 'Auto', color: '#26a69a' }, GAR ? 2 : 1);
+    add('car', 38, low, GAR ? [HS.gar.x0 + 38, HS.gar.y1 + 2, HS.gar.dz + 8] : [HS.cx + 46, HS.cy + 48, 8], c.car, { name: vawT('Auto'), color: '#26a69a' }, (GAR ? 2 : 1) + (c.car && (c.car.remaining || c.car.capacity) ? 1 : 0));
     const bot = nodes.filter((n) => n.y === low);
     let VH = Math.ceil(Math.max(...bot.map((n) => n.y + 26 * n.hs.fm + 16 * n.hs.fm * Math.max(1, n.hs.nl))));
     this._hsTl = null;
@@ -4069,6 +4121,55 @@ class FlowCardVAW extends HTMLElement {
     return String((c.house && c.house.weather) || c.background_weather || '');
   }
 
+  // Wann ist das Auto voll? Zuerst car.remaining (Restladezeit oder Zeitpunkt), sonst geschaetzt aus
+  // car.capacity (kWh), Ladestand und Ladeleistung (10 % Ladeverlust). Gibt den fertigen Text zurueck
+  _hseCarEnd(o, soc, p) {
+    const h = this._hass;
+    if (!h) return '';
+    const now = this._hseNow();
+    const val = (v) => (v === undefined || v === null || v === '' ? null : isNaN(Number(v)) ? this._num(v, 'x') : Number(v));
+    const goal = val(o.target_soc);
+    const to = goal !== null && goal > 0 && goal < 100 ? Math.round(goal) : 100;
+    let t = NaN;
+    let est = false;
+    const st = o.remaining ? h.states[o.remaining] : null;
+    const v = st ? String(st.state).trim() : '';
+    if (st && !['', 'unknown', 'unavailable'].includes(v)) {
+      const hm = v.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+      if (/^\d{4}-\d{2}-\d{2}[T ]/.test(v)) t = Date.parse(v);
+      else {
+        const u = String((st.attributes && st.attributes.unit_of_measurement) || 'min').toLowerCase();
+        const m = hm ? Number(hm[1]) * 60 + Number(hm[2]) : Number(v) * (/^(h|hour|std)/.test(u) ? 60 : /^(s|sec|sek)/.test(u) ? 1 / 60 : /^(d|day|tag)/.test(u) ? 1440 : 1);
+        // die Angabe gilt ab dem Moment, in dem sie gemeldet wurde
+        const at = this._ttOn ? NaN : Date.parse(st.last_updated || st.last_changed || '');
+        if (m > 0) t = (isNaN(at) ? now : Math.min(at, now)) + m * 60000;
+      }
+      if (!(t > now)) t = NaN;
+    }
+    const cap = val(o.capacity);
+    if (isNaN(t) && cap > 0 && soc !== null && soc < to && p > 0) {
+      est = true;
+      // Der Ladestand kommt oft nur alle 10 bis 20 Minuten: ab seiner letzten Meldung rechnen, aber nicht
+      // vor dem Anstecken bzw. Ladebeginn und hoechstens 30 Minuten zurueck
+      let from = now;
+      if (!this._ttOn && o.soc && h.states[o.soc]) {
+        const ms = (s, k) => (s && Date.parse(s[k] || '')) || 0;
+        const pl = o.plugged ? h.states[o.plugged] : null;
+        const b = Math.max(ms(h.states[o.soc], 'last_updated'), ms(pl, 'last_changed'), this._carOff || 0);
+        if (b && b <= now && now - b <= 1800000) from = b;
+      }
+      t = from + (((to - soc) / 100) * cap * 1000 * 3600000) / (p * 0.9);
+      t = Math.round(t / 300000) * 300000;
+      if (t <= now) t = Math.ceil((now + 1) / 300000) * 300000;
+    }
+    if (isNaN(t) || t - now > 7 * 864e5) return '';
+    const d = new Date(t);
+    const p2 = (x) => String(x).padStart(2, '0');
+    const day = t - now > 20 * 3600000 ? d.toLocaleDateString(VAW_LG === 'en' ? 'en-GB' : 'de-AT', { weekday: 'short' }).replace('.', '') + ' ' : '';
+    const at = day + p2(d.getHours()) + ':' + p2(d.getMinutes());
+    return to < 100 ? vawT(est ? '{0} % ca. {1}' : '{0} % um {1}', to, at) : vawT(est ? 'voll ca. {0}' : 'voll um {0}', at);
+  }
+
   // Ist jemand da? Eine Angabe oder eine Liste (einer genuegt); ohne Angabe gilt immer jemand als da
   _hseHome(spec) {
     const h = this._hass;
@@ -4141,16 +4242,16 @@ class FlowCardVAW extends HTMLElement {
     let txt;
     let state = '';
     if (over) {
-      state = 'Neue Monatsspitze';
-      txt = 'mindestens ' + kw(used / 15);
+      state = vawT('Neue Monatsspitze');
+      txt = vawT('mindestens {0}', kw(used / 15));
     } else if (hit) {
-      state = `Spitze in ${Math.max(1, Math.floor(t))} min`;
-      txt = kw(Math.max(100, Math.ceil((P - left / rem) / 100) * 100)) + ' zu viel';
+      state = vawT('Spitze in {0} min', Math.max(1, Math.floor(t)));
+      txt = vawT('{0} zu viel', kw(Math.max(100, Math.ceil((P - left / rem) / 100) * 100)));
     } else if (P > thr) {
       // mehr als das Maximum, die Viertelstunde geht sich trotzdem aus
       const e = new Date(now.getTime() + (15 - (now.getMinutes() % 15)) * 60000);
-      txt = `geht bis ${String(e.getHours()).padStart(2, '0')}:${String(e.getMinutes()).padStart(2, '0')}`;
-    } else txt = `noch ${kw(Math.floor((thr - P) / 100) * 100)} frei`;
+      txt = vawT('geht bis {0}', `${String(e.getHours()).padStart(2, '0')}:${String(e.getMinutes()).padStart(2, '0')}`);
+    } else txt = vawT('noch {0} frei', kw(Math.floor((thr - P) / 100) * 100));
     return { st, col, txt, state, fill: Math.max(0, Math.min(1, F / thr)), F, thr };
   }
 
@@ -4228,6 +4329,7 @@ class FlowCardVAW extends HTMLElement {
     const kv = {};
     (v.kidVals || []).forEach((x) => { kv[x.k.id] = x; });
     const gar = this._hseGarUpd();
+    this._hseVacUpd();
     for (const n of this._nodes) {
       const k = n.key;
       if (k === 'solar') set(n, ...pw(n._p === null ? null : v.S), [av(n), sec(n)]);
@@ -4235,7 +4337,7 @@ class FlowCardVAW extends HTMLElement {
       else if (k === 'grid') {
         const none = n._in === null && n._out === null;
         const ex = v.Go > v.Gi;
-        const st = on(ex ? v.Go : v.Gi) ? (ex ? 'Einspeisung' : 'Bezug') : '';
+        const st = on(ex ? v.Go : v.Gi) ? (ex ? vawT('Einspeisung') : vawT('Bezug')) : '';
         let pk = null;
         let pg = null;
         if (this._peakCfg) {
@@ -4250,7 +4352,7 @@ class FlowCardVAW extends HTMLElement {
         set(n, ...pw(none ? null : ex ? v.Go : v.Gi), [pg && pg.state ? { t: pg.state, c: pg.col } : { t: st }, pg ? { t: pg.txt, c: pg.col } : null, pk, av(n), sec(n)]);
         this._hsePylon(pg);
       } else if (k === 'battery') {
-        const st = on(v.Bi) && v.Bi > v.Bo ? 'Laden' : on(v.Bo) ? 'Entladen' : 'Bereit';
+        const st = on(v.Bi) && v.Bi > v.Bo ? vawT('Laden') : on(v.Bo) ? vawT('Entladen') : vawT('Bereit');
         const soc = v.socAll === null || v.socAll === undefined ? '' : Math.round(v.socAll) + ' %';
         set(n, ...pw(n._in === null && n._out === null ? null : Math.abs(v.Bo - v.Bi)), [{ t: [soc, st].filter(Boolean).join(' · ') }, av(n), sec(n)]);
         const bf = sr.getElementById('hbf');
@@ -4260,16 +4362,17 @@ class FlowCardVAW extends HTMLElement {
           const P = (y, zz) => this._hseP(G.X + 22, y, zz).map((q) => q.toFixed(1)).join(',');
           bf.setAttribute('points', [P(20, 10), P(44, 10), P(44, z), P(20, z)].join(' '));
           bf.style.fill = v.socAll === null || v.socAll === undefined ? 'transparent' : this._socCol(v.socAll);
-          bf.classList.toggle('chg', st === 'Laden');
+          bf.classList.toggle('chg', st === vawT('Laden'));
         }
       } else if (k === 'car') {
-        const gn = String((this._hsGr && this._hsGr.name) || 'Garage');
+        const gn = String((this._hsGr && this._hsGr.name) || vawT('Garage'));
         const soc = this._num(n.cfg.soc, 'x');
         // Unter 50 W wird nicht geladen: so viel zieht ein angestecktes, volles Auto im Leerlauf
         const chg = on(n._p) && Math.abs(n._p) >= 50;
+        if (!chg && !this._ttOn) this._carOff = this._hseNow();   // fuer _hseCarEnd: Ladebeginn
         const ps = n.cfg.plugged && this._hass ? this._hass.states[n.cfg.plugged] : null;
         const pl = on(n._p) || !!ps && ['on', 'connected', 'true', 'plugged', 'plugged_in', 'angesteckt', 'ein'].includes(String(ps.state).toLowerCase());
-        const st = chg ? 'Laden' + (soc !== null ? ' ' + this._fmtP(Math.abs(n._p)) : '') : pl ? 'Angesteckt' : '';
+        const st = chg ? vawT('Laden') + (soc !== null ? ' ' + this._fmtP(Math.abs(n._p)) : '') : pl ? vawT('Angesteckt') : '';
         const rg = n.cfg.range ? this._secText(n.cfg.range) : '';
         const head = soc !== null ? [String(Math.round(soc)), '%'] : n.cfg.soc ? ['–', '%'] : pw(n._p === null ? null : Math.abs(n._p));
         // Ladekabel nur zeigen, wenn angesteckt (ohne plugged-Sensor: wenn Leistung fliesst)
@@ -4279,8 +4382,8 @@ class FlowCardVAW extends HTMLElement {
         const here = !!this._la || on(n._p) || this._hseHome(n.cfg.person);
         // Tiefgarage: Tor in einer eigenen Zeile; ist das Auto weg, gehoert die Beschriftung der Garage
         this._hsGo = !!gar && !here;
-        if (this._hsGo) set(n, gar.word, '', [{ t: 'Auto unterwegs' }]);
-        else set(n, ...head, [{ t: [st, rg].filter(Boolean).join(' · ') }, gar ? { t: `${gn} ${gar.word}`, c: gar.line } : null, av(n), sec(n)]);
+        if (this._hsGo) set(n, gar.word, '', [{ t: vawT('Auto unterwegs') }]);
+        else set(n, ...head, [{ t: [st, rg].filter(Boolean).join(' · ') }, chg ? { t: this._hseCarEnd(n.cfg, soc, Math.abs(n._p)) } : null, gar ? { t: `${gn} ${gar.word}`, c: gar.line } : null, av(n), sec(n)]);
         if (gar) this._setTxt(sr.querySelector('#g_car .hn'), this._hsGo ? gn : n.cfg.name === undefined || n.cfg.name === null ? '' : String(n.cfg.name));
         ['hcar', gar ? '' : 'g_car', 'sw_car', 'l_h_car', 'lb_h_car', 'dot_h_car', 'dot_h_car_1', 'dot_h_car_2'].forEach((id) => {
           const e = id ? sr.getElementById(id) : null;
@@ -4358,7 +4461,7 @@ class FlowCardVAW extends HTMLElement {
       const i = out.length;
       out.push({
         o, ch, i,
-        name: String(o.name || (st && st.attributes && st.attributes.friendly_name) || 'Ger\u00e4t ' + (i + 1)),
+        name: String(o.name || (st && st.attributes && st.attributes.friendly_name) || vawT('Ger\u00e4t {0}', i + 1)),
         icon: o.icon || 'mdi:power-plug',
         color: o.color || PALETTE[i % PALETTE.length],
       });
@@ -4426,10 +4529,11 @@ class FlowCardVAW extends HTMLElement {
       });
     });
     const CAP = 206;
+    const vc = this._hseVac();
     const G0 = ['washer', 'dryer', 'dish', 'fridge', 'stove', 'coffee', 'tv', 'heat'];
     const fill = (ns) => {
       const free = [];
-      for (let f = 0; f < ns; f++) free.push(CAP);
+      for (let f = 0; f < ns; f++) free.push(CAP - (vc && Math.min(ns - 1, vc.floor) === f ? 22 : 0)); // Platz fuer die Ladestation
       let top = 2; // Dachboden: hoechstens zwei kleine Dinge
       const more = [];
       slots.forEach((s) => {
@@ -4456,7 +4560,94 @@ class FlowCardVAW extends HTMLElement {
     let ns = 2;
     let r = fill(ns);
     while (r.more.length && ns < 4) r = fill(++ns);
-    return { ns, slots: slots.filter((s) => !r.more.includes(s)), more: new Set(r.more.map((s) => s.d.i)).size };
+    return { ns, slots: slots.filter((s) => !r.more.includes(s)), more: new Set(r.more.map((s) => s.d.i)).size, vac: vc ? Math.min(ns - 1, vc.floor) : null };
+  }
+
+  // Saugroboter (house.vacuum, Stockwerk mit house.vacuum_floor: 0 = Erdgeschoss)
+  _hseVac() {
+    const c = this._c || {};
+    const S = c.house && typeof c.house === 'object' ? c.house : {};
+    const e = typeof S.vacuum === 'string' ? S.vacuum.trim() : '';
+    if (e.indexOf('.') < 1) return null;
+    const f = Math.round(Number(S.vacuum_floor));
+    return { entity: e, floor: f > 0 ? Math.min(3, f) : 0 };
+  }
+
+  // Ab wie viel Watt sich ein Geraet bewegt: der Leerlauf (Standby) zaehlt nicht (run_above am Geraet)
+  _hseRun(type, o, thr) {
+    const x = o ? Number(o.run_above) : NaN;
+    if (o && o.run_above !== undefined && o.run_above !== '' && !isNaN(x)) return x;
+    return { washer: 10, dryer: 10, dish: 10, stove: 50, coffee: 100, tv: 40, ac: 30, heat: 30, printer: 25 }[type] || thr;
+  }
+
+  // Bewegte Teile eines Geraets, sichtbar nur waehrend es laeuft (house.motion: false schaltet sie ab).
+  // F(x, z, d) = Ebene parallel zur Schnittflaeche: darin zaehlt u nach rechts und v nach unten
+  _hseMotion(type, x, z, h) {
+    const { P, Y, col } = h;
+    const F = (a, b, d, t) => {
+      const q = P(a, Y - d, b);
+      return `<g transform="matrix(0.866 0.5 0 1 ${q[0].toFixed(1)} ${q[1].toFixed(1)})">${t}</g>`;
+    };
+    const steam = (a, b, d) => {
+      const q = P(a, Y - d, b);
+      return `<g transform="translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})">${[[0, 0], [3, -1.1], [-2.6, -2.2]].map((k) => `<circle class="hstm" cx="${k[0]}" cy="0" r="2.6" style="animation-delay:${k[1]}s"/>`).join('')}</g>`;
+    };
+    const wash = '<circle cx="3.4" cy="-2.6" r="2.7" fill="#ffffff"/><circle cx="-3.4" cy="-2.4" r="2.4" fill="#ffca28"/><circle cx="-0.6" cy="3.9" r="2.7" fill="#42a5f5"/><circle cx="3.6" cy="2.4" r="1.8" fill="#ef5350"/><path d="M0,-7.2 V-4.6 M6.2,3.6 L4,2.3 M-6.2,3.6 L-4,2.3" stroke="#27303b" stroke-width="1.5" fill="none"/>';
+    const lines = (w) => [[0, 0.75, 0], [4.6, 1, -1.2], [9.2, 0.55, -2.4]].map((k) => `<g transform="translate(0 ${k[0]})"><rect class="hty" width="${(w * k[1]).toFixed(1)}" height="1.7" fill="#0f2a44" style="animation-delay:${k[2]}s"/></g>`).join('');
+    switch (type) {
+      case 'washer':
+        return F(x + 14.5, z + 13, 2.4, `<circle r="7.6" fill="#1f2a36"/><g class="htum">${wash}</g><path class="hbob" d="M-7.3,2 Q-3.6,0.2 0,2 T7.3,2 A7.6,7.6 0 0 1 -7.3,2Z" fill="#8fd8ff" opacity="0.55"/>`);
+      case 'dryer':
+        return F(x + 14.5, z + 13, 2.4, `<circle r="7.6" fill="#3a2f2a"/><g class="hspin">${wash}</g>`);
+      case 'dish':
+        return F(x + 3, z + 27, 2.4, `<g class="hswp"><rect y="-1" width="6" height="2" fill="#ffffff" opacity="0.9"/></g>`);
+      case 'stove': {
+        const q = P(x + 13, Y - 11, z + 28);
+        return `<g transform="translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})"><path d="M-7.5,-7 V-0.6 A7.5,4 0 0 0 7.5,-0.6 V-7Z" fill="#8f9aa8"/><ellipse cy="-7" rx="7.5" ry="4" fill="#c8d0d9"/><path d="M7.5,-5.5 L12.5,-3.4" stroke="#5a6675" stroke-width="1.8" stroke-linecap="round"/></g>${steam(x + 13, z + 39, 11)}${F(x + 14.5, z + 11, 2.4, '<rect class="hglo" x="-8" y="-4.5" width="16" height="9" fill="#ffd08a"/>')}`;
+      }
+      case 'coffee':
+        return F(x + 16, z + 28, 5.4, '<rect class="hdrp" x="-0.7" y="-3" width="1.4" height="3" rx="0.7" fill="#6b4226"/>') + steam(x + 26, z + 25, 8);
+      case 'tv':
+        return F(x + 7, z + 36, 7.4, '<g class="htvs"><rect width="56" height="23" fill="#2b7fc4"/><circle cx="12" cy="7" r="3.6" fill="#fff4c2"/><path d="M0,23 V15 L10,9 L19,16 L30,7 L43,17 L56,11 V23Z" fill="#2f6b46"/></g><g class="htvs htv2"><rect width="56" height="23" fill="#27203f"/><path d="M0,23 V13 H6 V9 H12 V14 H17 V5 H24 V12 H30 V8 H36 V15 H42 V6 H49 V12 H56 V23Z" fill="#120d22"/><path d="M8,12 h2 M19,9 h2 M32,12 h2 M44,10 h2 M19,14 h2 M45,16 h2" stroke="#ffd27a" stroke-width="1.6"/></g>');
+      case 'server':
+        return [3.5, 11, 18.5, 26].map((k, i) => F(x + 13, z + k + 4, 2.4, `<circle class="hbl" cx="1.4" cy="1.2" r="1.2" fill="#ffd54f" style="animation-delay:${-0.5 * i}s"/><circle class="hbl" cx="5.4" cy="1.2" r="1.2" fill="${col}" style="animation-delay:${-0.9 * i - 0.3}s"/>`)).join('');
+      case 'net':
+        return [5, 11, 17, 23].map((k, i) => F(x + k, z + 7, 3.6, `<rect class="hbl" width="3.4" height="3.5" fill="#eafff0" style="animation-delay:${-0.45 * i}s"/>`)).join('');
+      case 'pc':
+        return F(x + 7, z + 9, 2.4, `<g class="hspin"><path d="M0,0 Q3.8,-0.6 3.6,-2.6 M0,0 Q0.6,3.8 2.6,3.6 M0,0 Q-3.8,0.6 -3.6,2.6 M0,0 Q-0.6,-3.8 -2.6,-3.6" stroke="${col}" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>`);
+      case 'monitor':
+        return F(x + 7, z + 28.4, 8.4, lines(26));
+      case 'screens':
+        return [[8, 42], [47, 81]].map((m) => F(x + m[0] + 4, z + 28.6, 8.4, lines(24))).join('');
+      case 'ac':
+        return [-16, -7, 2].map((k, i) => {
+          const q = P(x + k, Y - 21, z + 4);
+          return `<path class="hair" d="M${q[0].toFixed(1)},${q[1].toFixed(1)} l-2.6,6.4" stroke="#d8f3ff" stroke-width="1.8" stroke-linecap="round" fill="none" style="animation-delay:${-0.5 * i}s"/>`;
+        }).join('');
+      case 'heat':
+        return F(x + 12, z + 8.4, 3.4, '<path class="hflk" d="M-3.4,0 C-4.2,-3 -1,-3.6 -0.6,-7 C2.4,-5 3.9,-2.6 3.2,0Z" fill="#ffe082"/>');
+      case 'printer': {
+        const q = P(x + 7, Y - 6, z + 29);
+        return `<g transform="translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})"><g class="hprt"><rect x="-3" y="-3" width="6" height="5.4" rx="1" fill="#e4e8ec"/><path d="M-1.4,2.4 h2.8 l-1.4,2.2z" fill="#ffb300"/></g></g>`;
+      }
+      default:
+        return '';
+    }
+  }
+
+  // Zustand des Saugroboters: faehrt, steht oder laedt
+  _hseVacUpd() {
+    const o = this._hseVac();
+    const el = o ? this.shadowRoot.getElementById('hvc') : null;
+    if (!el || !this._hass) return;
+    const st = this._hass.states[o.entity];
+    const v = st ? String(st.state).toLowerCase() : '';
+    const go = ['cleaning', 'returning', 'on', 'mopping', 'sweeping'].includes(v);
+    const halt = ['paused', 'error', 'idle', 'stuck'].includes(v);
+    el.classList.toggle('go', go || halt);
+    el.classList.toggle('halt', halt);
+    const l = this.shadowRoot.getElementById('hvl');
+    if (l) l.style.fill = v === 'error' || v === 'stuck' ? '#ff5252' : go ? '#4fc3f7' : v === 'docked' || v === 'charging' ? '#66bb6a' : '#ffb300';
   }
 
   // Das offene Haus: Stockwerke mit Moebeln und Geraeten hinter der weggenommenen Giebelwand
@@ -4466,6 +4657,8 @@ class FlowCardVAW extends HTMLElement {
     const RM = this._hsRm;
     const top = H + R;
     const D = 30; // Tiefe der Zimmer
+    const hs0 = (this._c || {}).house;
+    const MOV = !(hs0 && hs0.motion === false);
     const Yb = Y - D;
     const pz = (pts, fill, op, at) => `<polygon points="${s(pts)}" fill="${fill}"${op !== undefined ? ` fill-opacity="${op}"` : ''}${at || ''}/>`;
     // Quader hinter der Schnittebene: d1 = Rueckseite, d0 = Vorderseite
@@ -4513,11 +4706,12 @@ class FlowCardVAW extends HTMLElement {
       const body = bx(x + 4, x + 8, 18, 3, z, z + 13, ...WD) + bx(x + 84, x + 88, 18, 3, z, z + 13, ...WD) + bx(x, x + 92, 19, 2, z + 13, z + 16, ...WD)
         + [[8, 42], [47, 81]].map((m) => bx(x + (m[0] + m[1]) / 2 - 3, x + (m[0] + m[1]) / 2 + 3, 13, 9, z + 16, z + 20, ...DK) + bx(x + m[0], x + m[1], 12, 9, z + 19, z + 38, '#20262f', '#171c23', '#39424f')).join('');
       const scr = [[8, 42], [47, 81]].map((m) => fy(8.8, x + m[0] + 1.6, x + m[1] - 1.6, z + 20.6, z + 36.4, '#7ecbff') + fy(8.6, x + m[0] + 4, x + m[0] + 15, z + 31, z + 33, '#ffffff', 0.9) + fy(8.6, x + m[0] + 4, x + m[0] + 23, z + 26, z + 28, '#ffffff', 0.6)).join('');
+      const mv = (k, t, a) => (MOV ? `<g class="hdm" id="hdm_${k}">${this._hseMotion(t, a, z, { P, Y, col: '#26c6da' })}</g>` : '');
       const pc = OBJ.pc(x + 97, z, sl.pc >= 0 ? sl.d.ch[sl.pc].color || '#26c6da' : '#26c6da');
       const wrap = (k, t) => (k >= 0 ? `<g data-hd="${sl.d.i}.${k}">${t}</g>` : t);
       return [
         body + wrap(sl.pc, pc[0]),
-        wrap(sl.mon, `<g class="hdl" id="hdl_${sl.mon >= 0 ? sl.d.i + '_' + sl.mon : key + '_m'}">${scr}</g>`) + wrap(sl.pc, `<g class="hdl" id="hdl_${sl.pc >= 0 ? sl.d.i + '_' + sl.pc : key + '_p'}">${pc[1]}</g>`),
+        wrap(sl.mon, `<g class="hdl" id="hdl_${sl.mon >= 0 ? sl.d.i + '_' + sl.mon : key + '_m'}">${scr}</g>` + mv(sl.mon >= 0 ? sl.d.i + '_' + sl.mon : key + '_m', 'screens', x)) + wrap(sl.pc, `<g class="hdl" id="hdl_${sl.pc >= 0 ? sl.d.i + '_' + sl.pc : key + '_p'}">${pc[1]}</g>` + mv(sl.pc >= 0 ? sl.d.i + '_' + sl.pc : key + '_p', 'pc', x + 97)),
         111,
       ];
     };
@@ -4526,6 +4720,11 @@ class FlowCardVAW extends HTMLElement {
     let lbl = '';
     const plant = (x, z) => bx(x, x + 9, 13, 5, z, z + 9, '#b5704a', '#8a5236', '#c98660') + [[-4, 21], [1, 27], [6, 28], [12, 22]].map((q) => line(P(x + 4.5, Y - 9, z + 9), P(x + q[0], Y - 9, z + q[1]), '#4f8560', 3)).join('');
     const counter = (x, z) => bx(x, x + 41, 19, 5, z, z + 22, '#7b8796', '#606b79', '#d9d3c7') + fy(4.8, x + 20, x + 21, z + 2, z + 20, '#4a5563') + fy(4.8, x + 14, x + 17, z + 16, z + 17.4, '#4a5563') + fy(4.8, x + 24, x + 27, z + 16, z + 17.4, '#4a5563');
+    // Saugroboter vor seiner Station; faehrt er, laeuft er vor den Moebeln hin und her
+    const robot = (z) => {
+      const q = P(23, Y - 5, z);
+      return `<g data-hv="1" transform="translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})"><g id="hvc" class="hvc"><ellipse cy="0.6" rx="8" ry="4.6" fill="#000000" opacity="0.28"/><path d="M-7.2,-4.4 V-0.6 A7.2,4.1 0 0 0 7.2,-0.6 V-4.4Z" fill="#2a323d"/><ellipse cy="-4.4" rx="7.2" ry="4.1" fill="#eef1f4"/><ellipse cy="-5.4" rx="2.7" ry="1.6" fill="#59626f"/><circle id="hvl" cx="4.4" cy="-3" r="1.2"/><circle cy="-3" r="13" fill="transparent"/></g></g>`;
+    };
     const rooms = [];
     for (let f = 0; f < RM.ns; f++) rooms.push({ f, z: 13 + 63 * f, x0: 10, x1: 216, pal: f === 0 ? ['#6c6057', '#8a7d71', '#86745d'] : f % 2 ? ['#46607e', '#5f7c9d', '#77634e'] : ['#4f6b5c', '#6b8a78', '#7d6a55'] });
     rooms.push({ f: 'a', z: H - 1, x0: 52, x1: 160, pal: ['#7d705c', '#94866f', '#665b4c'] });
@@ -4536,7 +4735,8 @@ class FlowCardVAW extends HTMLElement {
       defs += `<clipPath id="${id}"><polygon points="${s(open)}"/></clipPath>`;
       const its = RM.slots.filter((q) => q.f === rm.f);
       const used = its.reduce((a, q) => a + q.w, 0);
-      let rem = rm.x1 - rm.x0 - used;
+      const vac = RM.vac !== null && RM.vac !== undefined && RM.vac === rm.f;
+      let rem = rm.x1 - rm.x0 - used - (vac ? 22 : 0);
       // Zierrat, wo Platz bleibt
       let deco = null;
       if (rm.f === 0 && rem >= 46) deco = 'counter';
@@ -4544,7 +4744,7 @@ class FlowCardVAW extends HTMLElement {
       const dw = deco === 'counter' ? 41 : deco === 'plant' ? 16 : 0;
       rem -= dw;
       const gap = rem / (its.length + (dw ? 2 : 1));
-      let x = rm.x0 + gap;
+      let x = rm.x0 + (vac ? 22 : 0) + gap;
       const dAt = deco === 'counter' ? its.filter((q) => q.type !== 'tv').length : its.length;
       let body = '';
       let halo = '';
@@ -4568,7 +4768,7 @@ class FlowCardVAW extends HTMLElement {
         defs += `<radialGradient id="hgl_${key}"><stop offset="0" style="stop-color:${col};stop-opacity:0.62"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></radialGradient>`;
         halo += `<ellipse class="hdl" id="hdh_${key}" cx="${mid[0].toFixed(1)}" cy="${mid[1].toFixed(1)}" rx="${(q.w * 0.62 + 10).toFixed(1)}" ry="${Math.min(46, q.w * 0.42 + 14).toFixed(1)}" fill="url(#hgl_${key})"/>`;
         body += `<g ${tap}>${r[0]}</g>`;
-        lit += `<g ${tap}>${q.type === 'desk' ? r[1] : `<g class="hdl" id="hdl_${key}">${r[1]}</g>`}</g>`;
+        lit += `<g ${tap}>${q.type === 'desk' ? r[1] : `<g class="hdl" id="hdl_${key}">${r[1]}</g>${MOV ? `<g class="hdm" id="hdm_${key}">${this._hseMotion(q.type, ox, z, { P, Y, col })}</g>` : ''}`}</g>`;
         // Wert auf der Deckenkante unter dem Geraet, darueber ein farbiger Streifen, wenn es laeuft
         const m = P(x + q.w / 2, Y, z - 10.4);
         lbl += gl(x + 5, x + q.w - 5, z - 1.8, z + 0.4, 'hdl', `id="hdb_${key}" style="fill:${col}" ${tap}`)
@@ -4582,7 +4782,7 @@ class FlowCardVAW extends HTMLElement {
       }
       const shell = pz([P(0, Yb, z), P(0, Y, z), P(0, Y, z + 90), P(0, Yb, z + 90)], rm.pal[0]) + fy(D, 0, X + 80, z, z + 90, rm.pal[1]) + pz([P(0, Yb, z), P(X, Yb, z), P(X, Y, z), P(0, Y, z)], rm.pal[2]);
       const dark = (k) => `<polygon class="hrk hrk${k}" points="${s(open)}"/>`;
-      out += `<g clip-path="url(#${id})">${shell}${dark(1)}${halo}${body}${dark(2)}${lit}</g>`;
+      out += `<g clip-path="url(#${id})">${shell}${dark(1)}${halo}${body}${vac ? bx(8, 17, 15, 4, z, z + 17, ...WH) + fy(3.8, 9.5, 15.5, z + 1, z + 8, '#39424f') : ''}${dark(2)}${lit}${vac ? robot(z) : ''}</g>`;
     });
     // Schnittkanten: Aussenwand und Decken
     out += gl(0, 5, 0, H, 'hsb') + gl(X - 4, X, 0, H, 'hsb');
@@ -4608,7 +4808,7 @@ class FlowCardVAW extends HTMLElement {
     const rows = this._hseRows();
     this._hsLs = { x0, x1, y: 26, st: 23.6, max: Math.min(rows.length, 10) };
     const more = rows.length - this._hsLs.max;
-    return (more > 0 ? `<text class="hln" x="${x0 + 23}" y="${(26 + 23.6 * 10).toFixed(1)}" opacity="0.6">+${more} weitere</text>` : '') + rows.map((d) => {
+    return (more > 0 ? `<text class="hln" x="${x0 + 23}" y="${(26 + 23.6 * 10).toFixed(1)}" opacity="0.6">${vawT('+{0} weitere', more)}</text>` : '') + rows.map((d) => {
       this._hsIcons += this._hseIcon(d.icon, x0 + 8, 21, 17, d.color, 'hli_' + d.key);
       return `<g class="hli" id="hlg_${d.key}"${d.rest ? '' : ` data-hd="${d.i}"`}><rect x="${x0 - 4}" y="-15" width="${x1 - x0 + 8}" height="23" fill="transparent"/><text class="hln" x="${x0 + 23}" y="0">${vawEsc(this._hseCut(d.name, 15))}</text><text class="hlv" id="hlv_${d.key}" x="${x1}" y="0"></text><rect class="hlt" x="${x0 + 23}" y="5" width="${x1 - x0 - 23}" height="3" rx="1.5"/><rect class="hlb" id="hlb_${d.key}" x="${x0 + 23}" y="5" width="0" height="3" rx="1.5" fill="${vawEsc(d.color)}"/></g>`;
     }).join('');
@@ -4625,7 +4825,7 @@ class FlowCardVAW extends HTMLElement {
     const r = (this._hsDev || []).map((d) => ({ ...d, key: String(d.i) }));
     if (c.rest === true || (c.rest && typeof c.rest === 'object')) {
       const q = typeof c.rest === 'object' ? c.rest : {};
-      r.push({ rest: true, key: 'r', ch: [], o: {}, name: q.name || 'Rest', icon: q.icon || 'mdi:dots-horizontal', color: q.color || '#90a4ae' });
+      r.push({ rest: true, key: 'r', ch: [], o: {}, name: q.name || vawT('Rest'), icon: q.icon || 'mdi:dots-horizontal', color: q.color || '#90a4ae' });
     }
     return r;
   }
@@ -4694,9 +4894,9 @@ class FlowCardVAW extends HTMLElement {
     const c = this._c || {};
     if (!(c.house && c.house.picker === true) || !(this._hsDev || []).length) return '';
     const m = this._hsM;
-    const opt = [['cutaway', 'mdi:home-search-outline', 'Aufgeschnittenes Haus', m.cut], ['list', 'mdi:format-list-bulleted', 'Liste', m.list && !m.cut], ['tiles', 'mdi:view-grid-outline', 'Kacheln', m.tiles && !m.cut && !m.list]];
+    const opt = [['cutaway', 'mdi:home-search-outline', vawT('Aufgeschnittenes Haus'), m.cut], ['list', 'mdi:format-list-bulleted', vawT('Liste'), m.list && !m.cut], ['tiles', 'mdi:view-grid-outline', vawT('Kacheln'), m.tiles && !m.cut && !m.list]];
     const now = opt.find((x) => x[3]) || opt[0];
-    return `<div class="hpk"><button class="hpb" title="Ger\u00e4te-Darstellung w\u00e4hlen"><ha-icon icon="${now[1]}"></ha-icon></button><div class="hpm">${opt.map((x) => `<button data-hp="${x[0]}" class="${x === now ? 'on' : ''}"><ha-icon icon="${x[1]}"></ha-icon><span>${x[2]}</span></button>`).join('')}</div></div>`;
+    return `<div class="hpk"><button class="hpb" title="${vawT('Ger\u00e4te-Darstellung w\u00e4hlen')}"><ha-icon icon="${now[1]}"></ha-icon></button><div class="hpm">${opt.map((x) => `<button data-hp="${x[0]}" class="${x === now ? 'on' : ''}"><ha-icon icon="${x[1]}"></ha-icon><span>${x[2]}</span></button>`).join('')}</div></div>`;
   }
 
   // Werte, Leuchten und Reihenfolge der Geraete
@@ -4708,13 +4908,14 @@ class FlowCardVAW extends HTMLElement {
     const c = this._c || {};
     const thr = c.idle_below !== undefined && !isNaN(Number(c.idle_below)) ? Number(c.idle_below) : 1;
     const on = (p) => p !== null && p !== undefined && !isNaN(p) && Math.abs(p) >= thr;
-    const txt = (p) => (p === null || p === undefined ? '\u2013' : on(p) ? this._fmtP(p) : 'aus');
+    const txt = (p) => (p === null || p === undefined ? '\u2013' : on(p) ? this._fmtP(p) : vawT('aus'));
     const { p, sum } = this._hseDevVals();
     const car = this._nodes.find((n) => n.key === 'car');
     // Rest = alles, was das Haus braucht und hier nicht einzeln steht
     const val = (d) => (d.rest ? Math.max(0, v.H - sum - (car && car._p ? Math.abs(car._p) : 0)) : p[d.i]);
     const kid = (d, j) => this._num(d.ch[j].power, 'p');
     const lit = (id, q) => { const e = sr.getElementById(id); if (e) e.style.opacity = q ? '1' : '0'; };
+    const run = (id, w, type, o) => { const e = sr.getElementById('hdm_' + id); if (e) e.classList.toggle('run', on(w) && Math.abs(w) >= this._hseRun(type, o, thr)); };
     if (M.cut) {
       this._hsRm.slots.forEach((q) => {
         const isK = q.kid !== undefined;
@@ -4723,11 +4924,24 @@ class FlowCardVAW extends HTMLElement {
         lit('hdl_' + key, on(w));
         lit('hdh_' + key, on(w));
         lit('hdb_' + key, on(w));
+        run(key, w, q.type, isK ? q.d.ch[q.kid] : q.d.o);
         if (q.type === 'desk') {
-          if (q.mon >= 0) lit('hdl_' + q.d.i + '_' + q.mon, on(kid(q.d, q.mon)));
-          else lit('hdl_' + key + '_m', on(w));
-          if (q.pc >= 0) lit('hdl_' + q.d.i + '_' + q.pc, on(kid(q.d, q.pc)));
-          else lit('hdl_' + key + '_p', on(w));
+          if (q.mon >= 0) {
+            lit('hdl_' + q.d.i + '_' + q.mon, on(kid(q.d, q.mon)));
+            run(q.d.i + '_' + q.mon, kid(q.d, q.mon), 'monitor', q.d.ch[q.mon]);
+          }
+          else {
+            lit('hdl_' + key + '_m', on(w));
+            run(key + '_m', w, 'monitor', q.d.o);
+          }
+          if (q.pc >= 0) {
+            lit('hdl_' + q.d.i + '_' + q.pc, on(kid(q.d, q.pc)));
+            run(q.d.i + '_' + q.pc, kid(q.d, q.pc), 'pc', q.d.ch[q.pc]);
+          }
+          else {
+            lit('hdl_' + key + '_p', on(w));
+            run(key + '_p', w, 'pc', q.d.o);
+          }
         }
         const t = sr.getElementById('hdv_' + key);
         if (t) {
@@ -4902,7 +5116,7 @@ class FlowCardVAW extends HTMLElement {
       l.classList.toggle('chg', !!mv);
     }
     sr.getElementById('hgar').classList.toggle('on', e.known && (e.open || !!mv));
-    return { known: e.known, open: e.open, word: !e.known ? '\u2013' : mv || (e.open ? 'offen' : 'zu'), col, line: e.known && (e.open || mv) ? col : '' };
+    return { known: e.known, open: e.open, word: !e.known ? '\u2013' : vawT(mv || (e.open ? 'offen' : 'zu')), col, line: e.known && (e.open || mv) ? col : '' };
   }
 
   // Antippen des Tors: schalten (mit Rueckfrage, ausser confirm: false), ohne Schalter der Verlauf
@@ -4918,17 +5132,17 @@ class FlowCardVAW extends HTMLElement {
     const H = this._realHass || this._hass;
     const st = H && H.states[o.entity];
     const back = this._hass;
-    let q = 'bet\u00e4tigen';
+    let q = '{0} bet\u00e4tigen?';
     if (st) {
       this._hass = H;
       try {
         const e = this._stEnt(o, { entity: o.entity });
-        if (e.known && !['\u00f6ffnet', 'schlie\u00dft'].includes(e.label)) q = e.open ? 'schlie\u00dfen' : '\u00f6ffnen';
+        if (e.known && !['\u00f6ffnet', 'schlie\u00dft'].includes(e.label)) q = e.open ? '{0} schlie\u00dfen?' : '{0} \u00f6ffnen?';
       } finally {
         this._hass = back;
       }
     }
-    if (o.confirm !== false && !window.confirm(`${o.name || 'Garagentor'} ${q}?`)) return;
+    if (o.confirm !== false && !window.confirm(vawT(q, o.name || vawT('Garagentor')))) return;
     this._swCall(sw, false);
   }
 
@@ -5423,7 +5637,7 @@ class FlowCardVAW extends HTMLElement {
     const u = st.attributes.unit_of_measurement;
     const v = u === 'Wh' ? v0 / 1000 : u === 'MWh' ? v0 * 1000 : v0;
     const d = decimals !== undefined ? Number(decimals) : 1;
-    return `${name} ${v.toLocaleString('de-AT', { minimumFractionDigits: d, maximumFractionDigits: d })} kWh`;
+    return `${name} ${v.toLocaleString(VAW_LG === 'en' ? 'en' : 'de-AT', { minimumFractionDigits: d, maximumFractionDigits: d })} kWh`;
   }
 
   _kw(w, unit) {
@@ -5509,8 +5723,8 @@ class FlowCardVAW extends HTMLElement {
     if (!st || st.state === 'unavailable') return;
     const dom = entity.split('.')[0];
     const v = String(st.state);
-    const q = dom === 'lock' ? (v === 'locked' ? 'aufsperren?' : 'zusperren?') : dom === 'cover' ? (v === 'closed' ? '\u00f6ffnen?' : 'schlie\u00dfen?') : v === 'on' ? 'ausschalten?' : 'einschalten?';
-    if (confirm && !window.confirm((name || entity) + ' ' + q)) return;
+    const q = dom === 'lock' ? (v === 'locked' ? '{0} aufsperren?' : '{0} zusperren?') : dom === 'cover' ? (v === 'closed' ? '{0} \u00f6ffnen?' : '{0} schlie\u00dfen?') : v === 'on' ? '{0} ausschalten?' : '{0} einschalten?';
+    if (confirm && !window.confirm(vawT(q, name || entity))) return;
     let svc = ['homeassistant', 'toggle'];
     if (dom === 'button' || dom === 'input_button') svc = [dom, 'press'];
     else if (dom === 'scene' || dom === 'script') svc = [dom, 'turn_on'];
@@ -5670,10 +5884,10 @@ class FlowCardVAW extends HTMLElement {
     const nm = o.name || (n === 1 ? ents[0].name : '');
     let text;
     if (!known) text = nm + ' \u2013';
-    else if (M && M.num) text = n === 1 ? nm + ' ' + ents[0].label : nm + ': ' + ents.map((x) => x.label).join(' / ');
-    else if (n === 1) text = nm + ' ' + ents[0].label + (ents[0].open && ents[0].secs >= 1 && !(ents[0].label === '\u00f6ffnet' || ents[0].label === 'schlie\u00dft') ? ' \u00b7 ' + (ents[0].secs < 60 ? Math.floor(ents[0].secs) + ' s' : this._fmtDur(ents[0].secs / 3600)) : '');
-    else if (M && M.w) text = open ? `${nm}: ${open} von ${n} ${M.w[1]}` : `${nm} ${M.w[0]}`;
-    else text = open ? `${nm}: ${open} von ${n} offen` : `${nm} zu`;
+    else if (M && M.num) text = n === 1 ? nm + ' ' + vawT(ents[0].label) : nm + ': ' + ents.map((x) => vawT(x.label)).join(' / ');
+    else if (n === 1) text = nm + ' ' + vawT(ents[0].label) + (ents[0].open && ents[0].secs >= 1 && !(ents[0].label === '\u00f6ffnet' || ents[0].label === 'schlie\u00dft') ? ' \u00b7 ' + (ents[0].secs < 60 ? Math.floor(ents[0].secs) + ' s' : this._fmtDur(ents[0].secs / 3600)) : '');
+    else if (M && M.w) text = open ? vawT('{0}: {1} von {2} {3}', nm, open, n, vawT(M.w[1])) : `${nm} ${vawT(M.w[0])}`;
+    else text = open ? vawT('{0}: {1} von {2} {3}', nm, open, n, vawT('offen')) : `${nm} ${vawT('zu')}`;
     return { ents, n, open, alert, known, cls, col, icon, text };
   }
 
@@ -5696,8 +5910,8 @@ class FlowCardVAW extends HTMLElement {
       if (!st || st.state === 'unavailable') return;
       const dom = ent.entity.split('.')[0];
       const nm = o.name || ent.name || ent.entity;
-      const q = dom === 'lock' ? (st.state === 'locked' ? 'aufsperren?' : 'zusperren?') : dom === 'cover' ? (st.state === 'closed' ? '\u00f6ffnen?' : 'schlie\u00dfen?') : 'umschalten?';
-      if (o.confirm === true && !window.confirm(nm + ' ' + q)) return;
+      const q = dom === 'lock' ? (st.state === 'locked' ? '{0} aufsperren?' : '{0} zusperren?') : dom === 'cover' ? (st.state === 'closed' ? '{0} \u00f6ffnen?' : '{0} schlie\u00dfen?') : '{0} umschalten?';
+      if (o.confirm === true && !window.confirm(vawT(q, nm))) return;
       const svc = dom === 'cover' ? ['cover', 'toggle'] : dom === 'lock' ? ['lock', st.state === 'locked' ? 'unlock' : 'lock'] : ['homeassistant', 'toggle'];
       H.callService(svc[0], svc[1], { entity_id: ent.entity });
     } else if (this._o && this._o.tap) {
@@ -6008,7 +6222,7 @@ class FlowCardVAW extends HTMLElement {
       g.classList.toggle('alert', x.cls === 'alert');
       k.setAttribute('stroke', x.col);
       k.setAttribute('stroke-opacity', x.cls === 'closed' && x.dim !== false ? '0.6' : '1');
-      const txt = String(x.short || x.label);
+      const txt = String(x.short || vawT(x.label));
       if (t.textContent !== txt) t.textContent = txt;
       const tl = txt.length;
       // font_size / Durchmesser des Status-Kreises mitnehmen (wurde hier vorher überschrieben)
@@ -6412,8 +6626,8 @@ class FlowCardVAW extends HTMLElement {
       const gm = this._gridMeter;
       const m0 = sr.getElementById('mt_0');
       const m1 = sr.getElementById('mt_1');
-      if (m0) m0.textContent = this._meter(gm.import, gm.import_name || 'Bezug', gm.decimals);
-      if (m1) m1.textContent = gm.export ? this._meter(gm.export, gm.export_name || 'Einspeisung', gm.decimals) : '';
+      if (m0) m0.textContent = this._meter(gm.import, gm.import_name || vawT('Bezug'), gm.decimals);
+      if (m1) m1.textContent = gm.export ? this._meter(gm.export, gm.export_name || vawT('Einspeisung'), gm.decimals) : '';
     }
 
     // ---- 15-Minuten-Spitze: Ring, Warnfarbe, kleiner Kreis ----
@@ -6446,8 +6660,8 @@ class FlowCardVAW extends HTMLElement {
         if (e) this._setTxt(e, txt);
       };
       put('m', this._kw(mx, true));
-      put('l', 'jetzt ' + this._kw(lv));
-      put('z', 'zuletzt ' + this._kw(ls));
+      put('l', vawT('jetzt {0}', this._kw(lv)));
+      put('z', vawT('zuletzt {0}', this._kw(ls)));
     }
 
     // Schaltplan: jede Leitung f\u00fchrt die Summe der Ziele hinter ihr (positiv = in Pfeilrichtung der Leitung)
@@ -6588,11 +6802,11 @@ class FlowCardVAW extends HTMLElement {
       const esc = vawEsc;
       const pct = (x) => Math.round(Math.max(0, Math.min(100, x))) + ' %';
       const chips = [];
-      if (I.autarky && !this._tbOn) chips.push({ ic: 'mdi:home-lightning-bolt', t: 'Autarkie ' + (H > 0 ? pct(100 * (1 - Gi / H)) : '\u2013') });
+      if (I.autarky && !this._tbOn) chips.push({ ic: 'mdi:home-lightning-bolt', t: vawT('Autarkie') + ' ' + (H > 0 ? pct(100 * (1 - Gi / H)) : '\u2013') });
       if (I.self_consumption) {
         // nur der Solar-Anteil der Einspeisung z\u00e4hlt (speist die Batterie ins Netz, sank der Wert sonst f\u00e4lschlich)
         const v0 = S > 1 ? pct(100 * (1 - s2g / S)) : '\u2013';
-        chips.push({ ic: 'mdi:solar-power', l: 'Eigenverbrauch', v: v0, t: 'Eigenverbrauch ' + v0 });
+        chips.push({ ic: 'mdi:solar-power', l: vawT('Eigenverbrauch'), v: v0, t: vawT('Eigenverbrauch') + ' ' + v0 });
       }
       if (I.battery_time) {
         const bcfg = this._c.battery || {};
@@ -6611,15 +6825,13 @@ class FlowCardVAW extends HTMLElement {
         };
         const sMin = lim(bcfg.min_soc, 0);
         const sMax = Math.max(sMin, lim(bcfg.max_soc, 100));
-        let t = 'Akku \u2013';
+        let t = '';
         if (socAll !== null && cap > 0) {
-          if (Bo > 20) t = socAll <= sMin ? 'Akku an der Entladegrenze' : 'Akku reicht noch ' + this._fmtDur((((socAll - sMin) / 100) * cap * 1000) / Bo);
-          else if (Bi > 20) t = socAll >= sMax ? 'Akku an der Ladegrenze' : 'Akku voll in ' + this._fmtDur((((sMax - socAll) / 100) * cap * 1000) / Bi);
-          else t = 'Akku ' + Math.round(socAll) + ' % (Standby)';
-        } else if (!(cap > 0)) {
-          t = 'Akku: Kapazit\u00e4t fehlt';
-        }
-        chips.push({ ic: 'mdi:battery-clock', l: 'Akku', v: t.replace(/^Akku:? ?/, '') || '\u2013', t });
+          if (Bo > 20) t = socAll <= sMin ? vawT('an der Entladegrenze') : vawT('reicht noch {0}', this._fmtDur((((socAll - sMin) / 100) * cap * 1000) / Bo));
+          else if (Bi > 20) t = socAll >= sMax ? vawT('an der Ladegrenze') : vawT('voll in {0}', this._fmtDur((((sMax - socAll) / 100) * cap * 1000) / Bi));
+          else t = Math.round(socAll) + ' % (Standby)';
+        } else if (!(cap > 0)) t = vawT('Kapazit\u00e4t fehlt');
+        chips.push({ ic: 'mdi:battery-clock', l: vawT('Akku'), v: t || '\u2013', t: vawT('Akku') + (cap > 0 ? ' ' : ': ') + (t || '\u2013') });
       }
       const co2e = I.co2_entity || (typeof I.co2 === 'string' ? I.co2 : I.co2 && I.co2.entity);
       if (co2e) {
@@ -6633,16 +6845,16 @@ class FlowCardVAW extends HTMLElement {
           const lang = (this._hass.locale && this._hass.locale.language) || undefined;
           tx = kg >= 1000 ? (kg / 1000).toLocaleString(lang, { maximumFractionDigits: 2 }) + ' t' : kg.toLocaleString(lang, { maximumFractionDigits: kg < 10 ? 1 : 0 }) + ' kg';
         }
-        chips.push({ ic: 'mdi:leaf', e: co2e, l: I.co2_name || 'CO\u2082 gespart', v: tx, t: (I.co2_name || 'CO\u2082 gespart') + ' ' + tx });
+        chips.push({ ic: 'mdi:leaf', e: co2e, l: I.co2_name || vawT('CO\u2082 gespart'), v: tx, t: (I.co2_name || vawT('CO\u2082 gespart')) + ' ' + tx });
       }
       (this._st || []).forEach((o, i) => {
-        if (o.show.includes('info')) chips.push({ dot: stEv[i].col, st: i + ':-1', l: o.name || 'Status', t: stEv[i].text, sw: this._stSwEnt(o, -1) ? i : null });
+        if (o.show.includes('info')) chips.push({ dot: stEv[i].col, st: i + ':-1', l: o.name || vawT('Status'), t: stEv[i].text, sw: this._stSwEnt(o, -1) ? i : null });
       });
       if (gcfg.price) {
         const pst = this._hass && this._hass.states[gcfg.price];
         const u = pst && pst.attributes.unit_of_measurement ? ' ' + pst.attributes.unit_of_measurement : '';
         const pv = (price === null ? '\u2013' : price.toFixed(Math.abs(price) < 1 ? 3 : 2)) + u;
-        chips.push({ dot: priceCol, e: gcfg.price, l: 'Preis', v: pv, t: 'Preis ' + pv });
+        chips.push({ dot: priceCol, e: gcfg.price, l: vawT('Preis'), v: pv, t: vawT('Preis') + ' ' + pv });
       }
       (Array.isArray(I.items) ? I.items : []).slice(0, 8).forEach((it) => {
         const o = typeof it === 'string' ? { entity: it } : it;
@@ -6694,6 +6906,7 @@ const vChildFields = {
   switch: vF('Schalter (Entit\u00e4t zum Ein-/Ausschalten, z. B. switch.herd)', vEnt),
   switch_confirm: vF('Vor dem Schalten nachfragen', { boolean: {} }),
   current_max: vF('Strom-Grenze (A)', { number: { mode: 'box', min: 0 } }),
+  run_above: vF('Bewegt sich ab (W), nur aufgeschnittenes Haus (leer = passend zum Ger\u00e4t)', { number: { mode: 'box', min: 0 } }),
   name: vF('Name', vText),
   power: vF('Leistung (W)', vEnt),
   current: vF('Strom (A)', vEnt),
@@ -6706,6 +6919,7 @@ const vDevFields = {
   switch: vF('Schalter (Entit\u00e4t zum Ein-/Ausschalten, z. B. switch.herd)', vEnt),
   switch_confirm: vF('Vor dem Schalten nachfragen', { boolean: {} }),
   current_max: vF('Strom-Grenze (A)', { number: { mode: 'box', min: 0 } }),
+  run_above: vF('Bewegt sich ab (W), nur aufgeschnittenes Haus (leer = passend zum Ger\u00e4t)', { number: { mode: 'box', min: 0 } }),
   name: vF('Name', vText),
   icon: vF('Icon (mdi:..., my:name oder Bild-URL)', { icon: {} }),
   size: vF('Durchmesser (Schieber, 0.5 bis 1.6, Standard 1)', { number: { mode: 'slider', min: 0.5, max: 1.6, step: 0.05 } }),
@@ -6861,6 +7075,34 @@ function vawSunEl(ms, lat, lon) {
   const dec = Math.asin(Math.sin(e) * Math.sin(L));
   const H = (280.46061837 + 360.98564736629 * d + lon) * R - ra;
   return Math.asin(Math.sin(lat * R) * Math.sin(dec) + Math.cos(lat * R) * Math.cos(dec) * Math.cos(H)) / R;
+}
+
+// Sprache der Karte: Deutsch, wenn Home Assistant auf Deutsch steht, sonst Englisch.
+// Die deutschen Texte sind zugleich die Schluessel fuer VAW_EN (am Dateiende).
+let VAW_LG = 'de';
+function vawLang(h) {
+  let l = h && (h.language || (h.locale && h.locale.language));
+  if (!l) {
+    try {
+      const ha = document.querySelector('home-assistant');
+      l = (ha && ha.hass && ha.hass.language) || document.documentElement.lang || navigator.language;
+    } catch (e) { /* ignorieren */ }
+  }
+  VAW_LG = /^(de|gsw|bar|lb|nds)\b/i.test(String(l || 'de')) ? 'de' : 'en';
+  return VAW_LG;
+}
+// Text in der Sprache der Karte; {0}, {1} ... sind Platzhalter fuer die weiteren Angaben
+function vawT(t, ...a) {
+  const q = VAW_LG === 'en' && Object.prototype.hasOwnProperty.call(VAW_EN, t) ? VAW_EN[t] : t;
+  return a.length ? q.replace(/\{(\d)\}/g, (m, i) => (a[i] === undefined ? m : a[i])) : q;
+}
+// Editor-Schema samt verschachtelten Feldern und Auswahllisten uebersetzen (je Sprache einmal)
+function vawTr(o) {
+  if (Array.isArray(o)) return o.map(vawTr);
+  if (!o || typeof o !== 'object') return o;
+  const r = {};
+  Object.keys(o).forEach((k) => { r[k] = ['label', 'title', 'helper'].includes(k) && typeof o[k] === 'string' ? vawT(o[k]) : vawTr(o[k]); });
+  return r;
 }
 
 function vawEsc(t) {
@@ -7222,6 +7464,8 @@ const VAW_SCHEMA = [
   vX('car', 'Auto (nur Haus-Ansicht)', [
     vG(vE('soc', 'Ladestand (%)'), vE('power', 'Ladeleistung (W)', 'Z\u00e4hlt zum Hausverbrauch, wie ein Ger\u00e4t')),
     vG(vE('plugged', 'Angesteckt', 'Zeigt das Ladekabel auch ohne Leistung'), vE('range', 'Reichweite')),
+    vG(vE('remaining', 'Restladezeit', 'Minuten, Stunden oder Zeitpunkt; zeigt beim Laden \u201evoll um \u2026\u201c'), vN('capacity', 'Akkugr\u00f6\u00dfe (kWh)', 'Sch\u00e4tzt das Ladeende, wenn keine Restladezeit da ist', { min: 1, max: 250, step: 0.1 })),
+    vN('target_soc', 'Ladeziel (%)', 'Standard 100', { min: 1, max: 100, step: 1 }),
     vG(vT('name', 'Name', 'Standard: Auto'), vT('color', 'Farbe der Leitung', 'Farbcode, z. B. #26a69a')),
     vG(vE('person', 'Nur zeigen, wenn zuhause', 'Person, Tracker oder zone.home; bei Ladeleistung immer sichtbar. Leer = immer'), vT('body_color', 'Lackfarbe', 'Farbcode, z. B. #8d97a5')),
     vG(vE('current', 'Strom (A)'), vE('voltage', 'Spannung (V)')),
@@ -7230,6 +7474,8 @@ const VAW_SCHEMA = [
   vX('house', 'Haus-Ansicht (Layout Haus)', [
     vSel('devices', 'Ger\u00e4te zeigen', [['none', 'Nicht zeigen'], ['cutaway', 'Aufgeschnittenes Haus (Ger\u00e4te in den Zimmern)'], ['list', 'Liste oben links, nach Verbrauch sortiert'], ['tiles', 'Kacheln unter dem Haus, mit Schaltern'], ['cutaway+tiles', 'Aufgeschnittenes Haus und Kacheln']]),
     vB('picker', 'Auswahlknopf auf der Karte (jeder Browser merkt sich die Wahl)'),
+    vB('motion', 'Ger\u00e4te bewegen sich, solange sie laufen (nur aufgeschnittenes Haus)'),
+    vG(vE('vacuum', 'Saugroboter', 'F\u00e4hrt im aufgeschnittenen Haus, solange er reinigt'), vN('vacuum_floor', 'Stockwerk des Saugroboters', 'Standard 0 = Erdgeschoss', { min: 0, max: 3, step: 1 })),
     vN('panels', 'Anzahl Module am Dach', 'Standard 8. Ab 2 eingetragenen Panels (Solar) gilt deren Anzahl, dann leuchtet jedes einzeln', { min: 1, max: 24, step: 1 }),
     vB('windows', 'Licht im Haus (Fenster leuchten, wenn es draussen dunkel ist)'),
     vG(vE('person', 'Licht nur, wenn zuhause', 'Person, Tracker oder zone.home; leer = immer'), vE('weather', 'Wetter f\u00fcr das Licht', 'Leer = Wetter-Hintergrund der Karte')),
@@ -7467,7 +7713,7 @@ function vawToForm(cfg) {
   if (d.engineer.weather === false) delete d.engineer.weather;
   if (d.layout === 'haus') d.layout = 'house';
   d.house = { ...(d.house && typeof d.house === 'object' ? d.house : {}) };
-  ['windows', 'garden', 'peak_guard'].forEach((k) => { if (d.house[k] === undefined) d.house[k] = true; });
+  ['windows', 'garden', 'peak_guard', 'motion'].forEach((k) => { if (d.house[k] === undefined) d.house[k] = true; });
   if (d.house.devices === undefined) d.house.devices = 'none';
   if (d.house.picker === undefined) d.house.picker = false;
   ['seasons', 'snow', 'christmas'].forEach((k) => { const v = d.house[k]; d.house[k] = v === undefined || v === true || v === null || v === '' ? 'auto' : v === false ? 'off' : v; });
@@ -7576,7 +7822,7 @@ function vawFromForm(data, prev) {
     if (d.engineer.grid === true) delete d.engineer.grid;
     if (d.engineer.load_symbol === 'resistor') delete d.engineer.load_symbol;
   }
-  if (d.house) ['windows', 'garden', 'peak_guard'].forEach((k) => { if (d.house[k] === true) delete d.house[k]; });
+  if (d.house) ['windows', 'garden', 'peak_guard', 'motion'].forEach((k) => { if (d.house[k] === true) delete d.house[k]; });
   if (d.house && d.house.devices === 'none') delete d.house.devices;
   if (d.house && d.house.picker === false) delete d.house.picker;
   if (d.house) ['seasons', 'snow', 'christmas'].forEach((k) => { if (d.house[k] === 'auto') delete d.house[k]; else if (d.house[k] === 'off') d.house[k] = false; });
@@ -7610,6 +7856,555 @@ function vawFromForm(data, prev) {
   return out;
 }
 
+
+// ----- Englische Texte -----
+// Schluessel ist der deutsche Text; was hier fehlt, ist in beiden Sprachen gleich
+const VAW_EN = {
+  'Keine Konfiguration': 'No configuration',
+  'Jetzt': 'Now',
+  'vor {0}': '{0} ago',
+  'Schalter': 'Switch',
+  '{0} schalten': 'Toggle {0}',
+  'Sonstige': 'Other',
+  'Gerät': 'Device',
+  'Gerät {0}': 'Device {0}',
+  'Netz': 'Grid',
+  'Batterie': 'Battery',
+  'Haus': 'Home',
+  'Spitze 15 min': '15 min peak',
+  'Ecke am Startkreis': 'Corner at the start circle',
+  'Ecke am Zielkreis': 'Corner at the target circle',
+  'Energiefluss': 'Energy flow',
+  'Titel': 'Title',
+  'Datum': 'Date',
+  'Uhrzeit': 'Time',
+  'In Betrieb': 'Load',
+  'Autark': 'Self-sufficient',
+  'Ansicht {0}': 'View {0}',
+  '# in Ansicht "{0}" (unter views) einfuegen': '# insert in view "{0}" (under views)',
+  'quer': 'landscape',
+  'hochkant': 'portrait',
+  'Layout bearbeiten': 'Edit layout',
+  'Symbole ziehen': 'Drag the symbols',
+  'Beschriftungen ziehen': 'Drag the labels',
+  'Kreise ziehen': 'Drag the circles',
+  'Eine andere Karte nutzt denselben Speicherplatz: layout_id setzen': 'Another card uses the same storage slot: set layout_id',
+  'Raster aus': 'Grid off',
+  'Raster an': 'Grid on',
+  'Diese Anordnung auch für {0} übernehmen': 'Use this arrangement for {0} too',
+  'Übernommen': 'Copied',
+  'für {0} übernehmen': 'copy to {0}',
+  'Letzten Schritt zurücknehmen': 'Undo the last step',
+  'Rückgängig': 'Undo',
+  'Alle Positionen dieser Ansicht und Ausrichtung verwerfen': 'Discard all positions of this view and orientation',
+  'Zurücksetzen': 'Reset',
+  'Fertig': 'Done',
+  'Schließen': 'Close',
+  'Zeitreise': 'Time travel',
+  'Zoom zurücksetzen': 'Reset zoom',
+  'Verkleinern': 'Zoom out',
+  'Vergrößern': 'Zoom in',
+  'Vollbild': 'Full screen',
+  'Wechselrichter': 'Inverter',
+  'Wetter': 'Weather',
+  'Erzeugung': 'Producing',
+  'Keine Erzeugung': 'Not producing',
+  'Laden': 'Charging',
+  'Entladen': 'Discharging',
+  'Bereit': 'Idle',
+  'Bezug': 'Import',
+  'Einspeisung': 'Export',
+  'Verbrauch': 'Consumption',
+  'Aktiv': 'Active',
+  'Zählerstand': 'Meter reading',
+  'jetzt {0}': 'now {0}',
+  'zuletzt {0}': 'last {0}',
+  'Auto': 'Car',
+  'Neue Monatsspitze': 'New monthly peak',
+  'mindestens {0}': 'at least {0}',
+  'Spitze in {0} min': 'Peak in {0} min',
+  '{0} zu viel': '{0} too much',
+  'geht bis {0}': 'fine until {0}',
+  'noch {0} frei': '{0} left',
+  'Angesteckt': 'Plugged in',
+  'Auto unterwegs': 'Car is away',
+  'voll um {0}': 'full at {0}',
+  'voll ca. {0}': 'full at about {0}',
+  '{0} % um {1}': '{0} % at {1}',
+  '{0} % ca. {1}': '{0} % at about {1}',
+  '+{0} weitere': '+{0} more',
+  'Aufgeschnittenes Haus': 'Open house',
+  'Liste': 'List',
+  'Kacheln': 'Tiles',
+  'Geräte-Darstellung wählen': 'Choose how devices are shown',
+  'aus': 'off',
+  'an': 'on',
+  'offen': 'open',
+  'zu': 'closed',
+  'öffnet': 'opening',
+  'schließt': 'closing',
+  'klemmt': 'jammed',
+  'trocken': 'dry',
+  'Wasser': 'Water',
+  'Störung': 'Problem',
+  'ruhig': 'clear',
+  'Bewegung': 'Motion',
+  'abwesend': 'away',
+  'anwesend': 'present',
+  'CO-Alarm': 'CO alarm',
+  'Garagentor': 'Garage door',
+  '{0} öffnen?': 'Open {0}?',
+  '{0} schließen?': 'Close {0}?',
+  '{0} betätigen?': 'Operate {0}?',
+  '{0} aufsperren?': 'Unlock {0}?',
+  '{0} zusperren?': 'Lock {0}?',
+  '{0} einschalten?': 'Turn on {0}?',
+  '{0} ausschalten?': 'Turn off {0}?',
+  '{0} umschalten?': 'Toggle {0}?',
+  '{0}: {1} von {2} {3}': '{0}: {1} of {2} {3}',
+  'Autarkie': 'Self-sufficiency',
+  'Eigenverbrauch': 'Self-consumption',
+  'an der Entladegrenze': 'at the discharge limit',
+  'reicht noch {0}': 'lasts {0}',
+  'an der Ladegrenze': 'at the charge limit',
+  'voll in {0}': 'full in {0}',
+  'Kapazität fehlt': 'capacity missing',
+  'Akku': 'Battery',
+  'CO₂ gespart': 'CO₂ saved',
+  'Preis': 'Price',
+  'Ansichten (views) und Positionen (positions) sowie Sonderfälle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor („YAML“) ergänzen.': 'Views, positions and special cases (secondary, extra, ring names etc.) are kept and can be added in the code editor (“YAML”).',
+  'Energiefluss mit Leistung, Strom und Spannung': 'Energy flow with power, current and voltage',
+  'Strom (A)': 'Current (A)',
+  'Spannung (V)': 'Voltage (V)',
+  'Temperatur (°C)': 'Temperature (°C)',
+  'Strom-Grenze (A)': 'Current limit (A)',
+  'Rot ab hier': 'Red from here',
+  'Durchmesser dieses Kreises (Schieber, Standard 1)': 'Diameter of this circle (slider, default 1)',
+  'Schriftgröße dieses Kreises (Schieber, Standard 1 = automatisch)': 'Font size of this circle (slider, default 1 = automatic)',
+  'Wert an der Linie zu diesem Kreis anzeigen': 'Show the value on the line to this circle',
+  'Farbe': 'Colour',
+  'Farbcode, z. B. #ff9800': 'Colour code, e.g. #ff9800',
+  'Linienfarbe': 'Line colour',
+  'Icon-Farbe': 'Icon colour',
+  'Zahlenfarbe': 'Number colour',
+  'Widerstand (Zickzack)': 'Resistor (zigzag)',
+  'Widerstand nach IEC (Rechteck)': 'Resistor, IEC (rectangle)',
+  'Steckdose': 'Socket',
+  'Netzstecker': 'Mains plug',
+  'Geräte-Kasten mit Blitz': 'Appliance box with bolt',
+  'Unterverteiler': 'Sub-distribution board',
+  'Auto / Wallbox': 'Car / wallbox',
+  'Lampe': 'Lamp',
+  'Motor (Pumpe, Lüfter)': 'Motor (pump, fan)',
+  'Heizung': 'Heating',
+  'Zähler': 'Meter',
+  'Symbol im Schaltplan (leer = nach Icon/Name)': 'Symbol in the wiring diagram (empty = by icon/name)',
+  'Durchmesser (Schieber, 0.5 bis 1.6, Standard 1)': 'Diameter (slider, 0.5 to 1.6, default 1)',
+  'Schriftgröße (Schieber, 0.5 bis 2.5, Standard 1 = automatisch)': 'Font size (slider, 0.5 to 2.5, default 1 = automatic)',
+  'Schalter (Entität zum Ein-/Ausschalten, z. B. switch.herd)': 'Switch (entity to turn on/off, e.g. switch.stove)',
+  'Vor dem Schalten nachfragen': 'Ask before switching',
+  'Bewegt sich ab (W), nur aufgeschnittenes Haus (leer = passend zum Gerät)': 'Moves from (W), open house only (empty = depends on the device)',
+  'Leistung (W)': 'Power (W)',
+  'Farbe (z. B. #ff9800, Standard: Farbe des Geräts)': 'Colour (e.g. #ff9800, default: colour of the device)',
+  'Icon (mdi:..., my:name oder Bild-URL)': 'Icon (mdi:..., my:name or image URL)',
+  'Wert an der Linie anzeigen': 'Show the value on the line',
+  'Ohne Verbindungslinie (steht allein, keine Linie zum Haus bzw. zur Zone)': 'Without a connecting line (stands alone, no line to the home or zone)',
+  'Leistung (W) – oder Zählerstand (kWh): wird dann in kWh gezeigt, Punkte nur wenn die Zone aktiv ist': 'Power (W) – or meter reading (kWh): then shown in kWh, dots only while the zone is active',
+  'Als Zählerstand behandeln (sonst automatisch an der Einheit kWh/Wh erkannt)': 'Treat as a meter reading (otherwise detected by the unit kWh/Wh)',
+  'Farbe (z. B. #ff9800)': 'Colour (e.g. #ff9800)',
+  'Untergeräte (kleine Kreise unter dem Gerät, bis 6)': 'Sub-devices (small circles below the device, up to 6)',
+  'Name (leer = L1, L2, …)': 'Name (empty = L1, L2, …)',
+  'Leistung (W, positiv = Bezug)': 'Power (W, positive = import)',
+  'Ladestand (%)': 'State of charge (%)',
+  'Leistung (W, positiv = Entladen)': 'Power (W, positive = discharging)',
+  'Durchmesser des Status-Kreises (Schieber 0.5 bis 6, Standard 1; in YAML auch mehr, bis zur Kartenbreite)': 'Diameter of the status circle (slider 0.5 to 6, default 1; more in YAML, up to the card width)',
+  'Schriftgröße (Schieber 0.5 bis 6, Standard 1 = automatisch; der Text passt sich immer dem Kreis an)': 'Font size (slider 0.5 to 6, default 1 = automatic; the text always fits the circle)',
+  'Name (z. B. Garagentor, Fenster)': 'Name (e.g. garage door, windows)',
+  'Sensor / Entität (Tor, Fenster, Rauchmelder, Temperatur ...)': 'Sensor / entity (gate, window, smoke detector, temperature ...)',
+  'Mehrere Sensoren (z. B. alle Fenster oder alle Rauchmelder)': 'Several sensors (e.g. all windows or all smoke detectors)',
+  'Wo anzeigen (leer = Kopfzeile)': 'Where to show it (empty = header)',
+  'Kopfzeile': 'Header',
+  'Infozeile': 'Info row',
+  'Kreise unten (einer pro Sensor)': 'Circles at the bottom (one per sensor)',
+  'Abzeichen am Kreis mit diesem Namen (z. B. Garage / Keller)': 'Badge on the circle with this name (e.g. garage / basement)',
+  'Art (leer = automatisch)': 'Type (empty = automatic)',
+  'Fenster': 'Window',
+  'Tür': 'Door',
+  'Schloss': 'Lock',
+  'Rauchmelder': 'Smoke detector',
+  'Gasmelder': 'Gas detector',
+  'CO-Melder': 'CO detector',
+  'Wassermelder': 'Water detector',
+  'Störung / Problem': 'Fault / problem',
+  'Anwesenheit': 'Presence',
+  'Licht': 'Light',
+  'Schalter / Steckdose': 'Switch / socket',
+  'Temperatur': 'Temperature',
+  'Luftfeuchtigkeit': 'Humidity',
+  'Beliebiger Messwert oder Text': 'Any reading or text',
+  'Symbol (leer = passend zur Art)': 'Icon (empty = matching the type)',
+  'Symbol im Zustand „offen/aktiv“ (optional)': 'Icon while “open/active” (optional)',
+  'Text bei offen/aktiv (statt „offen“, „Alarm“ ...)': 'Text when open/active (instead of “open”, “Alarm” ...)',
+  'Text bei zu/normal (statt „zu“, „OK“ ...)': 'Text when closed/normal (instead of “closed”, “OK” ...)',
+  'Nachkommastellen (Messwerte)': 'Decimals (readings)',
+  'Messwert: Warnung (orange) über': 'Reading: warning (orange) above',
+  'Messwert: Warnung (orange) unter': 'Reading: warning (orange) below',
+  'Messwert: Alarm (rot, blinkend) über': 'Reading: alarm (red, flashing) above',
+  'Messwert: Alarm (rot, blinkend) unter': 'Reading: alarm (red, flashing) below',
+  'Text-Zustände mit Warnung (orange), mehrere möglich': 'Text states with a warning (orange), several possible',
+  'Text-Zustände mit Alarm (rot), mehrere möglich': 'Text states with an alarm (red), several possible',
+  'Rot und blinkend nach (Sekunden offen; bei Rauchmelder usw. sofort)': 'Red and flashing after (seconds open; immediately for smoke detectors etc.)',
+  'Farbe zu / normal (z. B. #43a047, leer = Standard)': 'Colour closed / normal (e.g. #43a047, empty = default)',
+  'Farbe offen / aktiv / Warnung (z. B. #fb8c00)': 'Colour open / active / warning (e.g. #fb8c00)',
+  'Farbe während öffnet / schließt (leer = wie offen)': 'Colour while opening / closing (empty = like open)',
+  'Farbe Alarm (z. B. #e53935)': 'Colour alarm (e.g. #e53935)',
+  'Farbe nicht verfügbar (z. B. #888888)': 'Colour unavailable (e.g. #888888)',
+  'Abzeichen nur zeigen, wenn offen': 'Show the badge only when open',
+  'Sensor „an“ bedeutet zu': 'Sensor “on” means closed',
+  'Schalter-Knopf (Entität, z. B. cover.garagentor; bei einem Sensor derselbe)': 'Switch button (entity, e.g. cover.garage_door; may be the sensor itself)',
+  'Vor dem Schalten mit dem Knopf nachfragen': 'Ask before switching with the button',
+  'Antippen schaltet (Tor öffnen/schließen, Schloss)': 'Tapping operates it (open/close the gate, lock)',
+  'Rahmen um Zone und Geräte': 'Frame around the zone and its devices',
+  'Phasen (kleine Kreise über der Zone)': 'Phases (small circles above the zone)',
+  'Geräte der Zone': 'Devices of the zone',
+  'Standard (Design von Home Assistant)': 'Default (Home Assistant theme)',
+  'Dunkel': 'Dark',
+  'Schwarz (OLED)': 'Black (OLED)',
+  'Hell': 'Light',
+  'Mitternacht (Verlauf)': 'Midnight (gradient)',
+  'Polarlicht (Verlauf)': 'Aurora (gradient)',
+  'Abendrot (Verlauf)': 'Sunset (gradient)',
+  'Ozean (Verlauf)': 'Ocean (gradient)',
+  'Wald (Verlauf)': 'Forest (gradient)',
+  'Raster': 'Grid pattern',
+  'Punkte': 'Dots',
+  'Marineblau (Bauplan, Standard beim Schaltplan)': 'Navy blue (blueprint, default for the wiring diagram)',
+  'Eigene Farbe': 'Custom colour',
+  'Eigener Verlauf': 'Custom gradient',
+  'Eigenes Bild': 'Custom image',
+  'Keines': 'None',
+  'Neon-Nacht': 'Neon night',
+  'Glas-Polarlicht': 'Glass aurora',
+  'Minimal hell': 'Minimal light',
+  'Hex-Tech': 'Hex tech',
+  'Gemütlich (Abendrot)': 'Cozy (sunset)',
+  'Ozean ruhig': 'Calm ocean',
+  'Bauplan': 'Blueprint',
+  'Waagrecht': 'Horizontal',
+  'Senkrecht': 'Vertical',
+  'Engineer (Schaltplan)': 'Engineer (wiring diagram)',
+  'Haus (3D-Zeichnung)': 'House (3D drawing)',
+  'Je nach Ausrichtung des Fensters': 'Depending on the window orientation',
+  'Karte: Titel, Layout, Bedienung': 'Card: title, layout, controls',
+  'Erscheint links oben in der Karte': 'Shown at the top left of the card',
+  'Datum-Sensor': 'Date sensor',
+  'z. B. sensor.date': 'e.g. sensor.date',
+  'Uhrzeit-Sensor': 'Time sensor',
+  'z. B. sensor.time': 'e.g. sensor.time',
+  'Uhrzeit mit Sekunden anzeigen': 'Show the time with seconds',
+  'Größe von Datum und Uhrzeit': 'Size of date and time',
+  '1 = normal, 0.5 bis 4 (in YAML bis 6)': '1 = normal, 0.5 to 4 (up to 6 in YAML)',
+  'Senkrecht (baut sich nach unten auf)': 'Vertical (grows downwards)',
+  'Engineer (Schaltplan mit Symbolen und Schriftfeld)': 'Engineer (wiring diagram with symbols and title block)',
+  'Haus (3D-Zeichnung mit Dach, Speicher, Netz und Auto)': 'House (3D drawing with roof, storage, grid and car)',
+  'Fenster hochkant': 'Portrait window',
+  'Fenster quer': 'Landscape window',
+  'Kompakter Modus': 'Compact mode',
+  'Aus': 'Off',
+  'Automatisch bei schmaler Karte': 'Automatic on a narrow card',
+  'Immer': 'Always',
+  'Vollbild-Knopf anzeigen': 'Show the full-screen button',
+  'Zoomen und Verschieben (Strg + Mausrad, Pinch, Knöpfe + / −)': 'Zoom and pan (Ctrl + mouse wheel, pinch, + / − buttons)',
+  'Ansichten (Tabs)': 'Views (tabs)',
+  'Ansichten (Tabs, ab 2 Einträgen sichtbar)': 'Views (tabs, visible from 2 entries)',
+  'Layout dieser Ansicht (leer = wie die Karte)': 'Layout of this view (empty = like the card)',
+  '… dabei Fenster hochkant': '… with a portrait window',
+  '… dabei Fenster quer': '… with a landscape window',
+  'Nur zeigen (leer = alles): grid, solar, battery, devices, rest, status, status_circles, status_chips, zones, home oder ein Zonen-Name. Nur Status gewählt = ohne Haus und Energiefluss': 'Show only (empty = everything): grid, solar, battery, devices, rest, status, status_circles, status_chips, zones, home or a zone name. Only status selected = without home and energy flow',
+  'Alle Zonen': 'All zones',
+  'Geräte': 'Devices',
+  'Sammelkreis Rest': 'Collective circle “Rest”',
+  'Status: Kreise und Chips': 'Status: circles and chips',
+  'Status: nur die Kreise unten': 'Status: only the circles at the bottom',
+  'Status: nur die Chips oben': 'Status: only the chips at the top',
+  'Auto (Haus-Ansicht)': 'Car (house view)',
+  'Haus (bei nur Status: Haus trotzdem zeigen)': 'Home (status only: show the home anyway)',
+  'Startansicht (Name; leer = erste)': 'Start view (name; empty = first)',
+  'Layout-Assistent und Zeitreise': 'Layout assistant and time travel',
+  'Layout-Assistent (Kreise per Ziehen verschieben, Knopf oben rechts)': 'Layout assistant (move circles by dragging, button at the top right)',
+  'Layout-ID (Speicherplatz der Positionen)': 'Layout ID (storage slot of the positions)',
+  'Nur nötig bei mehreren Karten ohne Titel: jede bekommt einen eigenen Namen. Bisherige Positionen werden beim ersten Setzen übernommen.': 'Only needed for several cards without a title: give each its own name. Existing positions are taken over when it is first set.',
+  'Zeitreise-Regler (Uhr-Knopf oben rechts)': 'Time travel slider (clock button at the top right)',
+  'Zeitreise: wie viele Stunden zurück (1 – 168, Standard 24)': 'Time travel: how many hours back (1 – 168, default 24)',
+  'Leistung (ein Sensor)': 'Power (one sensor)',
+  'Positiv = Bezug, negativ = Einspeisung. Alternativ unten getrennt eintragen.': 'Positive = import, negative = export. Or enter them separately below.',
+  'Bezug (W)': 'Import (W)',
+  'Einspeisung (W)': 'Export (W)',
+  'Netzfrequenz (Hz)': 'Grid frequency (Hz)',
+  'Strompreis-Sensor': 'Electricity price sensor',
+  'Erscheint als Chip in der Infozeile': 'Shown as a chip in the info row',
+  'Günstig bis (grün)': 'Cheap up to (green)',
+  'Teuer ab (rot)': 'Expensive from (red)',
+  'Rand des Netz-Kreises nach Preis färben': 'Colour the edge of the grid circle by price',
+  'Farbe bei Bezug': 'Colour for import',
+  'Farbe bei Einspeisung': 'Colour for export',
+  'Phasen L1/L2/L3 (kleine Kreise, bis 6)': 'Phases L1/L2/L3 (small circles, up to 6)',
+  '15-Minuten-Spitze (Netzentgelte)': '15-minute peak (grid charges)',
+  'Monatsmaximum': 'Monthly maximum',
+  'Aktuelle Viertelstunde (live)': 'Current quarter hour (live)',
+  'Letzte Viertelstunde': 'Last quarter hour',
+  'Untergrenze (Mindestleistung)': 'Lower limit (minimum billed power)',
+  'Nur Haus-Ansicht: darunter warnt der Spitzenwächter nie': 'House view only: the peak guard never warns below this',
+  'Warnung ab (%)': 'Warning from (%)',
+  'Standard 90': 'Default 90',
+  'Beschriftung': 'Label',
+  'Standard: Spitze 15 min': 'Default: 15 min peak',
+  'Farbe OK': 'Colour OK',
+  'Farbe Warnung': 'Colour warning',
+  'Farbe Alarm': 'Colour alarm',
+  'Zählerstände (kWh)': 'Meter readings (kWh)',
+  'Zählerstand Bezug': 'Meter reading import',
+  'Zählerstand Einspeisung': 'Meter reading export',
+  'Beschriftung Bezug': 'Label import',
+  'Beschriftung Einspeisung': 'Label export',
+  'Nachkommastellen': 'Decimals',
+  'Standard 1': 'Default 1',
+  'Leistung': 'Power',
+  'Leer lassen: Summe der Panels': 'Leave empty: sum of the panels',
+  'Installierte Leistung (W) für den Auslastungs-Ring': 'Installed power (W) for the utilisation ring',
+  'Leer = kein Ring': 'Empty = no ring',
+  'Einzelne Panels (bis 10, kleine Kreise)': 'Single panels (up to 10, small circles)',
+  'Positiv = Entladen': 'Positive = discharging',
+  'Ausgangsleistung (Entladen)': 'Output power (discharging)',
+  'Eingangsleistung (Laden)': 'Input power (charging)',
+  'Richtung des einzelnen Leistungssensors umkehren': 'Reverse the direction of the single power sensor',
+  'Ladestand (SOC)': 'State of charge (SOC)',
+  'Ladestand im Kreis statt als kleiner Kreis': 'State of charge inside the circle instead of a small circle',
+  'Icon passt sich dem Ladestand an': 'Icon follows the state of charge',
+  'Ring mit dem Ladestand um die Batterie': 'Ring with the state of charge around the battery',
+  'Kapazität (kWh)': 'Capacity (kWh)',
+  'Sensor, oder Zahl direkt in der YAML (z. B. 10)': 'Sensor, or a number in the YAML (e.g. 10)',
+  'Entladegrenze (%) für die Restlaufzeit': 'Discharge limit (%) for the remaining time',
+  'Entität (z. B. number.hub_2000_min_soc) oder Zahl in der YAML, Standard 0': 'Entity (e.g. number.hub_2000_min_soc) or a number in the YAML, default 0',
+  'Ladegrenze (%) für „voll in“': 'Charge limit (%) for “full in”',
+  'Entität (z. B. number.hub_2000_soc_set) oder Zahl in der YAML, Standard 100': 'Entity (e.g. number.hub_2000_soc_set) or a number in the YAML, default 100',
+  'Farbe beim Laden': 'Colour while charging',
+  'Farbe beim Entladen': 'Colour while discharging',
+  'Netzbezug darf auch die Batterie laden (Punkte)': 'The grid may charge the battery too (dots)',
+  'Einzelne Batterien (bis 10, kleine Kreise)': 'Single batteries (up to 10, small circles)',
+  'Leer lassen: Summe aus Netz, Solar und Batterie': 'Leave empty: sum of grid, solar and battery',
+  'Außenring mit den Anteilen der Zonen/Geräte': 'Outer ring with the shares of the zones/devices',
+  'Wechselrichter (nur Schaltplan)': 'Inverter (wiring diagram only)',
+  'AC-Leistung (W)': 'AC power (W)',
+  'Leer lassen: Solar + Entladen − Laden': 'Leave empty: solar + discharging − charging',
+  'Standard: Wechselrichter': 'Default: Inverter',
+  'Kein Wechselrichter-Symbol (Quellen direkt an der Schiene)': 'No inverter symbol (sources directly on the busbar)',
+  'Auto (nur Haus-Ansicht)': 'Car (house view only)',
+  'Ladeleistung (W)': 'Charging power (W)',
+  'Zählt zum Hausverbrauch, wie ein Gerät': 'Counts towards the home consumption, like a device',
+  'Zeigt das Ladekabel auch ohne Leistung': 'Shows the charging cable even without power',
+  'Reichweite': 'Range',
+  'Restladezeit': 'Remaining charging time',
+  'Minuten, Stunden oder Zeitpunkt; zeigt beim Laden „voll um …“': 'Minutes, hours or a point in time; shows “full at …” while charging',
+  'Akkugröße (kWh)': 'Battery size (kWh)',
+  'Schätzt das Ladeende, wenn keine Restladezeit da ist': 'Estimates the end of charging when there is no remaining time',
+  'Ladeziel (%)': 'Charging target (%)',
+  'Standard: Auto': 'Default: Car',
+  'Farbe der Leitung': 'Colour of the cable',
+  'Farbcode, z. B. #26a69a': 'Colour code, e.g. #26a69a',
+  'Nur zeigen, wenn zuhause': 'Show only when home',
+  'Person, Tracker oder zone.home; bei Ladeleistung immer sichtbar. Leer = immer': 'Person, tracker or zone.home; always visible while charging. Empty = always',
+  'Lackfarbe': 'Body colour',
+  'Farbcode, z. B. #8d97a5': 'Colour code, e.g. #8d97a5',
+  'Schalter (Knopf an der Beschriftung)': 'Switch (button on the label)',
+  'Haus-Ansicht (Layout Haus)': 'House view (layout House)',
+  'Geräte zeigen': 'Show devices',
+  'Nicht zeigen': 'Do not show',
+  'Aufgeschnittenes Haus (Geräte in den Zimmern)': 'Open house (devices in the rooms)',
+  'Liste oben links, nach Verbrauch sortiert': 'List at the top left, sorted by consumption',
+  'Kacheln unter dem Haus, mit Schaltern': 'Tiles below the house, with switches',
+  'Aufgeschnittenes Haus und Kacheln': 'Open house and tiles',
+  'Auswahlknopf auf der Karte (jeder Browser merkt sich die Wahl)': 'Selection button on the card (every browser remembers the choice)',
+  'Geräte bewegen sich, solange sie laufen (nur aufgeschnittenes Haus)': 'Devices move while they are running (open house only)',
+  'Saugroboter': 'Robot vacuum',
+  'Fährt im aufgeschnittenen Haus, solange er reinigt': 'Drives through the open house while it is cleaning',
+  'Stockwerk des Saugroboters': 'Floor of the robot vacuum',
+  'Standard 0 = Erdgeschoss': 'Default 0 = ground floor',
+  'Anzahl Module am Dach': 'Number of modules on the roof',
+  'Standard 8. Ab 2 eingetragenen Panels (Solar) gilt deren Anzahl, dann leuchtet jedes einzeln': 'Default 8. With 2 or more panels entered (solar), their number counts and each one glows on its own',
+  'Licht im Haus (Fenster leuchten, wenn es draussen dunkel ist)': 'Light in the house (windows glow when it is dark outside)',
+  'Licht nur, wenn zuhause': 'Light only when home',
+  'Person, Tracker oder zone.home; leer = immer': 'Person, tracker or zone.home; empty = always',
+  'Wetter für das Licht': 'Weather for the light',
+  'Leer = Wetter-Hintergrund der Karte': 'Empty = weather background of the card',
+  'Garten zeigen (Bäume und Details)': 'Show the garden (trees and details)',
+  'Jahreszeiten': 'Seasons',
+  'Automatisch nach Datum': 'Automatic by date',
+  'Immer Frühling': 'Always spring',
+  'Immer Sommer': 'Always summer',
+  'Immer Herbst': 'Always autumn',
+  'Immer Winter': 'Always winter',
+  'Schnee': 'Snow',
+  'Automatisch nach dem Wetter': 'Automatic by weather',
+  'Weihnachten': 'Christmas',
+  '1. Dezember bis 6. Jänner': '1 December to 6 January',
+  'Spitzenwächter am Mast (braucht die 15-Minuten-Spitze beim Netz)': 'Peak guard on the pylon (needs the 15-minute peak of the grid)',
+  'Tiefgarage mit Tor': 'Underground garage with gate',
+  'Zustand des Tors': 'State of the gate',
+  'Sensor, Kontakt oder cover (offen, zu, öffnet, schließt)': 'Sensor, contact or cover (open, closed, opening, closing)',
+  'Tor bewegen beim Antippen': 'Operate the gate by tapping',
+  'Schalter, Taste, Skript oder cover; leer = nur Verlauf öffnen': 'Switch, button, script or cover; empty = only open the history',
+  'Vor dem Bewegen nachfragen': 'Ask before moving',
+  'Standard: Garage': 'Default: Garage',
+  'Laufzeit des Tors (s)': 'Travel time of the gate (s)',
+  'Standard 10': 'Default 10',
+  'Leuchte bei zu': 'Lamp when closed',
+  'Standard rot': 'Default red',
+  'Leuchte bei offen': 'Lamp when open',
+  'Standard grün': 'Default green',
+  'Leuchte beim Fahren': 'Lamp while moving',
+  'Standard orange': 'Default orange',
+  'Farbe der Wände': 'Colour of the walls',
+  'Leer = passend zum Design': 'Empty = matching the theme',
+  'Farbe des Dachs': 'Colour of the roof',
+  'Schaltplan (Layout Engineer)': 'Wiring diagram (layout Engineer)',
+  'Schriftfeld unter dem Plan (Titel, Datum, Uhrzeit, in Betrieb, autark, Wetter, Infozeile)': 'Title block below the diagram (title, date, time, load, self-sufficient, weather, info row)',
+  'Symbol der Verbraucher (einzeln änderbar beim Gerät)': 'Symbol of the consumers (can be changed per device)',
+  'Wetter im Schriftfeld': 'Weather in the title block',
+  'Leer = Wetter-Hintergrund bzw. erste weather-Entität': 'Empty = weather background or first weather entity',
+  'Raster auf dem Zeichenblatt': 'Grid on the drawing sheet',
+  'Zonen, Geräte und Rest': 'Zones, devices and rest',
+  'Zonen (z. B. Stockwerke, bis 6)': 'Zones (e.g. floors, up to 6)',
+  'Rahmen um jede Zone samt Geräten (einzeln pro Zone abschaltbar)': 'Frame around each zone with its devices (can be switched off per zone)',
+  'Geräte direkt am Haus': 'Devices directly at the home',
+  'Name der Zone für „Geräte direkt am Haus“': 'Name of the zone for “Devices directly at the home”',
+  'Nur wenn zusätzlich Zonen existieren, Standard: Sonstige': 'Only if there are zones as well, default: Other',
+  'Sammelkreis "Rest" (Hausverbrauch minus alle Zonen und Geräte)': 'Collective circle "Rest" (home consumption minus all zones and devices)',
+  'Status (Tore, Fenster, Rauchmelder, Sensoren, beliebige Entitäten)': 'Status (gates, windows, smoke detectors, sensors, any entity)',
+  'Infozeile unter der Karte': 'Info row below the card',
+  'Autarkie (live)': 'Self-sufficiency (live)',
+  'Eigenverbrauch (live)': 'Self-consumption (live)',
+  'Akku: Restlaufzeit bzw. Zeit bis voll (braucht die Kapazität bei Batterie)': 'Battery: remaining time or time until full (needs the capacity of the battery)',
+  'CO₂-Einsparung: Energiesensor (kWh, z. B. Solarertrag heute)': 'CO₂ savings: energy sensor (kWh, e.g. solar yield today)',
+  'CO₂-Faktor in kg pro kWh': 'CO₂ factor in kg per kWh',
+  'Standard 0.2': 'Default 0.2',
+  'Weitere Werte (z. B. Tageswerte in kWh)': 'More values (e.g. daily values in kWh)',
+  'Einheit (leer = vom Sensor)': 'Unit (empty = from the sensor)',
+  'Aussehen: Design-Vorlage und Hintergrund': 'Appearance: theme and background',
+  'Design-Vorlage (setzt Hintergrund, Kreisstil, Animation, Form)': 'Theme (sets background, circle style, animation, shape)',
+  'Hintergrund (bei Tag)': 'Background (by day)',
+  'Nur bei „Eigene Farbe“, z. B. #1e293b oder rgb(30, 41, 59)': 'Only for “Custom colour”, e.g. #1e293b or rgb(30, 41, 59)',
+  'Eigener Verlauf (CSS)': 'Custom gradient (CSS)',
+  'Nur bei „Eigener Verlauf“, z. B. linear-gradient(160deg, #0f172a, #334155)': 'Only for “Custom gradient”, e.g. linear-gradient(160deg, #0f172a, #334155)',
+  'Bildadresse': 'Image address',
+  'Nur bei „Eigenes Bild“, z. B. /local/haus.jpg': 'Only for “Custom image”, e.g. /local/house.jpg',
+  'Bild abdunkeln': 'Darken the image',
+  '0 bis 0.9, Standard 0.35': '0 to 0.9, default 0.35',
+  'Bild weichzeichnen (px)': 'Blur the image (px)',
+  '0 bis 30, Standard 0': '0 to 30, default 0',
+  'Schriftfarbe': 'Text colour',
+  'Automatisch': 'Automatic',
+  'Keine': 'None',
+  'Wandernde Farbflächen': 'Drifting colour areas',
+  'Funkelnde Sterne': 'Twinkling stars',
+  'Wetter-Entität (Regen, Schnee, Wolken … im Hintergrund)': 'Weather entity (rain, snow, clouds … in the background)',
+  'z. B. weather.home; leer = kein Wetter-Effekt': 'e.g. weather.home; empty = no weather effect',
+  'Nachts (Tag/Nacht-Automatik)': 'At night (automatic day/night)',
+  'Aus (kein Wechsel)': 'Off (no change)',
+  'Sensor für Tag/Nacht': 'Sensor for day/night',
+  'Standard sun.sun (Nacht = unter dem Horizont); bei anderen Entitäten bedeutet „an“ Nacht': 'Default sun.sun (night = below the horizon); for other entities “on” means night',
+  'Aussehen: Kreise (Form, Größe, Stil, Icons)': 'Appearance: circles (shape, size, style, icons)',
+  'Form der Kreise': 'Shape of the circles',
+  'Kreis': 'Circle',
+  'Viereck (abgerundet)': 'Square (rounded)',
+  'Sechseck': 'Hexagon',
+  'Größe aller Kreise (0.6 – 1.4, Standard 1)': 'Size of all circles (0.6 – 1.4, default 1)',
+  'Schrift wächst mit der Kreisgröße (pro Kreis überschreibbar mit dem Schrift-Schieber)': 'Text grows with the circle size (can be overridden per circle with the font slider)',
+  'Kreisstil': 'Circle style',
+  'Standard': 'Default',
+  'Flach (ohne Verlauf und Schatten)': 'Flat (without gradient and shadow)',
+  'Glas (halbtransparent)': 'Glass (semi-transparent)',
+  'Neon (dünner Ring, starkes Leuchten)': 'Neon (thin ring, strong glow)',
+  'Füllstand im Kreis (Batterie: Ladestand, Solar: Auslastung)': 'Fill level in the circle (battery: state of charge, solar: utilisation)',
+  'Mini-Verlauf (Sparkline) in den Kreisen': 'Mini history (sparkline) in the circles',
+  'Zeigt die letzten Stunden hinter dem Messwert': 'Shows the last hours behind the reading',
+  'Zeitraum des Verlaufs in Stunden (1 – 48)': 'Period of the history in hours (1 – 48)',
+  'Eigene Icons und Bilder (verwenden als my:name im Icon-Feld)': 'Custom icons and images (use as my:name in the icon field)',
+  'Bild-URL (z. B. /local/icons/wallbox.svg)': 'Image URL (e.g. /local/icons/wallbox.svg)',
+  'Mit Icon-Farbe einfärben (nur einfarbige Bilder)': 'Tint with the icon colour (single-colour images only)',
+  'Aussehen: Linien und Punkte': 'Appearance: lines and dots',
+  'Linienstil': 'Line style',
+  'Durchgezogen': 'Solid',
+  'Gestrichelt': 'Dashed',
+  'Gepunktet': 'Dotted',
+  'Fliegende Striche (animiert)': 'Flying dashes (animated)',
+  'Neon (leuchtende Linien)': 'Neon (glowing lines)',
+  'Marker auf den Linien': 'Markers on the lines',
+  'Punkt': 'Dot',
+  'Pfeil': 'Arrow',
+  'Raute': 'Diamond',
+  'Funken (Partikel mit Schweif)': 'Sparks (particles with a tail)',
+  'Tropfen': 'Drops',
+  'Partikel nach Quelle (Funken bei Solar/Batterie, Tropfen sonst)': 'Particles by source (sparks for solar/battery, drops otherwise)',
+  'Anzahl der Punkte pro Linie': 'Number of dots per line',
+  'Einer': 'One',
+  'Zwei': 'Two',
+  'Drei': 'Three',
+  'Automatisch (mehr bei mehr Leistung)': 'Automatic (more with more power)',
+  'Ecken der Linien': 'Corners of the lines',
+  'Abgerundet': 'Rounded',
+  'Eckig (rechte Winkel)': 'Square (right angles)',
+  'Linien mit Farbverlauf (von Quelle zu Ziel)': 'Lines with a colour gradient (from source to target)',
+  'Schwebende Wert-Labels an allen Linien (einzeln pro Kreis per Schalter dort)': 'Floating value labels on all lines (individually with the switch of each circle)',
+  'Linien werden mit der Leistung dicker': 'Lines get thicker with more power',
+  'Maximale Linienstärke': 'Maximum line width',
+  'Standard 6': 'Default 6',
+  'Punkte am schnellsten bei (W)': 'Dots are fastest at (W)',
+  'Standard 3000': 'Default 3000',
+  'Aussehen: Leuchten, Zahlen, Antippen': 'Appearance: glow, numbers, tapping',
+  'Aktive Kreise leuchten': 'Active circles glow',
+  'Starke Verbraucher pulsieren': 'Heavy consumers pulse',
+  'Pulsieren ab (W)': 'Pulse from (W)',
+  'Standard 1000': 'Default 1000',
+  'Farbverlauf und Schatten in den Kreisen': 'Gradient and shadow in the circles',
+  'Größe der Zahlen in den Kreisen': 'Size of the numbers in the circles',
+  '1 = normal, 0.5 bis 1.6': '1 = normal, 0.5 to 1.6',
+  'Zahlen zählen sanft zum neuen Wert': 'Numbers count smoothly to the new value',
+  'Antippen öffnet den Verlauf des Sensors': 'Tapping opens the history of the sensor',
+  'Geräte mit 0 W ausgrauen': 'Grey out devices at 0 W',
+  'Als „aus“ gilt unter (W)': 'Counts as “off” below (W)',
+  'Deckkraft ausgegraut': 'Opacity when greyed out',
+  '0 bis 1, Standard 0.4': '0 to 1, default 0.4',
+  'Ruhemodus (z. B. nachts)': 'Calm mode (e.g. at night)',
+  'Immer ruhig': 'Always calm',
+  'Sensor/Schalter: ruhig, solange „an“': 'Sensor/switch: calm while “on”',
+  'z. B. input_boolean oder sun.sun (ruhig unter dem Horizont)': 'e.g. input_boolean or sun.sun (calm below the horizon)',
+  'Ruhig von': 'Calm from',
+  'Punkte im Ruhemodus': 'Dots in calm mode',
+  'Langsam (Standard)': 'Slow (default)',
+  'Helligkeit der Karte': 'Brightness of the card',
+  '0.2 bis 1, Standard 0.75': '0.2 to 1, default 0.75',
+  'Auch ruhig, wenn das Gerät „Animationen reduzieren“ eingestellt hat': 'Also calm when the device is set to “reduce motion”',
+  'Grenzwerte (Warnfarbe)': 'Limits (warning colour)',
+  'Kreise und Werte rot färben, wenn ein Grenzwert verletzt wird': 'Colour circles and values red when a limit is exceeded',
+  'Grenzwerte': 'Limits',
+  'Spannung min. (V)': 'Voltage min. (V)',
+  'Standard 207': 'Default 207',
+  'Spannung max. (V)': 'Voltage max. (V)',
+  'Standard 253': 'Default 253',
+  'Strom max. (A)': 'Current max. (A)',
+  'Standard: keine Grenze': 'Default: no limit',
+  'Frequenz min. (Hz)': 'Frequency min. (Hz)',
+  'Standard 49.8': 'Default 49.8',
+  'Frequenz max. (Hz)': 'Frequency max. (Hz)',
+  'Standard 50.2': 'Default 50.2',
+  'Warnfarbe': 'Warning colour',
+  'Standard #e53935': 'Default #e53935',
+  'bis': 'to',
+  'Standard 100': 'Default 100',
+};
+// ----- Ende der englischen Texte -----
+
 class FlowCardVAWEditor extends HTMLElement {
   setConfig(config) {
     this._config = config || {};
@@ -7624,11 +8419,12 @@ class FlowCardVAWEditor extends HTMLElement {
 
   _ensure() {
     if (this._form) return;
+    vawLang(this._hass);
     const note = document.createElement('div');
     note.style.cssText = 'font-size:12px;opacity:.7;margin:0 0 12px';
-    note.textContent = 'Flow Card Version 1.4.0 \u00b7 Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.';
+    note.textContent = 'Flow Card Version 1.5.0 \u00b7 ' + vawT('Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.');
     const form = document.createElement('ha-form');
-    form.schema = VAW_SCHEMA;
+    form.schema = VAW_LG === 'en' ? vawTr(VAW_SCHEMA) : VAW_SCHEMA;
     form.hass = this._hass;
     form.computeLabel = (s) => s.label || s.name;
     form.computeHelper = (s) => s.helper || '';
@@ -7645,13 +8441,14 @@ class FlowCardVAWEditor extends HTMLElement {
 }
 customElements.define('flow-card-vaw-editor', FlowCardVAWEditor);
 
-console.info('%c FLOW-CARD-VAW %c Version 1.4.0 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
+vawLang();
+console.info('%c FLOW-CARD-VAW %c Version 1.5.0 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
 customElements.define('flow-card-vaw', FlowCardVAW);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: 'flow-card-vaw',
   name: 'Flow Card (W / A / V)',
-  description: 'Energiefluss mit Leistung, Strom und Spannung (Version 1.4.0)',
+  description: vawT('Energiefluss mit Leistung, Strom und Spannung') + ' (Version 1.5.0)',
   preview: true,
   documentationURL: 'https://github.com/xFirefliesx/flow-card-vaw',
 });

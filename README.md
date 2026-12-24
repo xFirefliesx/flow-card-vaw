@@ -69,7 +69,7 @@ home:
   power: sensor.house_power
 ```
 
-Almost everything can be set in the visual editor. All options with comments are documented in [CONFIGURATION.md](CONFIGURATION.md) (in German).
+Almost everything can be set in the visual editor. The card and the editor are in English or German, depending on the language of Home Assistant. All options with comments are documented in [CONFIGURATION.md](CONFIGURATION.md) (in German).
 
 ### Status entries (garage door, windows, locks)
 
@@ -166,10 +166,12 @@ car:                         # optional
   power: sensor.wallbox_power
   plugged: binary_sensor.car_plugged
   range: sensor.car_range
+  remaining: sensor.car_time_to_full   # shows "full at 03:40" while charging
 house:                       # optional
   person: person.me          # windows light up only when someone is home
   devices: cutaway           # none, cutaway, list, tiles or cutaway+tiles
   picker: true               # button on the card to choose between them
+  vacuum: vacuum.robot       # drives through the open house while cleaning
   garage:                    # underground garage with a moving gate
     entity: cover.garage     # or a sensor: open, closed, opening, closing
     switch: cover.garage     # tap the gate to operate it (asks first)
@@ -178,7 +180,7 @@ house:                       # optional
   christmas: true            # 1 December to 6 January
 ```
 
-Grid, solar, battery and home use the same configuration as the other layouts. The modules glow with the solar power, the storage shows its state of charge and the windows light up when someone is home and it is dark outside (at night, or by day in dull weather). With `house.garage` the car stands in an underground garage whose gate opens and closes with your sensor. The garden follows the seasons, snow lies when your weather entity reports it, and there are Christmas lights in December. The devices of all zones can be shown in three ways, chosen with `house.devices` or with a button on the card (`house.picker: true`): `cutaway` (the open house with the devices in its rooms), `list` or `tiles`. See [CONFIGURATION.md](CONFIGURATION.md) for all options.
+Grid, solar, battery and home use the same configuration as the other layouts. The modules glow with the solar power, the storage shows its state of charge and the windows light up when someone is home and it is dark outside (at night, or by day in dull weather). With `house.garage` the car stands in an underground garage whose gate opens and closes with your sensor. The garden follows the seasons, snow lies when your weather entity reports it, and there are Christmas lights in December. The devices of all zones can be shown in three ways, chosen with `house.devices` or with a button on the card (`house.picker: true`): `cutaway` (the open house with the devices in its rooms), `list` or `tiles`. In the open house, devices move while they are running. See [CONFIGURATION.md](CONFIGURATION.md) for all options.
 
 ### Status-only view
 
@@ -204,7 +206,7 @@ Ctrl + mouse wheel (mouse wheel alone in fullscreen), pinch on touch screens, dr
 
 ## Deutsch
 
-Eine Energiefluss-Karte für Home Assistant mit Leistung (W), Strom (A) und Spannung (V) an jedem Kreis. Neu in 1.4.0: `layout: house` zeichnet ein räumliches Haus mit Modulen, Speicher, Netzmast und Auto, auf Wunsch mit Geräten in den Zimmern, Tiefgarage mit bewegtem Tor, Spitzenwächter, Jahreszeiten und Schnee. Neu in 1.3.0: `layout: engineer` zeichnet alles als Schaltplan mit Schaltzeichen und Sammelschienen, eigene Farben für die Status-Kreise und Ansichten nur mit Status-Kreisen. Neu in 1.1.1: kleine Kreise einzeln verschiebbar, Raster und Hilfslinien, Durchmesser und Schriftgröße pro Kreis, Sammelkreis „Rest", sortierter Editor. Neu in 1.1.0: Ansichten (Tabs), Layout-Assistent, Zeitreise, Zonen-Rahmen, eigene Icons, Wert-Labels an Linien, CO₂-Chip und Partikel-Marker; außerdem werden alle Werte aus der Konfiguration jetzt maskiert (Sicherheit). Davor: Design-Vorlagen, Hintergründe, Kreisformen, Sparklines, Linienstile und erweiterte Status-Anzeigen. Installation über HACS als benutzerdefiniertes Repository (Kategorie *Dashboard*) oder manuell (siehe oben). Die vollständige, kommentierte Konfiguration steht in [CONFIGURATION.md](CONFIGURATION.md); fast alles lässt sich im visuellen Editor einstellen.
+Eine Energiefluss-Karte für Home Assistant mit Leistung (W), Strom (A) und Spannung (V) an jedem Kreis. Neu in 1.5.0: Karte und Editor auf Englisch, Ladeende beim Auto, bewegte Geräte und Saugroboter im aufgeschnittenen Haus. Neu in 1.4.0: `layout: house` zeichnet ein räumliches Haus mit Modulen, Speicher, Netzmast und Auto, auf Wunsch mit Geräten in den Zimmern, Tiefgarage mit bewegtem Tor, Spitzenwächter, Jahreszeiten und Schnee. Neu in 1.3.0: `layout: engineer` zeichnet alles als Schaltplan mit Schaltzeichen und Sammelschienen, eigene Farben für die Status-Kreise und Ansichten nur mit Status-Kreisen. Neu in 1.1.1: kleine Kreise einzeln verschiebbar, Raster und Hilfslinien, Durchmesser und Schriftgröße pro Kreis, Sammelkreis „Rest", sortierter Editor. Neu in 1.1.0: Ansichten (Tabs), Layout-Assistent, Zeitreise, Zonen-Rahmen, eigene Icons, Wert-Labels an Linien, CO₂-Chip und Partikel-Marker; außerdem werden alle Werte aus der Konfiguration jetzt maskiert (Sicherheit). Davor: Design-Vorlagen, Hintergründe, Kreisformen, Sparklines, Linienstile und erweiterte Status-Anzeigen. Installation über HACS als benutzerdefiniertes Repository (Kategorie *Dashboard*) oder manuell (siehe oben). Die vollständige, kommentierte Konfiguration steht in [CONFIGURATION.md](CONFIGURATION.md); fast alles lässt sich im visuellen Editor einstellen.
 
 ## License
 
