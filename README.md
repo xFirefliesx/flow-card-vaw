@@ -21,7 +21,8 @@ If you enjoy my work and would like to support future projects, consider buying 
 - Several batteries and several solar strings as small child circles
 - Horizontal and vertical layout, fullscreen button, zoom and pan
 - **Engineer layout**: the same data as a wiring schematic with circuit symbols, bus bars and an optional title block
-- **House view**: an isometric house with solar modules, storage, grid pylon and car, with the values as labels. Optional: devices in the rooms, underground garage with a moving gate, 15-minute peak guard, seasons and snow
+- **House view**: an isometric house with solar modules, storage, grid pylon and car, with the values as labels. Optional: devices in the rooms that move while they run, a robot vacuum, charging end time, underground garage with a moving gate, 15-minute peak guard, seasons and snow
+- English and German, following the language of Home Assistant
 - Title, date and time sensors
 - Status of garage door, windows, doors and locks (header pills, info line, badge on a circle, independent circles at the bottom), warning after a configurable time
 - Switch button per device circle and per status entry (toggle lights, open/close the garage door, lock/unlock)
@@ -167,6 +168,7 @@ car:                         # optional
   plugged: binary_sensor.car_plugged
   range: sensor.car_range
   remaining: sensor.car_time_to_full   # shows "full at 03:40" while charging
+  updated: sensor.car_last_update      # shows "updated 01:15"
 house:                       # optional
   person: person.me          # windows light up only when someone is home
   devices: cutaway           # none, cutaway, list, tiles or cutaway+tiles
@@ -206,7 +208,7 @@ Ctrl + mouse wheel (mouse wheel alone in fullscreen), pinch on touch screens, dr
 
 ## Deutsch
 
-Eine Energiefluss-Karte für Home Assistant mit Leistung (W), Strom (A) und Spannung (V) an jedem Kreis. Neu in 1.5.0: Karte und Editor auf Englisch, Ladeende beim Auto, bewegte Geräte und Saugroboter im aufgeschnittenen Haus. Neu in 1.4.0: `layout: house` zeichnet ein räumliches Haus mit Modulen, Speicher, Netzmast und Auto, auf Wunsch mit Geräten in den Zimmern, Tiefgarage mit bewegtem Tor, Spitzenwächter, Jahreszeiten und Schnee. Neu in 1.3.0: `layout: engineer` zeichnet alles als Schaltplan mit Schaltzeichen und Sammelschienen, eigene Farben für die Status-Kreise und Ansichten nur mit Status-Kreisen. Neu in 1.1.1: kleine Kreise einzeln verschiebbar, Raster und Hilfslinien, Durchmesser und Schriftgröße pro Kreis, Sammelkreis „Rest", sortierter Editor. Neu in 1.1.0: Ansichten (Tabs), Layout-Assistent, Zeitreise, Zonen-Rahmen, eigene Icons, Wert-Labels an Linien, CO₂-Chip und Partikel-Marker; außerdem werden alle Werte aus der Konfiguration jetzt maskiert (Sicherheit). Davor: Design-Vorlagen, Hintergründe, Kreisformen, Sparklines, Linienstile und erweiterte Status-Anzeigen. Installation über HACS als benutzerdefiniertes Repository (Kategorie *Dashboard*) oder manuell (siehe oben). Die vollständige, kommentierte Konfiguration steht in [CONFIGURATION.md](CONFIGURATION.md); fast alles lässt sich im visuellen Editor einstellen.
+Eine Energiefluss-Karte für Home Assistant mit Leistung (W), Strom (A) und Spannung (V) an jedem Kreis. Neu in 1.5.0: Karte und Editor auf Englisch, Ladeende und letzte Aktualisierung beim Auto, bewegte Geräte und Saugroboter im aufgeschnittenen Haus. Neu in 1.4.0: `layout: house` zeichnet ein räumliches Haus mit Modulen, Speicher, Netzmast und Auto, auf Wunsch mit Geräten in den Zimmern, Tiefgarage mit bewegtem Tor, Spitzenwächter, Jahreszeiten und Schnee. Neu in 1.3.0: `layout: engineer` zeichnet alles als Schaltplan mit Schaltzeichen und Sammelschienen, eigene Farben für die Status-Kreise und Ansichten nur mit Status-Kreisen. Neu in 1.1.1: kleine Kreise einzeln verschiebbar, Raster und Hilfslinien, Durchmesser und Schriftgröße pro Kreis, Sammelkreis „Rest", sortierter Editor. Neu in 1.1.0: Ansichten (Tabs), Layout-Assistent, Zeitreise, Zonen-Rahmen, eigene Icons, Wert-Labels an Linien, CO₂-Chip und Partikel-Marker; außerdem werden alle Werte aus der Konfiguration jetzt maskiert (Sicherheit). Davor: Design-Vorlagen, Hintergründe, Kreisformen, Sparklines, Linienstile und erweiterte Status-Anzeigen. Installation über HACS als benutzerdefiniertes Repository (Kategorie *Dashboard*) oder manuell (siehe oben). Die vollständige, kommentierte Konfiguration steht in [CONFIGURATION.md](CONFIGURATION.md); fast alles lässt sich im visuellen Editor einstellen.
 
 ## License
 
