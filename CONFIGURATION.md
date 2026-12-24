@@ -487,6 +487,14 @@ Haus-Ansicht (Layout Haus):
     soc: sensor.auto_ladestand
     power: sensor.wallbox_leistung      # Ladeleistung, zählt zum Hausverbrauch wie ein Gerät
     plugged: binary_sensor.auto_kabel   # angesteckt: zeigt das Ladekabel auch ohne Leistung
+    remaining: sensor.auto_restladezeit   # optional: zeigt beim Laden "voll um 03:40" (min, h, s, hh:mm oder Zeitpunkt)
+    capacity: 58                        # optional: Akkugröße in kWh, schätzt das Ladeende ohne remaining ("voll ca. 03:40")
+                                        # Ergibt sich ein falsches Ende: tatsächlich geladene kWh durch die geladenen
+                                        # Prozent teilen, mal 90. Manche Autos melden remaining deutlich zu lang,
+                                        # dann nur capacity eintragen
+    updated: sensor.auto_ladestand      # optional: zeigt "aktualisiert 01:15". Zeitpunkt-Sensor oder ein Wert des Autos;
+                                        # dann zählt der Messzeitpunkt aus seinen Attributen, sonst die letzte Änderung
+    target_soc: 80                      # optional: Ladeziel in % (Zahl oder Entität), Standard 100
     range: sensor.auto_reichweite
     person: person.max                  # Auto nur zeigen, wenn zuhause (auch Tracker, zone.home oder Liste); leer = immer.
                                         # Sobald power mindestens idle_below (1 W) meldet, ist es immer sichtbar
@@ -533,6 +541,9 @@ Haus-Ansicht (Layout Haus):
                          # und leuchtet, wenn es läuft; list = Liste oben links, nach Verbrauch sortiert;
                          # tiles = Kacheln unter dem Haus mit Schaltern; cutaway+tiles = beides; none = nicht zeigen
     picker: true         # Knopf auf der Karte zum Wählen (jeder Browser merkt sich die Wahl je Ansicht)
+    motion: true         # aufgeschnittenes Haus: laufende Geräte bewegen sich (Trommel, Fernseher, Dampf ...); false = aus
+    vacuum: vacuum.robi  # Saugroboter mit Station; fährt, solange er reinigt
+    vacuum_floor: 0      # Stockwerk des Saugroboters, 0 = Erdgeschoss
   views:
     - name: Haus
       layout: house
@@ -543,6 +554,8 @@ Haus-Ansicht (Layout Haus):
   # Welcher Gegenstand im Zimmer steht, entscheidet der Name, dann das Symbol des Geräts. Festlegen lässt es sich
   # beim Gerät mit symbol: washer, dryer, dish, fridge, stove, coffee, tv, desk, monitor, pc, server, net, ac,
   # heat, printer, lamp oder box; das Stockwerk mit floor: 0, 1, 2 ... oder attic.
+  # Bewegung beginnt oberhalb des Leerlaufs (z. B. Fernseher 40 W, Waschmaschine 10 W, Herd 50 W);
+  # beim Gerät änderbar mit run_above: 25.
 
 Neu in 1.3.0:
 
