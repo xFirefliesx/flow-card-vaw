@@ -169,6 +169,8 @@ car:                         # optional
   range: sensor.car_range
   remaining: sensor.car_time_to_full   # shows "full at 03:40" while charging
   updated: sensor.car_last_update      # shows "updated 01:15"
+  person: person.me                    # the car is only there when you are home ...
+  away: outline                        # ... otherwise an outline with a pin and the state of charge
 house:                       # optional
   person: person.me          # windows light up only when someone is home
   devices: cutaway           # none, cutaway, list, tiles or cutaway+tiles
@@ -208,7 +210,7 @@ Ctrl + mouse wheel (mouse wheel alone in fullscreen), pinch on touch screens, dr
 
 ## Deutsch
 
-Eine Energiefluss-Karte für Home Assistant mit Leistung (W), Strom (A) und Spannung (V) an jedem Kreis. Neu in 1.5.0: Karte und Editor auf Englisch, Ladeende und letzte Aktualisierung beim Auto, bewegte Geräte und Saugroboter im aufgeschnittenen Haus. Neu in 1.4.0: `layout: house` zeichnet ein räumliches Haus mit Modulen, Speicher, Netzmast und Auto, auf Wunsch mit Geräten in den Zimmern, Tiefgarage mit bewegtem Tor, Spitzenwächter, Jahreszeiten und Schnee. Neu in 1.3.0: `layout: engineer` zeichnet alles als Schaltplan mit Schaltzeichen und Sammelschienen, eigene Farben für die Status-Kreise und Ansichten nur mit Status-Kreisen. Neu in 1.1.1: kleine Kreise einzeln verschiebbar, Raster und Hilfslinien, Durchmesser und Schriftgröße pro Kreis, Sammelkreis „Rest", sortierter Editor. Neu in 1.1.0: Ansichten (Tabs), Layout-Assistent, Zeitreise, Zonen-Rahmen, eigene Icons, Wert-Labels an Linien, CO₂-Chip und Partikel-Marker; außerdem werden alle Werte aus der Konfiguration jetzt maskiert (Sicherheit). Davor: Design-Vorlagen, Hintergründe, Kreisformen, Sparklines, Linienstile und erweiterte Status-Anzeigen. Installation über HACS als benutzerdefiniertes Repository (Kategorie *Dashboard*) oder manuell (siehe oben). Die vollständige, kommentierte Konfiguration steht in [CONFIGURATION.md](CONFIGURATION.md); fast alles lässt sich im visuellen Editor einstellen.
+Eine Energiefluss-Karte für Home Assistant mit Leistung (W), Strom (A) und Spannung (V) an jedem Kreis. Neu in 1.6.0: Auto als Umriss mit Nadel, wenn es weg ist. Neu in 1.5.0: Karte und Editor auf Englisch, Ladeende und letzte Aktualisierung beim Auto, bewegte Geräte und Saugroboter im aufgeschnittenen Haus. Neu in 1.4.0: `layout: house` zeichnet ein räumliches Haus mit Modulen, Speicher, Netzmast und Auto, auf Wunsch mit Geräten in den Zimmern, Tiefgarage mit bewegtem Tor, Spitzenwächter, Jahreszeiten und Schnee. Neu in 1.3.0: `layout: engineer` zeichnet alles als Schaltplan mit Schaltzeichen und Sammelschienen, eigene Farben für die Status-Kreise und Ansichten nur mit Status-Kreisen. Neu in 1.1.1: kleine Kreise einzeln verschiebbar, Raster und Hilfslinien, Durchmesser und Schriftgröße pro Kreis, Sammelkreis „Rest", sortierter Editor. Neu in 1.1.0: Ansichten (Tabs), Layout-Assistent, Zeitreise, Zonen-Rahmen, eigene Icons, Wert-Labels an Linien, CO₂-Chip und Partikel-Marker; außerdem werden alle Werte aus der Konfiguration jetzt maskiert (Sicherheit). Davor: Design-Vorlagen, Hintergründe, Kreisformen, Sparklines, Linienstile und erweiterte Status-Anzeigen. Installation über HACS als benutzerdefiniertes Repository (Kategorie *Dashboard*) oder manuell (siehe oben). Die vollständige, kommentierte Konfiguration steht in [CONFIGURATION.md](CONFIGURATION.md); fast alles lässt sich im visuellen Editor einstellen.
 
 ## License
 

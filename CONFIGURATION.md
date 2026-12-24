@@ -498,6 +498,10 @@ Haus-Ansicht (Layout Haus):
     range: sensor.auto_reichweite
     person: person.max                  # Auto nur zeigen, wenn zuhause (auch Tracker, zone.home oder Liste); leer = immer.
                                         # Sobald power mindestens idle_below (1 W) meldet, ist es immer sichtbar
+    away: outline                       # Haus-Ansicht, wenn es weg ist: hide (Standard) = ausblenden,
+                                        # outline = blauer Umriss am Platz, darüber eine Nadel mit dem Ladestand
+    distance: device_tracker.auto       # optional: zeigt dann "12 km entfernt"; Tracker oder Person mit Standort
+                                        # (Luftlinie bis zone.home) oder ein Sensor in km, mi oder m
     switch: switch.wallbox              # Knopf an der Beschriftung
     switch_confirm: true                # vor dem Schalten nachfragen
     color: '#26a69a'                    # Leitung und Punkt

@@ -341,6 +341,26 @@ const VAW_CSS = `
         ha-card.hse .hcw { fill: #20262f; }
         ha-card.hse .hci { fill: #b9c1cc; }
         ha-card.hse .hcb { fill: #fff3cf; }
+        ha-card.hse { --h-gh: #7cc6f2; --h-gh1: #1b3a52; --h-gh2: #23506e; --h-gh3: #12283a; --h-pin: #0f1c2b; --h-pin2: #eaf1f7; }
+        ha-card.hse.hlt { --h-gh: #2b7fb3; --h-gh1: #c9e1f0; --h-gh2: #a9cfe6; --h-gh3: #8fbdd8; --h-pin: #ffffff; --h-pin2: #22303f; }
+        ha-card.hse #hcar.hgho .hcl, ha-card.hse #hcar.hgho .hcr, ha-card.hse #hcar.hgho .hct { fill: var(--h-gh1); stroke: var(--h-gh); stroke-width: 1.1; }
+        ha-card.hse #hcar.hgho .hcr, ha-card.hse #hcar.hgho .hct { stroke-width: 0.5; }
+        ha-card.hse #hcar.hgho .hcg { fill: var(--h-gh2); stroke: var(--h-gh); stroke-width: 1.1; }
+        ha-card.hse #hcar.hgho .hcx, ha-card.hse #hcar.hgho .hcw { fill: var(--h-gh3); stroke: var(--h-gh); stroke-width: 1.1; }
+        ha-card.hse #hcar.hgho .hci { fill: var(--h-gh1); stroke: var(--h-gh); stroke-width: 1.1; }
+        ha-card.hse #hcar.hgho .hcb { fill: var(--h-gh); }
+        ha-card.hse #hcar.hgho .hcf { stroke: var(--h-gh); stroke-opacity: 0.6; }
+        ha-card.hse #hcar.hgho .hsh { fill: none; }
+        ha-card.hse .hcp { opacity: 0; transition: opacity 0.8s; pointer-events: none; cursor: pointer; }
+        ha-card.hse .hcp.on { opacity: 1; pointer-events: auto; }
+        ha-card.hse .hcp .hp0 { fill: var(--h-pin); }
+        ha-card.hse .hcp .hp1 { fill: none; stroke: var(--h-pin2); stroke-opacity: 0.18; stroke-width: 3.4; }
+        ha-card.hse .hcp .hp2 { fill: none; stroke-width: 3.4; stroke-linecap: round; }
+        ha-card.hse .hcp .hp3 { fill: var(--h-pin2); }
+        @keyframes vaw-hover { from { transform: translateY(0); } to { transform: translateY(calc(-5 * var(--u))); } }
+        ha-card.hse .hov svg:has(> .hcp.on) { animation: vaw-hover 1.8s ease-in-out infinite alternate; }
+        ha-card.hse.calm .hov svg:has(> .hcp.on) { animation: none; }
+        @media (prefers-reduced-motion: reduce) { ha-card.hse .hov svg:has(> .hcp.on) { animation: none; } }
         ha-card.hse #hcar { transition: opacity 0.8s; }
         ha-card.hse g.node text { text-anchor: start; }
         ha-card.hse .hv { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -3131,6 +3151,13 @@ class FlowCardVAW extends HTMLElement {
           if (vc && OPT.tap) this._moreInfo(vc.entity);
           return;
         }
+        // Haus-Ansicht: Nadel ueber dem Auto, oeffnet Standort oder Ladestand
+        if (e.target.closest && e.target.closest('[data-hcp]')) {
+          e.stopPropagation();
+          const cc = (this._nodes.find((n) => n.key === 'car') || {}).cfg || {};
+          if (OPT.tap) this._moreInfo(cc.distance || cc.soc || cc.power);
+          return;
+        }
         // Haus-Ansicht: Garagentor schalten
         if (e.target.closest && e.target.closest('[data-hg]')) {
           e.stopPropagation();
@@ -4110,6 +4137,11 @@ class FlowCardVAW extends HTMLElement {
       carSvg = `<g id="hcar" data-hk="car"${bc ? ` style="--h-car:${vawEsc(bc)}"` : ''}>${q}</g>`;
     }
     o += G.gar ? this._hseGarScene(by, carSvg, sea.slab) : carSvg;
+    if (by.car && by.car.cfg.away === 'outline') {
+      const c = P(G.cx + 44, G.cy + 24, 54);
+      const y = c[1] - (G.gar ? G.gar.dz : 0);
+      o += `<g id="hcp" class="hcp" data-hcp="1" data-x="${c[0].toFixed(1)}" data-y="${y.toFixed(1)}"><g transform="translate(${c[0].toFixed(1)} ${(y - 40).toFixed(1)})"><path class="hp0" d="M0,40 C-6,26 -21,17 -21,-1 A21,21 0 1 1 21,-1 C21,17 6,26 0,40 Z"/><circle class="hp1" r="17.5"/><circle id="hcr" class="hp2" r="17.5" transform="rotate(-90)" stroke="${vawEsc(by.car.cfg.color)}" stroke-dasharray="110 110"/><path class="hp3" transform="translate(-11 -11.5) scale(0.92)" d="M18.92,6C18.72,5.42 18.16,5 17.5,5H6.5C5.84,5 5.28,5.42 5.08,6L3,12V20A1,1 0 0,0 4,21H5A1,1 0 0,0 6,20V19H18V20A1,1 0 0,0 19,21H20A1,1 0 0,0 21,20V12L18.92,6M6.5,16A1.5,1.5 0 0,1 5,14.5A1.5,1.5 0 0,1 6.5,13A1.5,1.5 0 0,1 8,14.5A1.5,1.5 0 0,1 6.5,16M17.5,16A1.5,1.5 0 0,1 16,14.5A1.5,1.5 0 0,1 17.5,13A1.5,1.5 0 0,1 19,14.5A1.5,1.5 0 0,1 17.5,16M5,11L6.5,6.5H17.5L19,11H5Z"/></g></g>`;
+    }
     const st = [S.wall_color ? '--h-wall:' + S.wall_color : '', S.roof_color ? '--h-roof:' + S.roof_color : ''].filter(Boolean).join(';');
     return `<g id="hsc" class="hsc${sea.cls}"${st ? ` style="${vawEsc(st)}"` : ''}>${o}</g>`;
   }
@@ -4188,6 +4220,7 @@ class FlowCardVAW extends HTMLElement {
     const num = (e, k) => Number(e.getAttribute(k)) || 0;
     // Umriss in Einheiten der Zeichnung; ist die Karte gerade unsichtbar, gibt es keinen: dann die ganze Flaeche
     const area = (el, m) => {
+      if (el.id === 'hcp') return [num(el, 'data-x') - 22, num(el, 'data-y') - 62, num(el, 'data-x') + 22, num(el, 'data-y')];
       if (el.classList.contains('node')) {
         const h = el.querySelector('.hit');
         const xs = [num(h, 'x'), num(h, 'x') + num(h, 'width') + 60];
@@ -4217,7 +4250,7 @@ class FlowCardVAW extends HTMLElement {
       g.remove();
     });
     // in der Reihenfolge der Zeichnung, damit die Ueberdeckung gleich bleibt
-    svg.querySelectorAll('.hdm, g[data-hv], #hbf, .hmw, g[data-hg], g.stc, g.stb, g.sw, g.node').forEach((el) => {
+    svg.querySelectorAll('.hdm, g[data-hv], #hbf, .hmw, g[data-hg], #hcp, g.stc, g.stb, g.sw, g.node').forEach((el) => {
       const m = mat(el);
       const b = el.id === 'hbf' ? null : area(el, m);
       const pad = 8;
@@ -4427,6 +4460,30 @@ class FlowCardVAW extends HTMLElement {
       ? d.toLocaleDateString(VAW_LG === 'en' ? 'en-GB' : 'de-AT', { weekday: 'short' }).replace('.', '') + ' '
       : d.toLocaleDateString(VAW_LG === 'en' ? 'en-GB' : 'de-AT', { day: 'numeric', month: 'numeric' }) + ' ';
     return vawT('aktualisiert {0}', wd + at);
+  }
+
+  // Wie weit ist das Auto weg? car.distance ist ein Sensor in km/mi/m oder etwas mit Standort (Tracker, Person)
+  _hseDist(id) {
+    const h = this._hass;
+    const st = id && h && !this._ttOn ? h.states[id] : null;
+    if (!st || ['', 'unknown', 'unavailable'].includes(String(st.state).trim())) return '';
+    const a = st.attributes || {};
+    const u = String(a.unit_of_measurement || '').toLowerCase();
+    let km = NaN;
+    if (a.latitude !== undefined && a.latitude !== null && a.longitude !== undefined && a.longitude !== null) {
+      const z = h.states['zone.home'] ? h.states['zone.home'].attributes : h.config || {};
+      const r = Math.PI / 180;
+      const [la, lo, lb, lp] = [a.latitude, a.longitude, z.latitude, z.longitude].map((v) => Number(v) * r);
+      const q = Math.sin((lb - la) / 2) ** 2 + Math.cos(la) * Math.cos(lb) * Math.sin((lp - lo) / 2) ** 2;
+      km = 12742 * Math.asin(Math.min(1, Math.sqrt(q)));
+    } else if (u && st.state !== '' && !isNaN(Number(st.state))) {
+      km = Number(st.state) * (u === 'km' ? 1 : u === 'm' ? 0.001 : /^mi/.test(u) ? 1.609344 : NaN);
+    }
+    if (isNaN(km) || km < 0.1) return '';
+    const mi = /^mi/.test(u) || (!!h.config && !!h.config.unit_system && h.config.unit_system.length === 'mi');
+    const v = mi ? km / 1.609344 : km;
+    if (!mi && km < 0.95) return vawT('{0} entfernt', Math.round(km * 10) * 100 + ' m');
+    return vawT('{0} entfernt', (v < 9.95 ? v.toFixed(1) : String(Math.round(v))) + (mi ? ' mi' : ' km'));
   }
 
   // Ist jemand da? Eine Angabe oder eine Liste (einer genuegt); ohne Angabe gilt immer jemand als da
@@ -4640,16 +4697,30 @@ class FlowCardVAW extends HTMLElement {
         // (im Layout-Assistenten bleibt es sichtbar, damit sich die Beschriftung verschieben laesst)
         const here = !!this._la || on(n._p) || this._hseHome(n.cfg.person);
         // Tiefgarage: Tor in einer eigenen Zeile; ist das Auto weg, gehoert die Beschriftung der Garage
-        this._hsGo = !!gar && !here;
+        // car.away: outline zeigt es stattdessen als Umriss mit Nadel, die Beschriftung behaelt die Werte
+        const gho = !here && n.cfg.away === 'outline';
+        this._hsGo = !!gar && !here && !gho;
         if (this._hsGo) set(n, gar.word, '', [{ t: vawT('Auto unterwegs') }]);
+        else if (gho) set(n, ...head, [{ t: [vawT('unterwegs'), this._hseDist(n.cfg.distance)].filter(Boolean).join(' \u00b7 ') }, gar ? { t: `${gn} ${gar.word}`, c: gar.line } : null, av(n), sec(n), { t: this._hseCarAge(n.cfg.updated) }]);
         else set(n, ...head, [{ t: [st, rg].filter(Boolean).join(' · ') }, chg ? { t: this._hseCarEnd(n.cfg, soc, Math.abs(n._p)) } : null, gar ? { t: `${gn} ${gar.word}`, c: gar.line } : null, av(n), sec(n), { t: this._hseCarAge(n.cfg.updated) }]);
         if (gar) this._setTxt(sr.querySelector('#g_car .hn'), this._hsGo ? gn : n.cfg.name === undefined || n.cfg.name === null ? '' : String(n.cfg.name));
         ['hcar', gar ? '' : 'g_car', 'sw_car', 'l_h_car', 'lb_h_car', 'dot_h_car', 'dot_h_car_1', 'dot_h_car_2'].forEach((id) => {
           const e = id ? sr.getElementById(id) : null;
           if (!e) return;
-          e.style.opacity = here ? '' : '0';
-          e.style.pointerEvents = here ? '' : 'none';
+          const vis = here || (gho && (id === 'hcar' || id === 'g_car'));
+          e.style.opacity = vis ? '' : '0';
+          e.style.pointerEvents = vis ? '' : 'none';
         });
+        const hc = sr.getElementById('hcar');
+        if (hc && hc.classList.contains('hgho') !== gho) hc.classList.toggle('hgho', gho);
+        const pin = sr.getElementById('hcp');
+        if (pin) {
+          pin.classList.toggle('on', gho);
+          const L = 2 * Math.PI * 17.5;
+          const k = soc === null ? 1 : Math.max(0, Math.min(100, soc)) / 100;
+          sr.getElementById('hcr').setAttribute('stroke-dasharray', `${(L * k).toFixed(1)} ${(L + 4).toFixed(1)}`);
+          sr.getElementById('hcr').setAttribute('visibility', k > 0 ? 'visible' : 'hidden');
+        }
         const wb = sr.getElementById('hwb');
         if (wb) wb.style.fill = !here ? '' : chg ? n.cfg.color : pl ? '#43a047' : '';
       }
@@ -7729,6 +7800,7 @@ const VAW_SCHEMA = [
     vG(vN('target_soc', 'Ladeziel (%)', 'Standard 100', { min: 1, max: 100, step: 1 }), vE('updated', 'Letzte Aktualisierung', 'Zeitpunkt-Sensor oder ein Wert des Autos, z. B. der Ladestand; zeigt \u201eaktualisiert \u2026\u201c')),
     vG(vT('name', 'Name', 'Standard: Auto'), vT('color', 'Farbe der Leitung', 'Farbcode, z. B. #26a69a')),
     vG(vE('person', 'Nur zeigen, wenn zuhause', 'Person, Tracker oder zone.home; bei Ladeleistung immer sichtbar. Leer = immer'), vT('body_color', 'Lackfarbe', 'Farbcode, z. B. #8d97a5')),
+    vG(vSel('away', 'Wenn das Auto weg ist (Haus-Ansicht)', [['hide', 'Ausblenden'], ['outline', 'Umriss mit Nadel und Ladestand']]), vE('distance', 'Entfernung', 'Tracker oder Person mit Standort, oder ein Sensor in km')),
     vG(vE('current', 'Strom (A)'), vE('voltage', 'Spannung (V)')),
     vG(vE('switch', 'Schalter (Knopf an der Beschriftung)'), vB('switch_confirm', 'Vor dem Schalten nachfragen')),
   ]),
@@ -8116,6 +8188,7 @@ function vawFromForm(data, prev) {
   if (d.type) out.type = d.type;
   return out;
 }
+
 
 
 
@@ -8667,6 +8740,13 @@ const VAW_EN = {
   'aktualisiert {0}': 'updated {0}',
   'Letzte Aktualisierung': 'Last update',
   'Zeitpunkt-Sensor oder ein Wert des Autos, z. B. der Ladestand; zeigt „aktualisiert …“': 'Timestamp sensor or any value of the car, e.g. the state of charge; shows “updated …”',
+  'unterwegs': 'away',
+  '{0} entfernt': '{0} from home',
+  'Wenn das Auto weg ist (Haus-Ansicht)': 'When the car is away (house view)',
+  'Ausblenden': 'Hide',
+  'Umriss mit Nadel und Ladestand': 'Outline with pin and state of charge',
+  'Entfernung': 'Distance',
+  'Tracker oder Person mit Standort, oder ein Sensor in km': 'Tracker or person with a location, or a sensor in km',
 };
 // ----- Ende der englischen Texte -----
 
@@ -8687,7 +8767,7 @@ class FlowCardVAWEditor extends HTMLElement {
     vawLang(this._hass);
     const note = document.createElement('div');
     note.style.cssText = 'font-size:12px;opacity:.7;margin:0 0 12px';
-    note.textContent = 'Flow Card Version 1.5.1 \u00b7 ' + vawT('Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.');
+    note.textContent = 'Flow Card Version 1.6.0 \u00b7 ' + vawT('Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.');
     const form = document.createElement('ha-form');
     form.schema = VAW_LG === 'en' ? vawTr(VAW_SCHEMA) : VAW_SCHEMA;
     form.hass = this._hass;
@@ -8707,13 +8787,13 @@ class FlowCardVAWEditor extends HTMLElement {
 customElements.define('flow-card-vaw-editor', FlowCardVAWEditor);
 
 vawLang();
-console.info('%c FLOW-CARD-VAW %c Version 1.5.1 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
+console.info('%c FLOW-CARD-VAW %c Version 1.6.0 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
 customElements.define('flow-card-vaw', FlowCardVAW);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: 'flow-card-vaw',
   name: 'Flow Card (W / A / V)',
-  description: vawT('Energiefluss mit Leistung, Strom und Spannung') + ' (Version 1.5.1)',
+  description: vawT('Energiefluss mit Leistung, Strom und Spannung') + ' (Version 1.6.0)',
   preview: true,
   documentationURL: 'https://github.com/xFirefliesx/flow-card-vaw',
 });

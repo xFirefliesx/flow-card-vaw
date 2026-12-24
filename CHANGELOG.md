@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+
+- New: `car.away: outline` keeps the car in the house view while it is away: as a blue outline in its place, with a pin above it whose ring shows the state of charge. The label keeps the values of the car
+- New: `car.distance` adds how far away the car is, from a tracker or person with a location or from a distance sensor
+
 ## 1.5.1
 
 - Fixed: the house view could flicker on iPhone and iPad (the whole house disappeared for single frames). Everything that moves now sits on its own small layers, so the house itself is only redrawn when a value changes. This also saves battery
