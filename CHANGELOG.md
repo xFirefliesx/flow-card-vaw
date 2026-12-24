@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1
+
+- Fixed: the house view could flicker on iPhone and iPad (the whole house disappeared for single frames). Everything that moves now sits on its own small layers, so the house itself is only redrawn when a value changes. This also saves battery
+
 ## 1.5.0
 
 - New: the card and the visual editor speak English. The language follows Home Assistant: German stays German, every other language gets English

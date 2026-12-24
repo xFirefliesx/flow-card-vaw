@@ -458,6 +458,22 @@ const VAW_CSS = `
         ha-card.hse .hsk2 circle:nth-child(2) { animation-delay: -2s; }
         ha-card.hse .hsk2 circle:nth-child(3) { animation-delay: -4s; }
         ha-card.hse.calm .hsk2 circle { animation: none; }
+        .hov { position: absolute; inset: 0; pointer-events: none; }
+        .hov > svg { position: absolute; display: block; overflow: visible; transform: translateZ(0); }
+        .zi.lift > svg { transform: translateZ(0); }
+        .hdo { position: absolute; left: calc(var(--r) * -1 * var(--u)); top: calc(var(--r) * -1 * var(--u)); width: calc(var(--r) * 2 * var(--u)); height: calc(var(--r) * 2 * var(--u)); transform: translate(-200px, 0); }
+        .hdo svg { display: block; width: 100%; height: 100%; overflow: visible; }
+        .hov g.node, .hov g.stc, .hov g.stb, .hov g.sw, .hov [data-hg], .hov [data-hv] { pointer-events: auto; }
+        .hsm { position: absolute; aspect-ratio: 1 / 1; border-radius: 50%; background: #dfe6ee; animation: vaw-puff 7s ease-in-out infinite alternate; }
+        ha-card.hse.hlt .hsm { background: #8f9bab; }
+        ha-card.hse.calm .hsm { animation: none; }
+        @keyframes vaw-puff { from { transform: translate(calc(-2 * var(--u)), calc(1 * var(--u))); } to { transform: translate(calc(3 * var(--u)), calc(-4 * var(--u))); } }
+        @media (prefers-reduced-motion: reduce) { .hsm { animation: none; } }
+        ha-card.hse .hov .hbf.chg, ha-card.hse .hov .hmw.chg { animation: none; }
+        ha-card.hse .hov svg:has(> .hbf.chg) { animation: vaw-pulse 1.8s ease-in-out infinite; }
+        ha-card.hse .hov svg:has(> .hmw.chg) { animation: vaw-pulse 1.4s ease-in-out infinite; }
+        ha-card.hse.calm .hov svg:has(> .chg) { animation: none; }
+        @media (prefers-reduced-motion: reduce) { ha-card.hse .hov svg:has(> .chg) { animation: none; } }
         ha-card.hse .hdm { opacity: 0; transition: opacity 0.6s; pointer-events: none; }
         ha-card.hse .hdm.run { opacity: 1; }
         ha-card.hse .hstm { fill: #ffffff; opacity: 0; }
@@ -1557,6 +1573,8 @@ class FlowCardVAW extends HTMLElement {
     this._eng = ENG;
     // Haus-Ansicht (layout: house): gezeichnetes Haus mit Beschriftungen statt Kreisen
     const HSE = this._layout() === 'house';
+    // Haus-Ansicht: Bewegtes auf eigene kleine Ebenen legen (_hseLift), im Layout-Assistenten nicht
+    const LIFT = HSE && !this._la && typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
     this._hse = HSE;
     const SCH = ENG || HSE; // eigene Zeichnung statt der Kreise
     if (SCH) {
@@ -2500,7 +2518,9 @@ class FlowCardVAW extends HTMLElement {
         const sf = i ? '_' + i : '';
         const mkEl = mkk === 'dot' ? `<circle id="dot_${l.id}${sf}" r="${HSE ? 3.8 : 4.5}"` : part ? `<g id="dot_${l.id}${sf}"` : `<path id="dot_${l.id}${sf}" d="${vawMk(mkk, 5)}"`;
         const body = part ? `<g transform="scale(1.7)">${mkk === 'spark' ? vawSpark(i) : vawDrop()}</g>` : '';
-        mks += `${mkEl} fill="${l.ca}" visibility="hidden"><animateMotion id="am_${l.id}${sf}" dur="3s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"${mkk === 'dot' ? '' : ' rotate="auto"'}><mpath href="#p_${l.id}"/></animateMotion>${body}</${mkEnd}>`;
+        mks += LIFT
+          ? `${mkEl} fill="${l.ca}" visibility="hidden"><g id="am_${l.id}${sf}"></g>${body}</${mkEnd}>`
+          : `${mkEl} fill="${l.ca}" visibility="hidden"><animateMotion id="am_${l.id}${sf}" dur="3s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"${mkk === 'dot' ? '' : ' rotate="auto"'}><mpath href="#p_${l.id}"/></animateMotion>${body}</${mkEnd}>`;
       }
       dots += `<path id="p_${l.id}" d="${l.d}" fill="none" stroke="none"/>${mks}`;
       if (OPT.lgrad) lgDefs += `<linearGradient id="lg_${l.id}" gradientUnits="userSpaceOnUse" x1="${l.a.x}" y1="${l.a.y}" x2="${l.b.x}" y2="${l.b.y}"><stop id="lgs0_${l.id}" offset="0" style="stop-color:${lc(l.a)}"/><stop id="lgs1_${l.id}" offset="1" style="stop-color:${lc(l.b)}"/></linearGradient>`;
@@ -2807,7 +2827,7 @@ class FlowCardVAW extends HTMLElement {
         ${tabsHtml}
         <div class="wrap${OPT.zoom ? ' zm' : ''}">
           <div class="zi">
-            <svg viewBox="0 0 ${VW} ${VH}">${defsSvg}${ENG && !SO ? this._engSheetSvg(VW, VH) : ''}${hseSvg}${gridSvg}${SO ? '<g style="display:none">' : ''}${frameSvg}${paths}${dots}${circles}${hseDev}${kidSvg}${llSvg}${SO ? '' : stSvg}${swSvg}${stbSvg}${zfSvg}${lnhSvg}${SO ? '</g>' + stSvg : ''}${swSvgSt}${guideSvg}</svg>
+            <svg viewBox="0 0 ${VW} ${VH}">${defsSvg}${ENG && !SO ? this._engSheetSvg(VW, VH) : ''}${hseSvg}${gridSvg}${SO ? '<g style="display:none">' : ''}${frameSvg}${paths}${LIFT ? '<g style="display:none">' + dots + '</g>' : dots}${circles}${hseDev}${kidSvg}${llSvg}${SO ? '' : stSvg}${swSvg}${stbSvg}${zfSvg}${lnhSvg}${SO ? '</g>' + stSvg : ''}${swSvgSt}${guideSvg}</svg>
             ${SO ? '<div style="display:none">' + icons + stbIcons + '</div>' + stIcons : icons + stIcons + stbIcons}
           </div>${hsePk}
         </div>
@@ -2817,6 +2837,8 @@ class FlowCardVAW extends HTMLElement {
         ${laHtml}
         ${ttHtml}
       </ha-card>`;
+    this._hsLift = null;
+    if (LIFT) this._hseLift(VW, VH);
     this._applyBg();
     this._applyLook();
     this._iconFix(this.shadowRoot);
@@ -3089,7 +3111,7 @@ class FlowCardVAW extends HTMLElement {
     // Antippen: \u00f6ffnet den Verlauf (more-info) des passenden Sensors
     const svgEl = this.shadowRoot.querySelector('svg');
     if (svgEl) {
-      svgEl.addEventListener('click', (e) => {
+      const onTap = (e) => {
         const sw = e.target.closest ? e.target.closest('g.sw') : null;
         if (sw) {
           e.stopPropagation();
@@ -3137,14 +3159,16 @@ class FlowCardVAW extends HTMLElement {
         let ent = null;
         if (g.classList.contains('node')) {
           const idx = Array.prototype.indexOf.call(svgEl.querySelectorAll('g.node'), g);
-          const nd = this._nodes[idx];
+          const nd = this._hsLift ? this._nodes.find((n) => 'g_' + n.key === g.id) : this._nodes[idx];
           if (nd) ent = nd.key === 'car' && this._hsGo && this._hsGr ? this._hsGr.entity : this._tapEntity(nd.cfg);
         } else {
           const kid = (this._kids || []).find((k) => 'kg_' + k.id === g.id);
           if (kid) ent = this._tapEntity(kid.o);
         }
         if (ent) this._moreInfo(ent);
-      });
+      };
+      svgEl.addEventListener('click', onTap);
+      if (this._hsLift) this._hsLift.box.addEventListener('click', onTap);
     }
     // Haus-Ansicht: Geraete-Darstellung waehlen
     const hpk = this.shadowRoot.querySelector('.hpk');
@@ -4113,6 +4137,215 @@ class FlowCardVAW extends HTMLElement {
       + `<rect class="hit" x="${f(n.x - 6)}" y="${f(top)}" width="${f(h.w + 8)}" height="${f(bot - top + 4)}" rx="8" fill="transparent"/>`
       + `<text class="hv" x="${f(n.x)}" y="${f(n.y)}" style="font-size:${(30 * h.fm).toFixed(1)}px${vc}"><tspan id="hv_${n.key}">–</tspan><tspan id="hu_${n.key}" class="hu" dx="3" style="font-size:${(18 * h.fm).toFixed(1)}px"></tspan></text>`
       + `<text class="hn" x="${f(n.x)}" y="${f(n.y + 20 * h.fm)}" style="font-size:${(16 * h.fm).toFixed(1)}px">${vawEsc(n.cfg.name === undefined || n.cfg.name === null ? '' : n.cfg.name)}</text>${ls}</g>`;
+  }
+
+  // Das Haus ist eine grosse Zeichnung. Bewegt sich darin etwas, malt Safari sie in jedem Bild komplett neu und
+  // laesst sie am iPhone dabei immer wieder fuer ein Bild aus (Flackern). Deshalb liegt alles Bewegte auf eigenen
+  // kleinen Ebenen darueber: Punkte und Rauch verschiebt der Browser ohne Malen, Beschriftungen, Geraete, Tor,
+  // Saugroboter und Warnzeichen malen nur ihr kleines Stueck neu. Das Haus selbst aendert sich nur mit den Werten
+  _hseLift(VW, VH) {
+    const sr = this.shadowRoot;
+    const svg = sr.querySelector('.zi > svg');
+    if (!svg) return;
+    const box = document.createElement('div');
+    box.className = 'hov';
+    box.style.setProperty('--u', `calc(100cqw / ${VW})`);
+    svg.after(box);
+    const zi = svg.parentNode;
+    zi.classList.add('lift');
+    const L = this._hsLift = { box, VW, VH, dots: {} };
+    // Kartenbreite geaendert: Wege neu umrechnen, die Punkte laufen dabei weiter
+    const fit = () => {
+      const k = zi.offsetWidth / VW;
+      if (!k || Math.abs(k - (L.k || 0)) < 0.0005) return;
+      L.k = k;
+      Object.values(L.dots).forEach((D) => {
+        if (D.kf) D.an.forEach((a) => { try { a.effect.setKeyframes(this._hseWay(D, D.fwd)); } catch (e) { D.key = ''; } });
+      });
+    };
+    fit();
+    if (this._hsRo) this._hsRo.disconnect();
+    this._hsRo = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { if (this._hsLift === L) fit(); }) : null;
+    if (this._hsRo) this._hsRo.observe(zi);
+    const ns = 'http://www.w3.org/2000/svg';
+    const pc = (v, g) => ((v / g) * 100).toFixed(4) + '%';
+    const lay = (x0, y0, x1, y1) => {
+      const s = document.createElementNS(ns, 'svg');
+      s.setAttribute('viewBox', `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
+      s.style.cssText = `left:${pc(x0, VW)};top:${pc(y0, VH)};width:${pc(x1 - x0, VW)};height:${pc(y1 - y0, VH)}`;
+      box.appendChild(s);
+      return s;
+    };
+    // Verschiebungen der uebergeordneten Gruppen mitnehmen
+    const mat = (el) => {
+      let m = svg.createSVGMatrix();
+      for (let p = el.parentNode; p && p !== svg; p = p.parentNode) {
+        const tl = p.transform && p.transform.baseVal;
+        for (let i = tl ? tl.numberOfItems - 1 : -1; i >= 0; i--) m = tl.getItem(i).matrix.multiply(m);
+      }
+      return m;
+    };
+    const num = (e, k) => Number(e.getAttribute(k)) || 0;
+    // Umriss in Einheiten der Zeichnung; ist die Karte gerade unsichtbar, gibt es keinen: dann die ganze Flaeche
+    const area = (el, m) => {
+      if (el.classList.contains('node')) {
+        const h = el.querySelector('.hit');
+        const xs = [num(h, 'x'), num(h, 'x') + num(h, 'width') + 60];
+        const ys = [num(h, 'y'), num(h, 'y') + num(h, 'height')];
+        const a = el.querySelector('.hla');
+        if (a) { xs.push(num(a, 'cx')); ys.push(num(a, 'cy')); }
+        const l = el.querySelector('.hll');
+        if (l) try { const b = l.getBBox(); if (b.width || b.height) { xs.push(b.x, b.x + b.width); ys.push(b.y, b.y + b.height); } } catch (e) { /* unsichtbar */ }
+        return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      }
+      let b = null;
+      try { b = el.getBBox(); } catch (e) { /* unsichtbar */ }
+      if (!b || (!b.width && !b.height)) return null;
+      const go = el.hasAttribute('data-hv') ? [160, 92] : [0, 0];   // Weg des Saugroboters
+      const q = [[b.x, b.y], [b.x + b.width + go[0], b.y], [b.x, b.y + b.height + go[1]], [b.x + b.width + go[0], b.y + b.height + go[1]]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
+      return [Math.min(...q.map((v) => v[0])), Math.min(...q.map((v) => v[1])), Math.max(...q.map((v) => v[0])), Math.max(...q.map((v) => v[1]))];
+    };
+    // Rauch: vier Woelkchen, die der Browser ohne Neuzeichnen verschiebt
+    svg.querySelectorAll('.hsk2').forEach((g) => {
+      g.querySelectorAll('circle').forEach((c, i) => {
+        const e = document.createElement('i');
+        const r = num(c, 'r');
+        e.className = 'hsm';
+        e.style.cssText = `left:${pc(num(c, 'cx') - r, VW)};top:${pc(num(c, 'cy') - r, VH)};width:${pc(2 * r, VW)};opacity:${num(c, 'opacity')};animation-delay:${[0, -2, -4, 0][i % 4]}s`;
+        box.appendChild(e);
+      });
+      g.remove();
+    });
+    // in der Reihenfolge der Zeichnung, damit die Ueberdeckung gleich bleibt
+    svg.querySelectorAll('.hdm, g[data-hv], #hbf, .hmw, g[data-hg], g.stc, g.stb, g.sw, g.node').forEach((el) => {
+      const m = mat(el);
+      const b = el.id === 'hbf' ? null : area(el, m);
+      const pad = 8;
+      let r = b ? [Math.floor(b[0] - pad), Math.floor(b[1] - pad), Math.ceil(b[2] + pad), Math.ceil(b[3] + pad)] : [0, 0, VW, VH];
+      if (el.id === 'hbf') {
+        // die Ladeanzeige aendert ihre Hoehe: Platz bis zum Dach des Speichers
+        const pt = (el.getAttribute('points') || '').split(/[\s,]+/).map(Number).filter((v) => !isNaN(v));
+        const X = pt.filter((v, i) => i % 2 === 0);
+        const Y = pt.filter((v, i) => i % 2 === 1);
+        if (X.length) r = [Math.floor(Math.min(...X) - 4), Math.floor(Math.min(...Y) - 110), Math.ceil(Math.max(...X) + 4), Math.ceil(Math.max(...Y) + 4)];
+      }
+      const s = lay(...r);
+      const id = m.a === 1 && m.b === 0 && m.c === 0 && m.d === 1 && !m.e && !m.f;
+      let to = s;
+      if (!id) {
+        to = document.createElementNS(ns, 'g');
+        to.setAttribute('transform', `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
+        s.appendChild(to);
+      }
+      to.appendChild(el);
+    });
+    // Gleiche Werte nicht nochmals schreiben: Safari malt sonst trotzdem neu
+    const same = function (k, v) { if (this.getAttribute(k) !== String(v)) Element.prototype.setAttribute.call(this, k, v); };
+    [svg, box].forEach((r) => r.querySelectorAll('[id]').forEach((e) => { e.setAttribute = same; }));
+  }
+
+  // Weg eines Punkts in Pixeln der aktuellen Kartenbreite (Prozent geht nicht: Safari rundet die Groesse der Ebene)
+  _hseWay(D, fwd) {
+    const k = this._hsLift.k || 0;
+    return D.kf[!fwd && D.kf[1] ? 1 : 0].map((q) => ({ transform: `translate(${(q[0] * k).toFixed(2)}px, ${(q[1] * k).toFixed(2)}px)${q[2]}` }));
+  }
+
+  // Punkte auf den Leitungen der Haus-Ansicht: _update setzt Farbe, Tempo und Richtung wie sonst an den (hier
+  // unsichtbaren) Punkten der Zeichnung, gezeigt werden sie als kleine Ebenen, die der Browser selbst bewegt
+  _hseDots() {
+    const L = this._hsLift;
+    if (!L) return;
+    const sr = this.shadowRoot;
+    const R = 16;   // halbe Kantenlaenge einer Ebene
+    const T = 3000;
+    this._links.forEach((l) => {
+      const src = [];
+      for (let i = 0; i < 3; i++) {
+        const e = sr.getElementById('dot_' + l.id + (i ? '_' + i : ''));
+        if (e) src.push({ e, am: sr.getElementById('am_' + l.id + (i ? '_' + i : '')) });
+      }
+      if (!src.length) return;
+      const D = L.dots[l.id] || (L.dots[l.id] = { el: [], an: [], key: '' });
+      const on = src.filter((x) => x.e.getAttribute('visibility') === 'visible');
+      const a0 = on.length ? on[0].am : null;
+      const fwd = !a0 || a0.getAttribute('keyPoints') !== '1;0';
+      const rate = a0 ? 3 / Math.max(0.1, parseFloat(a0.getAttribute('dur')) || 3) : 1;
+      if (on.length && !D.kf) {
+        // Weg abtasten, einmal je Zeichnung; in Pixel umgerechnet wird er mit der Kartenbreite (L.k)
+        const p = sr.getElementById('p_' + l.id);
+        let len = 0;
+        try { len = p.getTotalLength(); } catch (e) { /* spaeter nochmals */ }
+        if (!(len > 0)) return;
+        const n = Math.max(2, Math.min(200, Math.ceil(len / 3)));
+        const pts = [];
+        for (let i = 0; i <= n; i++) pts.push(p.getPointAtLength((len * i) / n));
+        let w = 0;
+        const turn = l._mk !== 'dot';
+        const kf = (back) => pts.map((q, i) => {
+          let rot = '';
+          if (turn) {
+            const u = pts[Math.max(0, i - 1)];
+            const v = pts[Math.min(n, i + 1)];
+            let g = (Math.atan2(v.y - u.y, v.x - u.x) * 180) / Math.PI + (back ? 180 : 0);
+            if (i) while (g - w > 180) g -= 360;
+            if (i) while (g - w < -180) g += 360;
+            w = g;
+            rot = ` rotate(${g.toFixed(1)}deg)`;
+          }
+          return [q.x, q.y, rot];
+        });
+        D.kf = [kf(false), turn ? kf(true) : null];
+      }
+      const key = on.length + (fwd ? 'v' : 'r');
+      D.fwd = fwd;
+      if (D.key !== key) {
+        // Anzahl oder Richtung neu: gleichmaessig verteilen und dort weiterlaufen, wo der erste Punkt gerade ist
+        let at = 0;
+        const a = D.an[0];
+        if (a && a.currentTime !== null) at = (((Number(a.currentTime) / T) % 1) + 1) % 1;
+        if (D.key && D.key.slice(-1) !== key.slice(-1)) at = 1 - at;
+        D.an.forEach((x) => x.cancel());
+        D.an = [];
+        for (let i = 0; i < Math.max(on.length, D.el.length); i++) {
+          let s = D.el[i];
+          if (!s && i < on.length) {
+            s = document.createElement('i');
+            s.className = 'hdo';
+            const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            v.setAttribute('viewBox', `${-R} ${-R} ${2 * R} ${2 * R}`);
+            s.style.setProperty('--r', String(R));
+            const c = on[i].e.cloneNode(true);
+            c.removeAttribute('id');
+            c.removeAttribute('visibility');
+            const g = c.querySelector('[id^="am_"]');
+            if (g) g.remove();
+            v.appendChild(c);
+            s.appendChild(v);
+            L.box.insertBefore(s, L.box.firstChild);
+            D.el[i] = s;
+          }
+          s.style.display = i < on.length ? '' : 'none';
+          if (i < on.length) {
+            const an = s.animate(this._hseWay(D, fwd), { duration: T, iterations: Infinity, direction: fwd ? 'normal' : 'reverse' });
+            an.playbackRate = rate;
+            an.currentTime = ((at + i / on.length) % 1) * T;
+            D.an.push(an);
+          }
+        }
+        D.key = key;
+        D.rate = rate;
+      } else if (D.rate !== rate) {
+        D.an.forEach((x) => { if (x.updatePlaybackRate) x.updatePlaybackRate(rate); else x.playbackRate = rate; });
+        D.rate = rate;
+      }
+      on.forEach((x, i) => {
+        const s = D.el[i];
+        const c = s.firstChild.firstChild;
+        ['fill', 'r', 'd'].forEach((k) => { const v = x.e.getAttribute(k); if (v !== null && c.getAttribute(k) !== v) c.setAttribute(k, v); });
+        const o = x.e.style.opacity;
+        if (s.style.opacity !== o) s.style.opacity = o;
+      });
+    });
   }
 
   // Wetter fuer das Licht im Haus: house.weather, sonst der Wetter-Hintergrund der Karte
@@ -6086,7 +6319,8 @@ class FlowCardVAW extends HTMLElement {
     txt = String(txt);
     if (txt === old) return;
     const OPT = this._o || {};
-    if (!OPT.numAnim || typeof requestAnimationFrame === 'undefined' || (this._c && this._c.calm && this.shadowRoot.querySelector('ha-card.calm')) || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    // Haus-Ansicht: hochzaehlen nur auf den kleinen Ebenen, sonst wuerde das ganze Haus in jedem Bild neu gemalt
+    if (!OPT.numAnim || (this._hsLift && !e.closest('.hov')) || typeof requestAnimationFrame === 'undefined' || (this._c && this._c.calm && this.shadowRoot.querySelector('ha-card.calm')) || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       e.textContent = txt;
       return;
     }
@@ -6807,6 +7041,7 @@ class FlowCardVAW extends HTMLElement {
         path.classList.toggle('rev', f < 0);
       }
     }
+    this._hseDots();
 
     if (ENG) this._engUpd({ S, Gi, Go, Bo, Bi, H, socAll, kidVals });
     if (HSE) {
@@ -8452,7 +8687,7 @@ class FlowCardVAWEditor extends HTMLElement {
     vawLang(this._hass);
     const note = document.createElement('div');
     note.style.cssText = 'font-size:12px;opacity:.7;margin:0 0 12px';
-    note.textContent = 'Flow Card Version 1.5.0 \u00b7 ' + vawT('Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.');
+    note.textContent = 'Flow Card Version 1.5.1 \u00b7 ' + vawT('Ansichten (views) und Positionen (positions) sowie Sonderf\u00e4lle (secondary, extra, Namen der Ringe usw.) bleiben erhalten und lassen sich im Code-Editor (\u201eYAML\u201c) erg\u00e4nzen.');
     const form = document.createElement('ha-form');
     form.schema = VAW_LG === 'en' ? vawTr(VAW_SCHEMA) : VAW_SCHEMA;
     form.hass = this._hass;
@@ -8472,13 +8707,13 @@ class FlowCardVAWEditor extends HTMLElement {
 customElements.define('flow-card-vaw-editor', FlowCardVAWEditor);
 
 vawLang();
-console.info('%c FLOW-CARD-VAW %c Version 1.5.0 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
+console.info('%c FLOW-CARD-VAW %c Version 1.5.1 ', 'background:#03a9f4;color:#fff', 'background:#333;color:#fff');
 customElements.define('flow-card-vaw', FlowCardVAW);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: 'flow-card-vaw',
   name: 'Flow Card (W / A / V)',
-  description: vawT('Energiefluss mit Leistung, Strom und Spannung') + ' (Version 1.5.0)',
+  description: vawT('Energiefluss mit Leistung, Strom und Spannung') + ' (Version 1.5.1)',
   preview: true,
   documentationURL: 'https://github.com/xFirefliesx/flow-card-vaw',
 });
