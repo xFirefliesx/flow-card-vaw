@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+
+- New: `car.away` keeps the car in the house view while it is away. `road` puts it on a piece of road in the upper left corner with its own label, and its parking space at home stays marked. `outline` leaves a blue outline in its place. In both cases a pin above the car shows the state of charge. The default is still to hide the car
+- New: `car.distance` adds how far away the car is, from a tracker or person with a location or from a distance sensor
+
 ## 1.5.1
 
 - Fixed: the house view could flicker on iPhone and iPad (the whole house disappeared for single frames). Everything that moves now sits on its own small layers, so the house itself is only redrawn when a value changes. This also saves battery
