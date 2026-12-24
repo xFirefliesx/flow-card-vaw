@@ -2,7 +2,7 @@
 
 ## 1.6.0
 
-- New: `car.away: outline` keeps the car in the house view while it is away: as a blue outline in its place, with a pin above it whose ring shows the state of charge. The label keeps the values of the car
+- New: `car.away` keeps the car in the house view while it is away. `road` puts it on a piece of road in the upper left corner with its own label, and its parking space at home stays marked. `outline` leaves a blue outline in its place. In both cases a pin above the car shows the state of charge. The default is still to hide the car
 - New: `car.distance` adds how far away the car is, from a tracker or person with a location or from a distance sensor
 
 ## 1.5.1

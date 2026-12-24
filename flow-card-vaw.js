@@ -351,9 +351,22 @@ const VAW_CSS = `
         ha-card.hse #hcar.hgho .hcb { fill: var(--h-gh); }
         ha-card.hse #hcar.hgho .hcf { stroke: var(--h-gh); stroke-opacity: 0.6; }
         ha-card.hse #hcar.hgho .hsh { fill: none; }
+        ha-card.hse .hrd, ha-card.hse .hps { opacity: 0; transition: opacity 0.8s; pointer-events: none; }
+        ha-card.hse .hrd.on { opacity: 1; pointer-events: auto; cursor: pointer; }
+        ha-card.hse .hps.on { opacity: 1; }
+        ha-card.hse .hpq { fill: none; stroke: #dfe6ee; stroke-opacity: 0.6; stroke-width: 1.6; stroke-dasharray: 7 4; }
+        ha-card.hse .hrd text { text-anchor: start; }
+        ha-card.hse .hr1 { fill: var(--h-earth); }
+        ha-card.hse .hr2 { fill: var(--h-earth2); }
+        ha-card.hse .hr3 { fill: #3b414c; }
+        ha-card.hse.hlt .hr3 { fill: #6f7783; }
+        ha-card.hse .hr4 { stroke: #cfd6de; stroke-opacity: 0.75; stroke-width: 1.4; }
+        ha-card.hse .hr5 { stroke: #cfd6de; stroke-opacity: 0.85; stroke-width: 2.4; }
+        ha-card.hse .hr6 { stroke: var(--secondary-text-color); stroke-opacity: 0.6; stroke-width: 1.8; stroke-linecap: round; }
         ha-card.hse .hcp { opacity: 0; transition: opacity 0.8s; pointer-events: none; cursor: pointer; }
         ha-card.hse .hcp.on { opacity: 1; pointer-events: auto; }
         ha-card.hse .hcp .hp0 { fill: var(--h-pin); }
+        ha-card.hse.hlt .hcp .hp0 { stroke: #22303f; stroke-opacity: 0.3; stroke-width: 1; }
         ha-card.hse .hcp .hp1 { fill: none; stroke: var(--h-pin2); stroke-opacity: 0.18; stroke-width: 3.4; }
         ha-card.hse .hcp .hp2 { fill: none; stroke-width: 3.4; stroke-linecap: round; }
         ha-card.hse .hcp .hp3 { fill: var(--h-pin2); }
@@ -3834,6 +3847,10 @@ class FlowCardVAW extends HTMLElement {
     this._hsRm = this._hsM.cut ? this._hseRooms(this._hsDev) : null;
     this._hsIcons = '';
     this._hsGr = this._hseGarage();
+    // car.away: 'outline' = Umriss am Platz, 'road' = Strassenstueck oben links. Steht dort schon die Liste,
+    // bleibt nur der Umriss
+    const AW = c.car && typeof c.car === 'object' ? c.car.away : '';
+    this._hsAw = AW === 'road' ? (this._hsM.list ? 'outline' : 'road') : AW === 'outline' ? 'outline' : '';
     const GAR = !!this._hsGr;
     const CUT = this._hsM.cut;
     // lange Liste: das Haus rutscht nach unten, damit nichts ueberdeckt wird
@@ -4102,6 +4119,8 @@ class FlowCardVAW extends HTMLElement {
       o += `<g data-hk="grid"><defs><linearGradient id="vhw" gradientUnits="userSpaceOnUse" x1="${b[0].toFixed(0)}" x2="${(b[0] + 84).toFixed(0)}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--h-wire);stop-opacity:0.7"/><stop offset="1" style="stop-color:var(--h-wire);stop-opacity:0"/></linearGradient></defs><ellipse class="hsh" cx="${(b[0] + 6).toFixed(1)}" cy="${b[1].toFixed(1)}" rx="24" ry="8"/><g fill="none" stroke="url(#vhw)" stroke-width="1.1">${wire}</g><path class="hma" d="${z}"/><g class="hmi">${ins}</g>${this._peakCfg && S.peak_guard !== false ? `<g class="hmo" id="hmo" transform="translate(${b[0].toFixed(1)} ${(b[1] - 173).toFixed(1)})"><circle class="hmb" r="11"/><path class="hmp" id="hmp" pathLength="100" stroke-dasharray="0 100" d="M0,-11 A11,11 0 0 1 0,11 A11,11 0 0 1 0,-11"/><path class="hmk" d="M-4.6,0.2 L-1.4,3.5 L4.8,-3.4"/><g transform="translate(0 26)"><circle class="hmg" r="8.4"/><circle class="hmg" r="5.8"/><circle class="hml" r="3.4"/></g></g><g class="hmw" id="hmw" transform="translate(${b[0].toFixed(1)} ${(b[1] - 160).toFixed(1)})"><path d="M0,-11 L12,10 H-12 Z"/><rect x="-1.3" y="-4" width="2.6" height="7.4" rx="1.2"/><circle cy="6.4" r="1.6"/></g>` : ''}<rect x="${(b[0] - 26).toFixed(1)}" y="${(b[1] - 144).toFixed(1)}" width="52" height="146" fill="transparent"/></g>`;
     }
     let carSvg = '';
+    let spot = '';
+    let body = '';
     // Auto: Seitenprofil (x/z), ueber die Breite gezogen; Front zeigt nach rechts vorn
     if (by.car) {
       const w0 = G.cy;
@@ -4134,13 +4153,40 @@ class FlowCardVAW extends HTMLElement {
       [23, 89].forEach((x) => { q += disc(x, 10.5, 12, 'hcx') + disc(x, 10, 10, 'hcw') + disc(x, 10, 5.6, 'hci'); });
       q += pg([Q(109.6, w0 + 3, 23), Q(109.6, w0 + 13, 23), Q(111.6, w0 + 13, 19), Q(111.6, w0 + 3, 19)], 'hcb') + pg([Q(109.6, w1 - 13, 23), Q(109.6, w1 - 3, 23), Q(111.6, w1 - 3, 19), Q(111.6, w1 - 13, 19)], 'hcb');
       const bc = by.car.cfg.body_color;
-      carSvg = `<g id="hcar" data-hk="car"${bc ? ` style="--h-car:${vawEsc(bc)}"` : ''}>${q}</g>`;
+      if (this._hsAw === 'road') spot = `<g id="hps" class="hps">${pg([Q(-3, w0 - 1, 0), Q(117, w0 - 1, 0), Q(117, w1 + 3, 0), Q(-3, w1 + 3, 0)], 'hpq')}</g>`;
+      body = q;
+      carSvg = spot + `<g id="hcar" data-hk="car"${bc ? ` style="--h-car:${vawEsc(bc)}"` : ''}>${q}</g>`;
     }
     o += G.gar ? this._hseGarScene(by, carSvg, sea.slab) : carSvg;
-    if (by.car && by.car.cfg.away === 'outline') {
-      const c = P(G.cx + 44, G.cy + 24, 54);
-      const y = c[1] - (G.gar ? G.gar.dz : 0);
-      o += `<g id="hcp" class="hcp" data-hcp="1" data-x="${c[0].toFixed(1)}" data-y="${y.toFixed(1)}"><g transform="translate(${c[0].toFixed(1)} ${(y - 40).toFixed(1)})"><path class="hp0" d="M0,40 C-6,26 -21,17 -21,-1 A21,21 0 1 1 21,-1 C21,17 6,26 0,40 Z"/><circle class="hp1" r="17.5"/><circle id="hcr" class="hp2" r="17.5" transform="rotate(-90)" stroke="${vawEsc(by.car.cfg.color)}" stroke-dasharray="110 110"/><path class="hp3" transform="translate(-11 -11.5) scale(0.92)" d="M18.92,6C18.72,5.42 18.16,5 17.5,5H6.5C5.84,5 5.28,5.42 5.08,6L3,12V20A1,1 0 0,0 4,21H5A1,1 0 0,0 6,20V19H18V20A1,1 0 0,0 19,21H20A1,1 0 0,0 21,20V12L18.92,6M6.5,16A1.5,1.5 0 0,1 5,14.5A1.5,1.5 0 0,1 6.5,13A1.5,1.5 0 0,1 8,14.5A1.5,1.5 0 0,1 6.5,16M17.5,16A1.5,1.5 0 0,1 16,14.5A1.5,1.5 0 0,1 17.5,13A1.5,1.5 0 0,1 19,14.5A1.5,1.5 0 0,1 17.5,16M5,11L6.5,6.5H17.5L19,11H5Z"/></g></g>`;
+    if (by.car && this._hsAw) {
+      const road = this._hsAw === 'road';
+      const col = vawEsc(by.car.cfg.color);
+      const k = road ? 0.62 : 1;
+      const m = P(G.cx + 58, G.cy + 24, 0);
+      const T = road ? (G.cut ? [this._hsO.x - 126, this._hsO.y - 144] : [this._hsO.x - 110, this._hsO.y - 113]) : [m[0], m[1] - (G.gar ? G.gar.dz : 0)];
+      if (road) {
+        const X0 = G.cx - 42;
+        const X1 = G.cx + 158;
+        const Y0 = G.cy - 34;
+        const Y1 = G.cy + 82;
+        const r0 = G.cy - 22;
+        const r1 = G.cy + 70;
+        let q = pg([P(X0, Y1, 0), P(X1, Y1, 0), P(X1, Y1, -20), P(X0, Y1, -20)], 'hr1') + pg([P(X1, Y0, 0), P(X1, Y1, 0), P(X1, Y1, -20), P(X1, Y0, -20)], 'hr2')
+          + pg([P(X0, Y0, 0), P(X1, Y0, 0), P(X1, Y1, 0), P(X0, Y1, 0)], 'hgg') + pg([P(X0, r0, 0), P(X1, r0, 0), P(X1, r1, 0), P(X0, r1, 0)], 'hr3')
+          + pg([P(X0, Y1, -3), P(X1, Y1, -3), P(X1, Y1, 0), P(X0, Y1, 0)], 'hgk') + ln(P(X0, r0 + 3, 0), P(X1, r0 + 3, 0), 'hr4') + ln(P(X0, r1 - 3, 0), P(X1, r1 - 3, 0), 'hr4');
+        for (let x = X0 + 8; x < X1 - 14; x += 34) q += ln(P(x, G.cy - 9, 0), P(x + 18, G.cy - 9, 0), 'hr5');
+        const bc = by.car.cfg.body_color;
+        q += `<g${bc ? ` style="--h-car:${vawEsc(bc)}"` : ''}>${body}</g>`;
+        [[10, 14, 18], [34, 22, 24], [47, 8, 14]].forEach(([y, z, l]) => { q += ln(P(G.cx - 10, G.cy + y, z), P(G.cx - 10 - l, G.cy + y, z), 'hr6'); });
+        const L = (id, y, s, cls) => `<text id="${id}" class="${cls}" x="14" y="${(T[1] + y).toFixed(1)}" style="font-size:${s}px"></text>`;
+        o += `<g id="hrd" class="hrd" data-hcp="1"><g transform="translate(${(T[0] - m[0] * k).toFixed(1)} ${(T[1] - m[1] * k).toFixed(1)}) scale(${k})">${q}</g>`
+          + `<text class="hv" x="14" y="${(T[1] - 98).toFixed(1)}" style="font-size:30px"><tspan id="hrv">–</tspan><tspan id="hru" class="hu" dx="3" style="font-size:18px"></tspan></text>`
+          + L('hrn', -78, 16, 'hn') + L('hr_0', -61, 13.5, 'hsl') + L('hr_1', -45, 13.5, 'hsl') + '</g>';
+      }
+      // Nadel ueber dem Dach, der Ring zeigt den Ladestand
+      const c = [T[0] + (P(-14, 0, 0)[0] - P(0, 0, 0)[0]) * k, T[1] + (-7 - 54) * k];
+      const z = road ? 0.8 : 1;
+      o += `<g id="hcp" class="hcp" data-hcp="1" data-x="${c[0].toFixed(1)}" data-y="${c[1].toFixed(1)}"><g transform="translate(${c[0].toFixed(1)} ${(c[1] - 40 * z).toFixed(1)}) scale(${z})"><path class="hp0" d="M0,40 C-6,26 -21,17 -21,-1 A21,21 0 1 1 21,-1 C21,17 6,26 0,40 Z"/><circle class="hp1" r="17.5"/><circle id="hpr" class="hp2" r="17.5" transform="rotate(-90)" stroke="${col}" stroke-dasharray="110 110"/><path class="hp3" transform="translate(-11 -11.5) scale(0.92)" d="M18.92,6C18.72,5.42 18.16,5 17.5,5H6.5C5.84,5 5.28,5.42 5.08,6L3,12V20A1,1 0 0,0 4,21H5A1,1 0 0,0 6,20V19H18V20A1,1 0 0,0 19,21H20A1,1 0 0,0 21,20V12L18.92,6M6.5,16A1.5,1.5 0 0,1 5,14.5A1.5,1.5 0 0,1 6.5,13A1.5,1.5 0 0,1 8,14.5A1.5,1.5 0 0,1 6.5,16M17.5,16A1.5,1.5 0 0,1 16,14.5A1.5,1.5 0 0,1 17.5,13A1.5,1.5 0 0,1 19,14.5A1.5,1.5 0 0,1 17.5,16M5,11L6.5,6.5H17.5L19,11H5Z"/></g></g>`;
     }
     const st = [S.wall_color ? '--h-wall:' + S.wall_color : '', S.roof_color ? '--h-roof:' + S.roof_color : ''].filter(Boolean).join(';');
     return `<g id="hsc" class="hsc${sea.cls}"${st ? ` style="${vawEsc(st)}"` : ''}>${o}</g>`;
@@ -4438,7 +4484,7 @@ class FlowCardVAW extends HTMLElement {
 
   // Von wann sind die Fahrzeugdaten? car.updated ist ein Zeitpunkt, "Minuten seit ..." oder irgendein Wert des
   // Autos: dann gilt der Messzeitpunkt aus seinen Attributen, sonst die letzte Aenderung in Home Assistant
-  _hseCarAge(id) {
+  _hseCarAge(id, short) {
     const st = id && this._hass && !this._ttOn ? this._hass.states[id] : null;
     if (!st || ['', 'unknown', 'unavailable'].includes(String(st.state).trim())) return '';
     const now = this._hseNow();
@@ -4459,11 +4505,12 @@ class FlowCardVAW extends HTMLElement {
     const wd = d.toDateString() === n.toDateString() ? '' : now - t < 6 * 864e5
       ? d.toLocaleDateString(VAW_LG === 'en' ? 'en-GB' : 'de-AT', { weekday: 'short' }).replace('.', '') + ' '
       : d.toLocaleDateString(VAW_LG === 'en' ? 'en-GB' : 'de-AT', { day: 'numeric', month: 'numeric' }) + ' ';
-    return vawT('aktualisiert {0}', wd + at);
+    return vawT(short ? 'akt. {0}' : 'aktualisiert {0}', wd + at);
   }
 
   // Wie weit ist das Auto weg? car.distance ist ein Sensor in km/mi/m oder etwas mit Standort (Tracker, Person)
-  _hseDist(id) {
+  _hseDist(id, short) {
+    const tx = short ? '{0} weg' : '{0} entfernt';
     const h = this._hass;
     const st = id && h && !this._ttOn ? h.states[id] : null;
     if (!st || ['', 'unknown', 'unavailable'].includes(String(st.state).trim())) return '';
@@ -4482,8 +4529,8 @@ class FlowCardVAW extends HTMLElement {
     if (isNaN(km) || km < 0.1) return '';
     const mi = /^mi/.test(u) || (!!h.config && !!h.config.unit_system && h.config.unit_system.length === 'mi');
     const v = mi ? km / 1.609344 : km;
-    if (!mi && km < 0.95) return vawT('{0} entfernt', Math.round(km * 10) * 100 + ' m');
-    return vawT('{0} entfernt', (v < 9.95 ? v.toFixed(1) : String(Math.round(v))) + (mi ? ' mi' : ' km'));
+    if (!mi && km < 0.95) return vawT(tx, Math.round(km * 10) * 100 + ' m');
+    return vawT(tx, (v < 9.95 ? v.toFixed(1) : String(Math.round(v))) + (mi ? ' mi' : ' km'));
   }
 
   // Ist jemand da? Eine Angabe oder eine Liste (einer genuegt); ohne Angabe gilt immer jemand als da
@@ -4698,7 +4745,8 @@ class FlowCardVAW extends HTMLElement {
         const here = !!this._la || on(n._p) || this._hseHome(n.cfg.person);
         // Tiefgarage: Tor in einer eigenen Zeile; ist das Auto weg, gehoert die Beschriftung der Garage
         // car.away: outline zeigt es stattdessen als Umriss mit Nadel, die Beschriftung behaelt die Werte
-        const gho = !here && n.cfg.away === 'outline';
+        const gho = !here && this._hsAw === 'outline';
+        const road = !here && this._hsAw === 'road';
         this._hsGo = !!gar && !here && !gho;
         if (this._hsGo) set(n, gar.word, '', [{ t: vawT('Auto unterwegs') }]);
         else if (gho) set(n, ...head, [{ t: [vawT('unterwegs'), this._hseDist(n.cfg.distance)].filter(Boolean).join(' \u00b7 ') }, gar ? { t: `${gn} ${gar.word}`, c: gar.line } : null, av(n), sec(n), { t: this._hseCarAge(n.cfg.updated) }]);
@@ -4713,13 +4761,28 @@ class FlowCardVAW extends HTMLElement {
         });
         const hc = sr.getElementById('hcar');
         if (hc && hc.classList.contains('hgho') !== gho) hc.classList.toggle('hgho', gho);
+        // Strassenstueck mit eigener Beschriftung, in der Garage bleibt der markierte Stellplatz
+        const rd = sr.getElementById('hrd');
+        if (rd) {
+          rd.classList.toggle('on', road);
+          sr.getElementById('hps').classList.toggle('on', road);
+          if (road) {
+            const di = this._hseDist(n.cfg.distance, true);
+            const ag = this._hseCarAge(n.cfg.updated, true);
+            this._setTxt(sr.getElementById('hrv'), head[0]);
+            this._setTxt(sr.getElementById('hru'), head[1]);
+            this._setTxt(sr.getElementById('hrn'), n.cfg.name === undefined || n.cfg.name === null ? '' : String(n.cfg.name));
+            this._setTxt(sr.getElementById('hr_0'), di || vawT('unterwegs'));
+            this._setTxt(sr.getElementById('hr_1'), ag);
+          }
+        }
         const pin = sr.getElementById('hcp');
         if (pin) {
-          pin.classList.toggle('on', gho);
+          pin.classList.toggle('on', gho || road);
           const L = 2 * Math.PI * 17.5;
           const k = soc === null ? 1 : Math.max(0, Math.min(100, soc)) / 100;
-          sr.getElementById('hcr').setAttribute('stroke-dasharray', `${(L * k).toFixed(1)} ${(L + 4).toFixed(1)}`);
-          sr.getElementById('hcr').setAttribute('visibility', k > 0 ? 'visible' : 'hidden');
+          sr.getElementById('hpr').setAttribute('stroke-dasharray', `${(L * k).toFixed(1)} ${(L + 4).toFixed(1)}`);
+          sr.getElementById('hpr').setAttribute('visibility', k > 0 ? 'visible' : 'hidden');
         }
         const wb = sr.getElementById('hwb');
         if (wb) wb.style.fill = !here ? '' : chg ? n.cfg.color : pl ? '#43a047' : '';
@@ -7800,7 +7863,7 @@ const VAW_SCHEMA = [
     vG(vN('target_soc', 'Ladeziel (%)', 'Standard 100', { min: 1, max: 100, step: 1 }), vE('updated', 'Letzte Aktualisierung', 'Zeitpunkt-Sensor oder ein Wert des Autos, z. B. der Ladestand; zeigt \u201eaktualisiert \u2026\u201c')),
     vG(vT('name', 'Name', 'Standard: Auto'), vT('color', 'Farbe der Leitung', 'Farbcode, z. B. #26a69a')),
     vG(vE('person', 'Nur zeigen, wenn zuhause', 'Person, Tracker oder zone.home; bei Ladeleistung immer sichtbar. Leer = immer'), vT('body_color', 'Lackfarbe', 'Farbcode, z. B. #8d97a5')),
-    vG(vSel('away', 'Wenn das Auto weg ist (Haus-Ansicht)', [['hide', 'Ausblenden'], ['outline', 'Umriss mit Nadel und Ladestand']]), vE('distance', 'Entfernung', 'Tracker oder Person mit Standort, oder ein Sensor in km')),
+    vG(vSel('away', 'Wenn das Auto weg ist (Haus-Ansicht)', [['hide', 'Ausblenden'], ['road', 'Auf der Stra\u00dfe, mit Nadel und Ladestand'], ['outline', 'Umriss am Platz, mit Nadel und Ladestand']]), vE('distance', 'Entfernung', 'Tracker oder Person mit Standort, oder ein Sensor in km')),
     vG(vE('current', 'Strom (A)'), vE('voltage', 'Spannung (V)')),
     vG(vE('switch', 'Schalter (Knopf an der Beschriftung)'), vB('switch_confirm', 'Vor dem Schalten nachfragen')),
   ]),
@@ -8188,6 +8251,8 @@ function vawFromForm(data, prev) {
   if (d.type) out.type = d.type;
   return out;
 }
+
+
 
 
 
@@ -8744,9 +8809,12 @@ const VAW_EN = {
   '{0} entfernt': '{0} from home',
   'Wenn das Auto weg ist (Haus-Ansicht)': 'When the car is away (house view)',
   'Ausblenden': 'Hide',
-  'Umriss mit Nadel und Ladestand': 'Outline with pin and state of charge',
+  'Umriss am Platz, mit Nadel und Ladestand': 'Outline in its place, with pin and state of charge',
+  'Auf der Straße, mit Nadel und Ladestand': 'On the road, with pin and state of charge',
+  'akt. {0}': 'upd. {0}',
   'Entfernung': 'Distance',
   'Tracker oder Person mit Standort, oder ein Sensor in km': 'Tracker or person with a location, or a sensor in km',
+  '{0} weg': '{0} away',
 };
 // ----- Ende der englischen Texte -----
 
